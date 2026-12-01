@@ -12,11 +12,57 @@ const ruleIds = ["aria-expanded", "details-element", "native-select", "radix-tog
 const radixControls = /^@radix-ui\/react-(?:select|popover|dropdown-menu|accordion|collapsible|navigation-menu|menubar|context-menu|hover-card|toggle|toggle-group)(?:\/|$)/;
 const legacyControls = /(?:^|\/)components\/ui\/(?:select|popover|dropdown-menu|accordion|collapsible|command|combobox|toggle|toggle-group)(?:\.[cm]?[jt]sx?)?$/;
 const chevronExport = /Chevron/;
+const rawTextElements = new Set(["style", "title", "textarea", "iframe", "xmp", "noembed", "noframes"]);
+const jsxOpening = /^<(?:[$_\p{ID_Start}]|>)/u;
+const jsxTagName = /^[$\u200c\u200d\p{ID_Continue}.:-]+/u;
 const typeTrivia = String.raw`(?:\s|\/\*[\s\S]*?\*\/|\/\/[^\r\n]*(?:\r?\n|$))*`;
 const typeIdentifierPart = String.raw`[$\u200c\u200d\p{ID_Continue}]`;
 const typeIdentifier = String.raw`[$_\p{ID_Start}]${typeIdentifierPart}*`;
 const typeParameterPrefix = new RegExp(String.raw`^<${typeTrivia}(?:const(?!${typeIdentifierPart})${typeTrivia}(?!extends(?!${typeIdentifierPart})))?${typeIdentifier}${typeTrivia}(?:,|=|extends(?!${typeIdentifierPart})${typeTrivia}(?:[^\s=>/:-]|-${typeTrivia}(?:\d|\.\d)))`, "u");
 const returnTypePrefix = new RegExp(`^${typeTrivia}:`);
+const bindingIdentifier = new RegExp(`^${typeIdentifier}`, "u");
+
+/** Extrae los nombres ligados por parámetros, incluso con destructuración. */
+function parameterNames(text, object = false) {
+  const names = [];
+  let start = 0;
+  let nesting = 0;
+  let property = -1;
+  let defaultValue = false;
+  const collect = (end) => {
+    const binding = text.slice(property === -1 ? start : property + 1, end).trimStart().replace(/^\.\.\.\s*/, "");
+    if (binding[0] === "{" || binding[0] === "[") {
+      let depth = 1;
+      let close = 1;
+      while (close < binding.length && depth) {
+        const ch = binding[close++];
+        if ("{[(".includes(ch)) depth++;
+        else if ("}])".includes(ch)) depth--;
+      }
+      names.push(...parameterNames(binding.slice(1, close - 1), binding[0] === "{"));
+    } else {
+      const name = bindingIdentifier.exec(binding)?.[0];
+      if (name) names.push(name);
+    }
+  };
+  for (let at = 0; at < text.length; at++) {
+    const ch = text[at];
+    if ("{[(".includes(ch)) nesting++;
+    else if ("}])".includes(ch)) nesting--;
+    else if (!nesting) {
+      if (ch === "=" && property === -1) defaultValue = true;
+      else if (ch === ":" && object && !defaultValue && property === -1) property = at;
+      else if (ch === ",") {
+        collect(at);
+        start = at + 1;
+        property = -1;
+        defaultValue = false;
+      }
+    }
+  }
+  collect(text.length);
+  return names;
+}
 
 /** Glob pequeño: *, **, ?, y alternativas {a,b}; siempre con /. */
 function glob(pattern) {
@@ -45,6 +91,8 @@ function executableSource(source, path) {
   const chars = source.split("");
   const literals = [];
   const markup = [];
+  const parameterScopes = [];
+  const localBindings = [];
   let i = 0;
   const mask = (start, end) => {
     for (let at = start; at < end; at++) if (!/[\r\n]/.test(chars[at])) chars[at] = " ";
@@ -81,13 +129,13 @@ function executableSource(source, path) {
   };
   const tag = (typeOnly = false, html = false) => {
     const start = i;
-    const match = /^<\/?([\w.:-]+)?/.exec(source.slice(i));
-    const name = match[1] ?? "";
     const closing = source[i + 1] === "/";
+    i += closing ? 2 : 1;
+    const name = (html ? /^[^\s/>]+/ : jsxTagName).exec(source.slice(i))?.[0] ?? "";
     const tagName = html ? name.toLowerCase() : name;
     const opening = !typeOnly && !closing;
     const expanded = [];
-    i += match[0].length;
+    i += name.length;
     while (i < source.length) {
       if (typeOnly && source.startsWith("//", i)) comment("\n", 2);
       else if (typeOnly && source.startsWith("/*", i)) comment("*/", 2);
@@ -102,9 +150,9 @@ function executableSource(source, path) {
           if (tagName === "select") markup.push({ rule: "native-select", start });
           for (const at of expanded) markup.push({ rule: "aria-expanded", start: at });
         }
-        if (html) mask(start, i - 1);
+        if (html || closing) mask(start, i - 1);
         return { name: tagName, closing, selfClosing };
-      } else if (opening && /\s/.test(source[i - 1])) {
+      } else if (opening) {
         const attribute = /^[^\s"'{}=/>]+/.exec(source.slice(i))?.[0];
         if (!attribute) { i++; continue; }
         if ((html ? attribute.toLowerCase() : attribute) === "aria-expanded") expanded.push(i);
@@ -134,7 +182,7 @@ function executableSource(source, path) {
     while (i < source.length) {
       if (source.startsWith("<!--", i)) comment("-->", 4);
       else if (source.startsWith("</", i)) { tag(); return true; }
-      else if (source[i] === "<" && /[\w>]/.test(source[i + 1] ?? "")) jsx(true);
+      else if (source[i] === "<" && jsxOpening.test(source.slice(i))) jsx(true);
       else if (source[i] === "{") { i++; js(true); }
       else { mask(i, i + 1); i++; }
     }
@@ -143,7 +191,7 @@ function executableSource(source, path) {
     // Los literales/elementos y ++/-- terminan una expresión aunque su texto
     // quede enmascarado o su último carácter también pueda ser un operador.
     if (token === "value" || token === "++" || token === "--") return false;
-    if (token === "control)" || token === "block}" || token === "else" || token === "do") return true;
+    if (token === "control)" || token === "block}" || token === "else" || token === "do" || token === "export-default") return true;
     // Una comparación o un argumento de tipo (n<limit, fn<T>) no abre JSX.
     const before = chars.slice(0, at).join("").trimEnd();
     return !before || /[=([{,:;!?&|>+*/%~^-]$/.test(before) || /\b(?:return|yield|case)$/.test(before);
@@ -164,11 +212,15 @@ function executableSource(source, path) {
   };
   function js(braced = false, script = false) {
     let depth = 0;
+    let brackets = 0;
     let token = "";
     let tokenEnd = i;
+    let closedParameters;
+    let arrowParameters;
     const parens = [];
     const blocks = [];
     const declarations = [];
+    const expressionScopes = [];
     const position = (kind) => ({ kind, depth, parenDepth: parens.length });
     const atDeclaration = (kind) => {
       const current = declarations.at(-1);
@@ -183,23 +235,47 @@ function executableSource(source, path) {
       if (source.startsWith("/*", i)) { comment("*/", 2); continue; }
       if (source.startsWith("<!--", i)) { comment("-->", 4); continue; }
       if (/\s/.test(source[i])) { i++; continue; }
+      if (arrowParameters && source[i] !== "{") {
+        const scope = { ...arrowParameters, end: source.length };
+        parameterScopes.push(scope);
+        expressionScopes.push({ scope, depth, brackets, parenDepth: parens.length });
+        arrowParameters = undefined;
+      }
+      while (expressionScopes.length) {
+        const scope = expressionScopes.at(-1);
+        const nextStatement = /[\r\n]/.test(source.slice(tokenEnd, i)) && !startsExpression(token)
+          && /^(?:const|let|var|function|class|export|import|return)\b/.test(source.slice(i));
+        if (scope.depth !== depth || scope.brackets !== brackets || scope.parenDepth !== parens.length
+          || (!",;)]}".includes(source[i]) && !nextStatement)) break;
+        expressionScopes.pop().scope.end = i;
+      }
       if (source[i] === "/" && startsExpression(token)) { regexp(); token = "value"; }
       else if (source[i] === '"' || source[i] === "'") { quoted(true); token = "value"; }
       else if (source[i] === "`") { template(); token = "value"; }
-      else if (source[i] === "<" && /[a-zA-Z>]/.test(source[i + 1] ?? "") && startsExpression(token)) { token = jsx() ? "value" : ">"; }
+      else if (source[i] === "<" && jsxOpening.test(source.slice(i)) && startsExpression(token)) { token = jsx() ? "value" : ">"; }
       else if (source.startsWith("++", i) || source.startsWith("--", i)) { token = source.slice(i, i + 2); i += 2; }
-      else if (source.startsWith("=>", i)) { token = "=>"; i += 2; }
+      else if (source.startsWith("=>", i)) {
+        if (token === ")") arrowParameters = closedParameters;
+        else if (bindingIdentifier.exec(token)?.[0] === token) arrowParameters = { start: tokenEnd - token.length, parameterEnd: tokenEnd };
+        token = "=>";
+        i += 2;
+      }
       else if (/[\w$]/.test(source[i])) {
         const start = i++;
         while (/[\w$]/.test(source[i] ?? "")) i++;
         const word = source.slice(start, i);
-        if (/^(?:function|class|export|default|async)$/.test(word)) {
+        if (/^(?:function|class|export|default|async|const|let|var)$/.test(word)) {
           const block = blocks.at(-1);
           const statementLevel = block ? block.statements && parens.length === block.parenDepth : !braced && !parens.length;
           const afterLineBreak = statementLevel && token !== "." && /[\r\n]/.test(source.slice(tokenEnd, start)) && !startsExpression(token, start);
-          if (startsStatement() || afterLineBreak || token === "declaration-prefix") {
+          if (startsStatement() || afterLineBreak || token === "declaration-prefix" || token === "export-default") {
             if (word === "function" || word === "class") declarations.push(position(word));
-            else { token = "declaration-prefix"; tokenEnd = i; continue; }
+            else if (word === "const" || word === "let" || word === "var") {
+              if (statementLevel && block) {
+                const owner = word === "var" ? blocks.findLast((entry) => entry.scope && !entry.catchBlock) : block;
+                if (owner) localBindings.push({ owner, afterKeyword: i });
+              }
+            } else { token = word === "default" ? "export-default" : "declaration-prefix"; tokenEnd = i; continue; }
           }
         }
         token = token === "." ? "value" : word;
@@ -209,12 +285,15 @@ function executableSource(source, path) {
         let close = ")";
         if (atDeclaration("function")) { declarations.pop(); close = "declaration)"; }
         else if (/^(?:if|while|for|with|switch|catch)$/.test(token)) close = "control)";
-        parens.push(close);
+        parens.push({ close, catchBinding: token === "catch", start: i + 1 });
         token = "("; i++;
       } else if (source[i] === ")") {
-        token = parens.pop() ?? ")";
+        const pair = parens.pop();
+        closedParameters = pair ? { start: pair.start, parameterEnd: i } : undefined;
+        token = pair?.close ?? ")";
+        if (pair?.catchBinding) token = "catch)";
         if (token === "declaration)" && /\.tsx?$/.test(path) && returnTypePrefix.test(source.slice(i + 1))) {
-          declarations.push(position("return-type"));
+          declarations.push({ ...position("return-type"), parameters: closedParameters });
         }
         i++;
       }
@@ -223,20 +302,34 @@ function executableSource(source, path) {
         const typeLiteral = /^(?:[<\[,:?&|]|=>|is)$/.test(token);
         const classBody = !typeLiteral && atDeclaration("class");
         const typedFunctionBody = !typeLiteral && atDeclaration("return-type");
+        const parameters = typedFunctionBody ? declarations.at(-1).parameters
+          : token === "=>" ? arrowParameters : /^(?:declaration|catch)?\)$/.test(token) ? closedParameters : undefined;
+        arrowParameters = undefined;
         if (classBody || typedFunctionBody) declarations.pop();
         // Las expresiones de función y los métodos tienen sentencias dentro,
         // pero el cierre de una expresión permite división.
-        const endsStatement = classBody || typedFunctionBody || token === "declaration)" || startsStatement() || /^(?:else|do|try|finally)$/.test(token);
+        const endsStatement = classBody || typedFunctionBody || token === "declaration)" || token === "catch)"
+          || startsStatement() || /^(?:else|do|try|finally)$/.test(token);
         const statements = !classBody && (endsStatement || token === ")" || token === "=>");
-        blocks.push({ statements, endsStatement, parenDepth: parens.length });
+        const scope = parameters ? { ...parameters, end: source.length } : undefined;
+        if (scope) parameterScopes.push(scope);
+        blocks.push({ statements, endsStatement, parenDepth: parens.length, scope,
+          start: i, end: source.length, catchBlock: token === "catch)" });
         depth++; token = "{"; i++;
       }
       else if (source[i] === "}") {
         i++;
         if (braced && depth === 0) return;
-        depth--; token = blocks.pop()?.endsStatement ? "block}" : "}";
+        const block = blocks.pop();
+        if (block) {
+          block.end = i;
+          if (block.scope) block.scope.end = i;
+        }
+        depth--; token = block?.endsStatement ? "block}" : "}";
       } else {
         token = source[i++];
+        if (token === "[") brackets++;
+        else if (token === "]") brackets--;
         if (token === ";" && atDeclaration("return-type")) declarations.pop();
       }
       tokenEnd = i;
@@ -248,14 +341,21 @@ function executableSource(source, path) {
       else if (source[i] === "<" && /[a-zA-Z/!]/.test(source[i + 1] ?? "")) {
         const opened = tag(false, true);
         if (opened.name === "script" && !opened.closing) js(false, true);
+        else if (!opened.closing && (rawTextElements.has(opened.name) || opened.name === "plaintext")) {
+          const close = new RegExp(`</${opened.name}(?=[\\s/>])`, "ig");
+          close.lastIndex = i;
+          const end = opened.name === "plaintext" ? source.length : close.exec(source)?.index ?? source.length;
+          mask(i, end);
+          i = end;
+        }
       } else { mask(i, i + 1); i++; }
     }
   } else js();
-  return { code: chars.join(""), literals, markup };
+  return { code: chars.join(""), literals, markup, parameterScopes, localBindings };
 }
 
 export function scan(source, path) {
-  const { code, literals, markup } = executableSource(source, path);
+  const { code, literals, markup, parameterScopes, localBindings } = executableSource(source, path);
   const findings = [];
   const lucideNamespaces = new Set();
   const add = (rule, at) => {
@@ -285,8 +385,22 @@ export function scan(source, path) {
     const namespace = /^import\s+(?:[\w$]+\s*,\s*)?\*\s*as\s+([\w$]+)/.exec(declaration[0])?.[1];
     if (namespace) lucideNamespaces.add(namespace);
   }
-  if (lucideNamespaces.size) for (const member of code.matchAll(/(?<![\w$.])([\w$]+)\s*\??\.\s*([\w$]+)/g)) {
-    if (lucideNamespaces.has(member[1]) && chevronExport.test(member[2])) add("lucide-chevron", member.index);
+  if (lucideNamespaces.size) {
+    const shadows = parameterScopes.map(({ start, parameterEnd, end }) => ({
+      start, end, names: parameterNames(code.slice(start, parameterEnd)),
+    }));
+    for (const { owner, afterKeyword } of localBindings) {
+      const name = bindingIdentifier.exec(code.slice(afterKeyword).trimStart())?.[0];
+      if (lucideNamespaces.has(name)) shadows.push({ start: owner.start, end: owner.end, names: [name] });
+    }
+    const namespaceShadows = shadows.filter(({ names }) => names.some((name) => lucideNamespaces.has(name)));
+    for (const member of code.matchAll(/(?<![\w$.])([\w$]+)\s*\??\.\s*([\w$]+)/g)) {
+      const [, namespace, icon] = member;
+      if (!lucideNamespaces.has(namespace) || !chevronExport.test(icon)) continue;
+      if (!namespaceShadows.some(({ start, end, names }) => start <= member.index && member.index < end && names.includes(namespace))) {
+        add("lucide-chevron", member.index);
+      }
+    }
   }
   return findings;
 }
@@ -306,7 +420,7 @@ export function run(args = process.argv.slice(2), cwd = process.cwd()) {
   const { roots = ["src"], ignore = [], allow = [] } = config;
   if (!Array.isArray(roots) || !roots.length || !roots.every((p) => typeof p === "string" && p.trim()) ||
       !Array.isArray(ignore) || !ignore.every((p) => typeof p === "string") || !Array.isArray(allow)) throw new Error("Config inválida: revisa roots, ignore y allow");
-  for (const entry of allow) {
+  if (!baseline) for (const entry of allow) {
     if (!entry || typeof entry.path !== "string" || !entry.path.trim() || typeof entry.reason !== "string" || !entry.reason.trim() ||
         !ruleIds.includes(entry.rule)) throw new Error("Cada excepción necesita path, rule válido y reason no vacío");
   }

@@ -69,9 +69,27 @@ const x = <details><select aria-expanded={true} /></details>;` });
       'const next = Icons?.SquareChevronRight;',
       'const foreign = obj.Icons.ChevronRight;',
       'const unrelated = <div data-icon="Icons.ChevronDown" />;',
+      'const withChildren = <Icons.ChevronDown>',
+      '</Icons.ChevronDown>;',
     ].join("\n");
     assert.deepEqual(scan(source, "a.tsx").map(({ line, rule }) => [line, rule]).sort(),
-      [2, 8, 9].map((line) => [line, "lucide-chevron"]));
+      [2, 8, 9, 12].map((line) => [line, "lucide-chevron"]).sort());
+  });
+  it("keeps a Lucide namespace distinct from local function parameters", () => {
+    const source = [
+      'import * as Icons from "lucide-react";',
+      'function Local({ Icons }) { return <Icons.ChevronDown />; }',
+      'function LocalTyped({ props: { Icons } }: Props): JSX.Element { return <Icons.ChevronDown />; }',
+      'const LocalArrow = ({ custom: Icons }) => <Icons.ChevronDown />',
+      'const LocalBlock = (Icons) => { return <Icons.ChevronDown />; };',
+      'const onlyProperty = ({ Icons: other }) => <Icons.ChevronDown />;',
+      'const callbacks = [Icons => <Icons.ChevronDown />, () => <Icons.ChevronDown />];',
+      'const real = <Icons.ChevronDown />;',
+      'function LocalVariable() { const Icons = custom; return <Icons.ChevronDown />; }',
+      'function WithBlock() { { const Icons = custom; return <Icons.ChevronDown />; } }',
+      'try { run() } catch (Icons) { log(Icons.ChevronDown); }',
+    ].join("\n");
+    assert.deepEqual(scan(source, "a.tsx").map(({ line }) => line), [6, 7, 8]);
   });
   it("ignores vendor, dependencies, tests, specs and configured globs across extensions", () => {
     const files = Object.fromEntries(["src/node_modules/x/a.js", "src/agcs-ui/select.jsx", "src/a.test.tsx", "src/a.spec.mjs", "src/tests/a.html", "src/__tests__/a.ts", "src/legacy/a.jsx"].map((path) => [path, "<select>"]));
@@ -156,6 +174,27 @@ const x = <details><select aria-expanded={true} /></details>;` });
       [1, "native-select"], [2, "aria-expanded"], [2, "details-element"], [3, "aria-expanded"],
     ]);
     assert.deepEqual(scan('const view = <Select ARIA-EXPANDED="false" />;', "a.jsx"), []);
+  });
+  it("ignores HTML raw text and resumes at real controls after those elements", () => {
+    const source = [
+      '<STYLE>/* Styles for <select> */</style>',
+      '<textarea aria-expanded="true"><select></textarea><select></select>',
+      '<title><select></title><details></details>',
+    ].join("\n");
+    assert.deepEqual(scan(source, "a.html").map(({ line, rule }) => [line, rule]).sort(), [
+      [2, "aria-expanded"], [2, "native-select"], [3, "details-element"],
+    ]);
+  });
+  it("scans default-exported JSX and reads complete names and adjacent attributes", () => {
+    const source = [
+      'const synthetic = <><selectÍcono /><details$Preview /><select𐐀 /></>;',
+      'const withSpread = <button {...props}aria-expanded={open} />;',
+      'const withText = <button id="x"aria-expanded={open} />;',
+      'export default <select aria-expanded={true} />;',
+    ].join("\n");
+    assert.deepEqual(scan(source, "a.tsx").map(({ line, rule }) => [line, rule]).sort(), [
+      [2, "aria-expanded"], [3, "aria-expanded"], [4, "aria-expanded"], [4, "native-select"],
+    ]);
   });
   it("recognizes markup and quoted props without treating comparisons or subtraction as controls", () => {
     const source = [
@@ -399,6 +438,17 @@ export { Command } from "cmdk"`;
       assert.equal(f.run("--config", "custom.json").status, 0);
       writeFileSync(join(f.dir, "src/a.html"), "<select>");
       assert.equal(f.run("--config", "custom.json").status, 1);
+    } finally { f.close(); }
+  });
+  it("can regenerate an inventory when older exceptions omit the rule", () => {
+    const path = "src/a.html";
+    const f = fixture({ [path]: "<select aria-expanded>" }, { allow: [{ path, reason: "Inventario anterior" }] });
+    try {
+      assert.equal(f.run().status, 1);
+      assert.equal(f.run("--write-baseline").status, 0);
+      assert.equal(f.run().status, 0);
+      const { allow } = JSON.parse(readFileSync(join(f.dir, "agcs-toggles.json"), "utf8"));
+      assert.deepEqual(allow.map(({ rule }) => rule).sort(), ["aria-expanded", "native-select"]);
     } finally { f.close(); }
   });
   it("fails on missing configs, roots, bad JSON and unknown flags", () => {
