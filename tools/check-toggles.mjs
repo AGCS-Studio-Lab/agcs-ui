@@ -230,7 +230,10 @@ function executableSource(source, path) {
     const blocks = [];
     const declarations = [];
     const expressionScopes = [];
+    const conditionalPositions = [];
     const position = (kind) => ({ kind, depth, parenDepth: parens.length });
+    const sameExpression = (entry) => entry?.depth === depth && entry.brackets === brackets
+      && entry.parenDepth === parens.length;
     const atDeclaration = (kind) => {
       const current = declarations.at(-1);
       return current?.kind === kind && current.depth === depth && current.parenDepth === parens.length;
@@ -244,6 +247,16 @@ function executableSource(source, path) {
       if (source.startsWith("/*", i)) { comment("*/", 2); continue; }
       if (source.startsWith("<!--", i)) { comment("-->", 4); continue; }
       if (/\s/.test(source[i])) { i++; continue; }
+      const ch = source[i];
+      const conditionalQuestion = ch === "?" && source[i - 1] !== "?" && !/[?.]/.test(source[i + 1] ?? "")
+        && !returnTypePrefix.test(source.slice(i + 1));
+      const typeColon = ch === ":" && declarations.at(-1)?.colon === i;
+      const conditionalColon = ch === ":" && !typeColon && sameExpression(conditionalPositions.at(-1));
+      if (conditionalQuestion) conditionalPositions.push({ ...position("conditional"), brackets });
+      if (conditionalColon) conditionalPositions.pop();
+      while (",;)]}".includes(ch) && sameExpression(conditionalPositions.at(-1))) conditionalPositions.pop();
+      const pair = parens.at(-1);
+      if (typescript && ch === ":" && !conditionalColon && pair?.depth === depth && pair.brackets === brackets) pair.typed = true;
       if (arrowParameters && source[i] !== "{") {
         const scope = { ...arrowParameters, end: source.length };
         parameterScopes.push(scope);
@@ -252,20 +265,19 @@ function executableSource(source, path) {
       }
       while (expressionScopes.length) {
         const scope = expressionScopes.at(-1);
-        if (scope.depth !== depth || scope.brackets !== brackets || scope.parenDepth !== parens.length) break;
-        const ch = source[i];
+        if (!sameExpression(scope)) break;
         const nextWord = bindingIdentifier.exec(source.slice(i))?.[0];
         // Una palabra después de un valor y un salto de línea comienza otra
         // sentencia, salvo los operadores escritos con palabras.
         const nextStatement = nextWord && /[\r\n]/.test(source.slice(tokenEnd, i)) && !startsExpression(token)
           && !/^(?:in|instanceof|as|satisfies)$/.test(nextWord)
           && !/^(?:delete|typeof|void|new|await|in|instanceof|as|satisfies)$/.test(token);
-        if (",;)]}".includes(ch) || nextStatement || (ch === ":" && !scope.conditionals)) {
+        if (",;)]}".includes(ch) || nextStatement || (conditionalColon && !scope.conditionals)) {
           expressionScopes.pop().scope.end = i;
           continue;
         }
-        if (ch === "?" && source[i - 1] !== "?" && !/[?.]/.test(source[i + 1] ?? "")) scope.conditionals++;
-        if (ch === ":") scope.conditionals--;
+        if (conditionalQuestion) scope.conditionals++;
+        if (conditionalColon) scope.conditionals--;
         break;
       }
       if (source[i] === "/" && startsExpression(token)) { regexp(); token = "value"; }
@@ -305,17 +317,20 @@ function executableSource(source, path) {
         let close = ")";
         if (atDeclaration("function")) { declarations.pop(); close = "declaration)"; }
         else if (/^(?:if|while|for|with|switch|catch)$/.test(token)) close = "control)";
-        parens.push({ close, before: token, catchBinding: token === "catch", start: i + 1 });
+        parens.push({ close, before: token, catchBinding: token === "catch", start: i + 1, depth, brackets });
         token = "("; i++;
       } else if (source[i] === ")") {
         const pair = parens.pop();
         closedParameters = pair ? { start: pair.start, parameterEnd: i } : undefined;
         token = pair?.close ?? ")";
         if (pair?.catchBinding) token = "catch)";
-        if (pair && typescript && returnTypePrefix.test(source.slice(i + 1))) {
-          if (token === "declaration)") declarations.push({ ...position("return-type"), parameters: closedParameters });
-          else if (token === ")" && /^(?:[=(,]|async|return|export-default)$/.test(pair.before)) {
-            declarations.push({ ...position("arrow-type"), parameters: closedParameters });
+        const returnType = pair && typescript && returnTypePrefix.exec(source.slice(i + 1));
+        if (returnType) {
+          const colon = i + returnType[0].length;
+          if (token === "declaration)") declarations.push({ ...position("return-type"), parameters: closedParameters, colon });
+          else if (token === ")" && /^(?:[=(,?]|async|return|export-default)$/.test(pair.before)
+            && (pair.typed || !sameExpression(conditionalPositions.at(-1)))) {
+            declarations.push({ ...position("arrow-type"), parameters: closedParameters, colon });
           }
         }
         i++;
