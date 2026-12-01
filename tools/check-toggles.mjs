@@ -22,41 +22,49 @@ const typeParameterPrefix = new RegExp(String.raw`^<${typeTrivia}(?:const(?!${ty
 const returnTypePrefix = new RegExp(`^${typeTrivia}:`);
 const bindingIdentifier = new RegExp(`^${typeIdentifier}`, "u");
 
-/** Extrae los nombres ligados por parámetros, incluso con destructuración. */
+function bindingNames(text) {
+  const binding = text.trimStart().replace(/^\.\.\.\s*/, "");
+  if (binding[0] !== "{" && binding[0] !== "[") {
+    const name = bindingIdentifier.exec(binding)?.[0];
+    return name ? [name] : [];
+  }
+  let depth = 1;
+  let close = 1;
+  while (close < binding.length && depth) {
+    const ch = binding[close++];
+    if ("{[(".includes(ch)) depth++;
+    else if ("}])".includes(ch)) depth--;
+  }
+  return parameterNames(binding.slice(1, close - 1), binding[0] === "{");
+}
+
+/** Extrae nombres ligados sin tratar claves de objetos o tipos como variables. */
 function parameterNames(text, object = false) {
   const names = [];
   let start = 0;
   let nesting = 0;
   let property = -1;
   let defaultValue = false;
-  const collect = (end) => {
-    const binding = text.slice(property === -1 ? start : property + 1, end).trimStart().replace(/^\.\.\.\s*/, "");
-    if (binding[0] === "{" || binding[0] === "[") {
-      let depth = 1;
-      let close = 1;
-      while (close < binding.length && depth) {
-        const ch = binding[close++];
-        if ("{[(".includes(ch)) depth++;
-        else if ("}])".includes(ch)) depth--;
-      }
-      names.push(...parameterNames(binding.slice(1, close - 1), binding[0] === "{"));
-    } else {
-      const name = bindingIdentifier.exec(binding)?.[0];
-      if (name) names.push(name);
-    }
-  };
+  let typeAnnotation = false;
+  let typeArguments = 0;
+  const collect = (end) => names.push(...bindingNames(text.slice(property === -1 ? start : property + 1, end)));
   for (let at = 0; at < text.length; at++) {
     const ch = text[at];
     if ("{[(".includes(ch)) nesting++;
     else if ("}])".includes(ch)) nesting--;
     else if (!nesting) {
-      if (ch === "=" && property === -1) defaultValue = true;
-      else if (ch === ":" && object && !defaultValue && property === -1) property = at;
-      else if (ch === ",") {
+      if (ch === "=" && text[at + 1] !== ">" && property === -1 && !typeArguments) defaultValue = true;
+      else if (ch === ":" && !defaultValue && property === -1) {
+        if (object) property = at;
+        else typeAnnotation = true;
+      } else if (ch === "<" && typeAnnotation && !defaultValue) typeArguments++;
+      else if (ch === ">" && typeArguments && text[at - 1] !== "=") typeArguments--;
+      else if (ch === "," && !typeArguments) {
         collect(at);
         start = at + 1;
         property = -1;
         defaultValue = false;
+        typeAnnotation = false;
       }
     }
   }
@@ -93,6 +101,7 @@ function executableSource(source, path) {
   const markup = [];
   const parameterScopes = [];
   const localBindings = [];
+  const typescript = /\.tsx?$/.test(path);
   let i = 0;
   const mask = (start, end) => {
     for (let at = start; at < end; at++) if (!/[\r\n]/.test(chars[at])) chars[at] = " ";
@@ -238,16 +247,26 @@ function executableSource(source, path) {
       if (arrowParameters && source[i] !== "{") {
         const scope = { ...arrowParameters, end: source.length };
         parameterScopes.push(scope);
-        expressionScopes.push({ scope, depth, brackets, parenDepth: parens.length });
+        expressionScopes.push({ scope, depth, brackets, parenDepth: parens.length, conditionals: 0 });
         arrowParameters = undefined;
       }
       while (expressionScopes.length) {
         const scope = expressionScopes.at(-1);
-        const nextStatement = /[\r\n]/.test(source.slice(tokenEnd, i)) && !startsExpression(token)
-          && /^(?:const|let|var|function|class|export|import|return)\b/.test(source.slice(i));
-        if (scope.depth !== depth || scope.brackets !== brackets || scope.parenDepth !== parens.length
-          || (!",;)]}".includes(source[i]) && !nextStatement)) break;
-        expressionScopes.pop().scope.end = i;
+        if (scope.depth !== depth || scope.brackets !== brackets || scope.parenDepth !== parens.length) break;
+        const ch = source[i];
+        const nextWord = bindingIdentifier.exec(source.slice(i))?.[0];
+        // Una palabra después de un valor y un salto de línea comienza otra
+        // sentencia, salvo los operadores escritos con palabras.
+        const nextStatement = nextWord && /[\r\n]/.test(source.slice(tokenEnd, i)) && !startsExpression(token)
+          && !/^(?:in|instanceof|as|satisfies)$/.test(nextWord)
+          && !/^(?:delete|typeof|void|new|await|in|instanceof|as|satisfies)$/.test(token);
+        if (",;)]}".includes(ch) || nextStatement || (ch === ":" && !scope.conditionals)) {
+          expressionScopes.pop().scope.end = i;
+          continue;
+        }
+        if (ch === "?" && source[i - 1] !== "?" && !/[?.]/.test(source[i + 1] ?? "")) scope.conditionals++;
+        if (ch === ":") scope.conditionals--;
+        break;
       }
       if (source[i] === "/" && startsExpression(token)) { regexp(); token = "value"; }
       else if (source[i] === '"' || source[i] === "'") { quoted(true); token = "value"; }
@@ -255,7 +274,8 @@ function executableSource(source, path) {
       else if (source[i] === "<" && jsxOpening.test(source.slice(i)) && startsExpression(token)) { token = jsx() ? "value" : ">"; }
       else if (source.startsWith("++", i) || source.startsWith("--", i)) { token = source.slice(i, i + 2); i += 2; }
       else if (source.startsWith("=>", i)) {
-        if (token === ")") arrowParameters = closedParameters;
+        if (atDeclaration("arrow-type")) arrowParameters = declarations.pop().parameters;
+        else if (token === ")") arrowParameters = closedParameters;
         else if (bindingIdentifier.exec(token)?.[0] === token) arrowParameters = { start: tokenEnd - token.length, parameterEnd: tokenEnd };
         token = "=>";
         i += 2;
@@ -285,15 +305,18 @@ function executableSource(source, path) {
         let close = ")";
         if (atDeclaration("function")) { declarations.pop(); close = "declaration)"; }
         else if (/^(?:if|while|for|with|switch|catch)$/.test(token)) close = "control)";
-        parens.push({ close, catchBinding: token === "catch", start: i + 1 });
+        parens.push({ close, before: token, catchBinding: token === "catch", start: i + 1 });
         token = "("; i++;
       } else if (source[i] === ")") {
         const pair = parens.pop();
         closedParameters = pair ? { start: pair.start, parameterEnd: i } : undefined;
         token = pair?.close ?? ")";
         if (pair?.catchBinding) token = "catch)";
-        if (token === "declaration)" && /\.tsx?$/.test(path) && returnTypePrefix.test(source.slice(i + 1))) {
-          declarations.push({ ...position("return-type"), parameters: closedParameters });
+        if (pair && typescript && returnTypePrefix.test(source.slice(i + 1))) {
+          if (token === "declaration)") declarations.push({ ...position("return-type"), parameters: closedParameters });
+          else if (token === ")" && /^(?:[=(,]|async|return|export-default)$/.test(pair.before)) {
+            declarations.push({ ...position("arrow-type"), parameters: closedParameters });
+          }
         }
         i++;
       }
@@ -330,7 +353,7 @@ function executableSource(source, path) {
         token = source[i++];
         if (token === "[") brackets++;
         else if (token === "]") brackets--;
-        if (token === ";" && atDeclaration("return-type")) declarations.pop();
+        if (token === ";" && (atDeclaration("return-type") || atDeclaration("arrow-type"))) declarations.pop();
       }
       tokenEnd = i;
     }
@@ -390,8 +413,7 @@ export function scan(source, path) {
       start, end, names: parameterNames(code.slice(start, parameterEnd)),
     }));
     for (const { owner, afterKeyword } of localBindings) {
-      const name = bindingIdentifier.exec(code.slice(afterKeyword).trimStart())?.[0];
-      if (lucideNamespaces.has(name)) shadows.push({ start: owner.start, end: owner.end, names: [name] });
+      shadows.push({ start: owner.start, end: owner.end, names: bindingNames(code.slice(afterKeyword)) });
     }
     const namespaceShadows = shadows.filter(({ names }) => names.some((name) => lucideNamespaces.has(name)));
     for (const member of code.matchAll(/(?<![\w$.])([\w$]+)\s*\??\.\s*([\w$]+)/g)) {

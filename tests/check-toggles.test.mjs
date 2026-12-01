@@ -91,6 +91,27 @@ const x = <details><select aria-expanded={true} /></details>;` });
     ].join("\n");
     assert.deepEqual(scan(source, "a.tsx").map(({ line }) => line), [6, 7, 8]);
   });
+  it("keeps expression shadowing inside its arrow and respects generic type commas", () => {
+    const source = [
+      'import * as Icons from "lucide-react";',
+      'const Local = Icons => <Icons.ChevronDown />',
+      'console.log(<Icons.ChevronDown />)',
+      'function App(props: Map<string, Icons.IconNode>) { return <Icons.ChevronDown />; }',
+      'const mixed = ready ? (Icons) => <Icons.ChevronDown /> : <Icons.ChevronDown />;',
+      'const onlyLocal = (Icons) => ready ? <Icons.ChevronDown /> : <Icons.ChevronDown />;',
+    ].join("\n");
+    assert.deepEqual(scan(source, "a.tsx").map(({ line }) => line), [3, 4, 5]);
+  });
+  it("recognizes typed arrow parameters and destructured local bindings", () => {
+    const source = [
+      'import * as Icons from "lucide-react";',
+      'const Local = (Icons: { ChevronDown: () => null }): unknown => <Icons.ChevronDown />;',
+      'function LocalObject(props: Props) { const { Icons } = props; return <Icons.ChevronDown />; }',
+      'function Property(props: Props) { const { Icons: custom } = props; return <Icons.ChevronDown />; }',
+      'const real = <Icons.ChevronDown />;',
+    ].join("\n");
+    assert.deepEqual(scan(source, "a.tsx").map(({ line }) => line), [4, 5]);
+  });
   it("ignores vendor, dependencies, tests, specs and configured globs across extensions", () => {
     const files = Object.fromEntries(["src/node_modules/x/a.js", "src/agcs-ui/select.jsx", "src/a.test.tsx", "src/a.spec.mjs", "src/tests/a.html", "src/__tests__/a.ts", "src/legacy/a.jsx"].map((path) => [path, "<select>"]));
     const f = fixture(files, { ignore: ["src/legacy/**"] });
