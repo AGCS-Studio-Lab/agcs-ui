@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Copia este archivo en cada app. Sin dependencias; rutas relativas al cwd.
 import { existsSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
-import { resolve, relative, sep } from "node:path";
+import { posix, resolve, relative, sep } from "node:path";
 import { pathToFileURL } from "node:url";
 
 const defaults = ["**/node_modules/**", "**/agcs-ui/**", "**/*.{test,spec}.{js,jsx,ts,tsx,mjs,cjs,html}",
@@ -9,10 +9,14 @@ const defaults = ["**/node_modules/**", "**/agcs-ui/**", "**/*.{test,spec}.{js,j
 const extensions = /\.(?:js|jsx|ts|tsx|mjs|cjs|html)$/;
 const ruleIds = ["aria-expanded", "details-element", "native-select", "radix-toggle-import",
   "shadcn-toggle-import", "cmdk-import", "lucide-chevron"];
+const radixControls = /^@radix-ui\/react-(?:select|popover|dropdown-menu|accordion|collapsible|navigation-menu|menubar|context-menu|hover-card|toggle|toggle-group)(?:\/|$)/;
+const legacyControls = /(?:^|\/)components\/ui\/(?:select|popover|dropdown-menu|accordion|collapsible|command|combobox|toggle|toggle-group)(?:\.[cm]?[jt]sx?)?$/;
+const chevronExport = /Chevron/;
 const typeTrivia = String.raw`(?:\s|\/\*[\s\S]*?\*\/|\/\/[^\r\n]*(?:\r?\n|$))*`;
 const typeIdentifierPart = String.raw`[$\u200c\u200d\p{ID_Continue}]`;
 const typeIdentifier = String.raw`[$_\p{ID_Start}]${typeIdentifierPart}*`;
 const typeParameterPrefix = new RegExp(String.raw`^<${typeTrivia}(?:const(?!${typeIdentifierPart})${typeTrivia}(?!extends(?!${typeIdentifierPart})))?${typeIdentifier}${typeTrivia}(?:,|=|extends(?!${typeIdentifierPart})${typeTrivia}(?:[^\s=>/:-]|-${typeTrivia}(?:\d|\.\d)))`, "u");
+const returnTypePrefix = new RegExp(`^${typeTrivia}:`);
 
 /** Glob pequeño: *, **, ?, y alternativas {a,b}; siempre con /. */
 function glob(pattern) {
@@ -33,13 +37,14 @@ function glob(pattern) {
   return new RegExp(`^${source}$`);
 }
 
-/** Máscara léxica: conserva posiciones, código y nombres de atributos, no texto.
- * Los literales JS se guardan aparte para reconocer módulos y claves de props.
+/** Máscara léxica: conserva posiciones y código, no texto.
+ * Las aperturas JSX/HTML y los literales JS se guardan aparte.
  * No analiza tipos ni resuelve imports construidos dinámicamente.
  */
 function executableSource(source, path) {
   const chars = source.split("");
   const literals = [];
+  const markup = [];
   let i = 0;
   const mask = (start, end) => {
     for (let at = start; at < end; at++) if (!/[\r\n]/.test(chars[at])) chars[at] = " ";
@@ -74,24 +79,47 @@ function executableSource(source, path) {
       } else { mask(i, i + 1); i++; }
     }
   };
-  const tag = (typeOnly = false) => {
-    const match = /^<\/?([\w.-]+)?/.exec(source.slice(i));
+  const tag = (typeOnly = false, html = false) => {
+    const start = i;
+    const match = /^<\/?([\w.:-]+)?/.exec(source.slice(i));
     const name = match[1] ?? "";
     const closing = source[i + 1] === "/";
+    const tagName = html ? name.toLowerCase() : name;
+    const opening = !typeOnly && !closing;
+    const expanded = [];
     i += match[0].length;
     while (i < source.length) {
       if (typeOnly && source.startsWith("//", i)) comment("\n", 2);
       else if (typeOnly && source.startsWith("/*", i)) comment("*/", 2);
       else if (source[i] === '"' || source[i] === "'") quoted(false);
-      else if (source[i] === "{") { i++; js(true); }
+      else if (!html && source[i] === "{") { i++; js(true); }
       else if (source[i] === ">") {
         // El cierre de comentario de una assertion TS no es un delimitador JSX />.
         const selfClosing = source[i - 1] === "/" && source[i - 2] !== "*";
         i++;
-        return { name, closing, selfClosing };
+        if (opening) {
+          if (tagName === "details") markup.push({ rule: "details-element", start });
+          if (tagName === "select") markup.push({ rule: "native-select", start });
+          for (const at of expanded) markup.push({ rule: "aria-expanded", start: at });
+        }
+        if (html) mask(start, i - 1);
+        return { name: tagName, closing, selfClosing };
+      } else if (opening && /\s/.test(source[i - 1])) {
+        const attribute = /^[^\s"'{}=/>]+/.exec(source.slice(i))?.[0];
+        if (!attribute) { i++; continue; }
+        if ((html ? attribute.toLowerCase() : attribute) === "aria-expanded") expanded.push(i);
+        mask(i, i + attribute.length);
+        i += attribute.length;
+        const assignment = /^\s*=\s*/.exec(source.slice(i));
+        if (!assignment) continue;
+        i += assignment[0].length;
+        if (html && source[i] !== '"' && source[i] !== "'") {
+          const value = /^[^\s>]+/.exec(source.slice(i))?.[0] ?? "";
+          i += value.length;
+        }
       } else i++;
     }
-    return { name, closing, selfClosing: true };
+    return { name: tagName, closing, selfClosing: true };
   };
   const jsx = (nested = false) => {
     // .ts admite assertions, no JSX; en .tsx la coma/extends/default desambigua
@@ -111,13 +139,13 @@ function executableSource(source, path) {
       else { mask(i, i + 1); i++; }
     }
   };
-  const startsExpression = (token) => {
+  const startsExpression = (token, at = i) => {
     // Los literales/elementos y ++/-- terminan una expresión aunque su texto
     // quede enmascarado o su último carácter también pueda ser un operador.
     if (token === "value" || token === "++" || token === "--") return false;
     if (token === "control)" || token === "block}" || token === "else" || token === "do") return true;
     // Una comparación o un argumento de tipo (n<limit, fn<T>) no abre JSX.
-    const before = chars.slice(0, i).join("").trimEnd();
+    const before = chars.slice(0, at).join("").trimEnd();
     return !before || /[=([{,:;!?&|>+*/%~^-]$/.test(before) || /\b(?:return|yield|case)$/.test(before);
   };
   const regexp = () => {
@@ -137,71 +165,104 @@ function executableSource(source, path) {
   function js(braced = false, script = false) {
     let depth = 0;
     let token = "";
+    let tokenEnd = i;
     const parens = [];
     const blocks = [];
+    const declarations = [];
+    const position = (kind) => ({ kind, depth, parenDepth: parens.length });
+    const atDeclaration = (kind) => {
+      const current = declarations.at(-1);
+      return current?.kind === kind && current.depth === depth && current.parenDepth === parens.length;
+    };
+    const startsStatement = () => (token === "" && !braced) || token === "block}" || token === "control)"
+      || (token === ";" && parens.length === (blocks.at(-1)?.parenDepth ?? 0))
+      || (token === "{" && blocks.at(-1)?.statements);
     while (i < source.length) {
       if (script && /^<\/script(?=[\s/>])/i.test(source.slice(i))) return;
-      if (source.startsWith("//", i)) comment("\n", 2);
-      else if (source.startsWith("/*", i)) comment("*/", 2);
-      else if (source.startsWith("<!--", i)) comment("-->", 4);
-      else if (source[i] === "/" && startsExpression(token)) { regexp(); token = "value"; }
+      if (source.startsWith("//", i)) { comment("\n", 2); continue; }
+      if (source.startsWith("/*", i)) { comment("*/", 2); continue; }
+      if (source.startsWith("<!--", i)) { comment("-->", 4); continue; }
+      if (/\s/.test(source[i])) { i++; continue; }
+      if (source[i] === "/" && startsExpression(token)) { regexp(); token = "value"; }
       else if (source[i] === '"' || source[i] === "'") { quoted(true); token = "value"; }
       else if (source[i] === "`") { template(); token = "value"; }
       else if (source[i] === "<" && /[a-zA-Z>]/.test(source[i + 1] ?? "") && startsExpression(token)) { token = jsx() ? "value" : ">"; }
       else if (source.startsWith("++", i) || source.startsWith("--", i)) { token = source.slice(i, i + 2); i += 2; }
+      else if (source.startsWith("=>", i)) { token = "=>"; i += 2; }
       else if (/[\w$]/.test(source[i])) {
         const start = i++;
         while (/[\w$]/.test(source[i] ?? "")) i++;
-        token = token === "." ? "value" : source.slice(start, i);
+        const word = source.slice(start, i);
+        if (/^(?:function|class|export|default|async)$/.test(word)) {
+          const block = blocks.at(-1);
+          const statementLevel = block ? block.statements && parens.length === block.parenDepth : !braced && !parens.length;
+          const afterLineBreak = statementLevel && token !== "." && /[\r\n]/.test(source.slice(tokenEnd, start)) && !startsExpression(token, start);
+          if (startsStatement() || afterLineBreak || token === "declaration-prefix") {
+            if (word === "function" || word === "class") declarations.push(position(word));
+            else { token = "declaration-prefix"; tokenEnd = i; continue; }
+          }
+        }
+        token = token === "." ? "value" : word;
       } else if (source[i] === "(") {
         // El cierre de if/while/for permite una sentencia con regex; una
         // llamada o un grupo entre paréntesis permite división.
-        parens.push(/^(?:if|while|for|with|switch|catch)$/.test(token));
+        let close = ")";
+        if (atDeclaration("function")) { declarations.pop(); close = "declaration)"; }
+        else if (/^(?:if|while|for|with|switch|catch)$/.test(token)) close = "control)";
+        parens.push(close);
         token = "("; i++;
-      } else if (source[i] === ")") { token = parens.pop() ? "control)" : ")"; i++; }
+      } else if (source[i] === ")") {
+        token = parens.pop() ?? ")";
+        if (token === "declaration)" && /\.tsx?$/.test(path) && returnTypePrefix.test(source.slice(i + 1))) {
+          declarations.push(position("return-type"));
+        }
+        i++;
+      }
       else if (source[i] === "{") {
-        // Solo un bloque de sentencias permite otro regex al cerrarse;
-        // un objeto conserva la división, incluso con objetos anidados.
-        blocks.push((token === "" && !braced) || token === ";" || token === "block}" || token === "control)"
-          || /^(?:else|do|try|finally)$/.test(token) || (token === "{" && blocks.at(-1) === true));
+        // Una llave en un tipo literal pertenece a la firma. El cuerpo sigue después.
+        const typeLiteral = /^(?:[<\[,:?&|]|=>|is)$/.test(token);
+        const classBody = !typeLiteral && atDeclaration("class");
+        const typedFunctionBody = !typeLiteral && atDeclaration("return-type");
+        if (classBody || typedFunctionBody) declarations.pop();
+        // Las expresiones de función y los métodos tienen sentencias dentro,
+        // pero el cierre de una expresión permite división.
+        const endsStatement = classBody || typedFunctionBody || token === "declaration)" || startsStatement() || /^(?:else|do|try|finally)$/.test(token);
+        const statements = !classBody && (endsStatement || token === ")" || token === "=>");
+        blocks.push({ statements, endsStatement, parenDepth: parens.length });
         depth++; token = "{"; i++;
       }
       else if (source[i] === "}") {
         i++;
         if (braced && depth === 0) return;
-        depth--; token = blocks.pop() ? "block}" : "}";
+        depth--; token = blocks.pop()?.endsStatement ? "block}" : "}";
       } else {
-        if (!/\s/.test(source[i])) token = source[i];
-        i++;
+        token = source[i++];
+        if (token === ";" && atDeclaration("return-type")) declarations.pop();
       }
+      tokenEnd = i;
     }
   }
   if (/\.html$/.test(path)) {
     while (i < source.length) {
       if (source.startsWith("<!--", i)) comment("-->", 4);
-      else if (source.startsWith("//", i)) comment("\n", 2);
-      else if (source.startsWith("/*", i)) comment("*/", 2);
       else if (source[i] === "<" && /[a-zA-Z/!]/.test(source[i + 1] ?? "")) {
-        const opened = tag();
-        if (opened.name.toLowerCase() === "script" && !opened.closing) js(false, true);
+        const opened = tag(false, true);
+        if (opened.name === "script" && !opened.closing) js(false, true);
       } else { mask(i, i + 1); i++; }
     }
   } else js();
-  return { code: chars.join(""), literals };
+  return { code: chars.join(""), literals, markup };
 }
 
 export function scan(source, path) {
-  const { code, literals } = executableSource(source, path);
+  const { code, literals, markup } = executableSource(source, path);
   const findings = [];
+  const lucideNamespaces = new Set();
   const add = (rule, at) => {
     const line = code.slice(0, at).split("\n").length;
     if (!findings.some((row) => row.line === line && row.rule === rule)) findings.push({ path, line, rule });
   };
-  for (const [rule, pattern] of [
-    ["aria-expanded", /\baria-expanded\s*[:=]/g],
-    ["details-element", /<details(?=[\s>])/g],
-    ["native-select", /<select(?=[\s>])/g],
-  ]) for (const match of code.matchAll(pattern)) add(rule, match.index);
+  for (const { rule, start } of markup) add(rule, start);
   for (const literal of literals) {
     const after = code.slice(literal.end);
     const before = code.slice(0, literal.start);
@@ -213,10 +274,19 @@ export function scan(source, path) {
     const match = declaration ?? (/^\s*\)/.test(after) ? call : null);
     if (!match) continue;
     const module = literal.text;
-    if (/^@radix-ui\/react-(?:select|popover|dropdown-menu|accordion|collapsible|navigation-menu|menubar|context-menu|hover-card)(?:\/|$)/.test(module)) add("radix-toggle-import", match.index);
-    if (/(?:^|\/)components\/ui\/(?:select|popover|dropdown-menu|accordion|collapsible|command|combobox)(?:\.[cm]?[jt]sx?)?$/.test(module)) add("shadcn-toggle-import", match.index);
+    const componentPath = /^\.{1,2}\//.test(module) ? posix.join(posix.dirname(path), module) : module;
+    if (radixControls.test(module)) add("radix-toggle-import", match.index);
+    if (legacyControls.test(componentPath)) add("shadcn-toggle-import", match.index);
     if (/^cmdk(?:\/|$)/.test(module)) add("cmdk-import", match.index);
-    if (module === "lucide-react" && /\bChevron\w*/.test(match[0])) add("lucide-chevron", match.index);
+    if (module !== "lucide-react" || !declaration || /^(?:import|export)\s+type\b/.test(declaration[0])) continue;
+    const names = /\{([^}]*)\}/.exec(declaration[0])?.[1] ?? "";
+    const exports = names.split(",").map((name) => /^[\w$]+/.exec(name.trim())?.[0] ?? "");
+    if (exports.some((name) => chevronExport.test(name))) add("lucide-chevron", match.index);
+    const namespace = /^import\s+(?:[\w$]+\s*,\s*)?\*\s*as\s+([\w$]+)/.exec(declaration[0])?.[1];
+    if (namespace) lucideNamespaces.add(namespace);
+  }
+  if (lucideNamespaces.size) for (const member of code.matchAll(/(?<![\w$.])([\w$]+)\s*\??\.\s*([\w$]+)/g)) {
+    if (lucideNamespaces.has(member[1]) && chevronExport.test(member[2])) add("lucide-chevron", member.index);
   }
   return findings;
 }
@@ -238,7 +308,7 @@ export function run(args = process.argv.slice(2), cwd = process.cwd()) {
       !Array.isArray(ignore) || !ignore.every((p) => typeof p === "string") || !Array.isArray(allow)) throw new Error("Config inválida: revisa roots, ignore y allow");
   for (const entry of allow) {
     if (!entry || typeof entry.path !== "string" || !entry.path.trim() || typeof entry.reason !== "string" || !entry.reason.trim() ||
-        (entry.rule !== undefined && !ruleIds.includes(entry.rule))) throw new Error("Cada excepción necesita path, rule válido (opcional) y reason no vacío");
+        !ruleIds.includes(entry.rule)) throw new Error("Cada excepción necesita path, rule válido y reason no vacío");
   }
   const ignored = [...defaults, ...ignore].map(glob);
   const seen = new Set();
@@ -265,14 +335,14 @@ export function run(args = process.argv.slice(2), cwd = process.cwd()) {
   const entries = allow.map((entry) => ({ ...entry, pattern: glob(entry.path), used: false }));
   let failed = false;
   for (const finding of findings) {
-    const matches = entries.filter((entry) => entry.pattern.test(finding.path) && (!entry.rule || entry.rule === finding.rule));
+    const matches = entries.filter((entry) => entry.rule === finding.rule && entry.pattern.test(finding.path));
     for (const entry of matches) entry.used = true;
     if (matches.length) continue;
     console.error(`${finding.path}:${finding.line} ${finding.rule}: usa Select, Disclosure o Menu de agcs-ui`);
     failed = true;
   }
   for (const entry of entries.filter((entry) => !entry.used)) {
-    console.error(`${entry.path}: excepción obsoleta (${entry.rule ?? "todas"}); elimina la entrada de allow`);
+    console.error(`${entry.path}: excepción obsoleta (${entry.rule}); elimina la entrada de allow`);
     failed = true;
   }
   if (!failed) console.log("Toggles: sin hallazgos pendientes ni excepciones obsoletas");

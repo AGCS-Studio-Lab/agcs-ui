@@ -263,10 +263,11 @@ Para otra ubicación vendorizada, añádela a `ignore`.
 }
 ```
 
-El archivo por defecto es `agcs-toggles.json`; puedes elegirlo con
+El archivo por defecto es `agcs-toggles.json`. Puedes elegirlo con
 `--config ruta.json`. Los globs admiten `*`, `**`, `?` y `{a,b}`. Cada
-excepción exige motivo; sin `rule` permite todas las reglas de esa ruta.
-Una excepción que ya no encuentra nada falla: elimínala al migrar.
+excepción exige `path`, una sola `rule` válida y un `reason` no vacío.
+Al actualizar una copia anterior, desglosa las excepciones generales por regla.
+Si una excepción deja de coincidir, elimina su entrada al migrar.
 `--write-baseline` reemplaza `allow` por los hallazgos actuales con motivo
 `baseline: migrar`; revísalos antes de incorporarlos. El checker es estático:
 no sustituye la revisión de wrappers ni de imports construidos dinámicamente.
