@@ -116,12 +116,14 @@ const x = <details><select aria-expanded={true} /></details>;` });
     const source = [
       'import * as Icons from "lucide-react";',
       'const first = (ready: boolean, value: unknown) => ready ? value = (Icons) : () => <Icons.ChevronDown />;',
-      'const second = (ready: boolean, value: unknown) => ready ? value = (Icons) : props => <Icons.ChevronDown />;',
+      'const second = (ready: boolean, value: unknown) => ready ? (value = (Icons)) : props => <Icons.ChevronDown />;',
       'const both = ready ? (Icons: Custom): unknown => <Icons.ChevronDown /> : () => <Icons.ChevronDown />;',
-      'const local = ready ? ((Icons): (unknown) => <Icons.ChevronDown />) : custom;',
+      'const local = ready ? ((Icons): (unknown | undefined) => <Icons.ChevronDown />) : custom;',
       'const optional = (Icons?: Custom): unknown => <Icons.ChevronDown />;',
+      'const nested = (ready: boolean) => ready ? (Icons.Circle.toString(), (): unknown => null)',
+      '  : () => <Icons.ChevronDown />;',
     ].join("\n");
-    assert.deepEqual(scan(source, "a.tsx").map(({ line }) => line), [2, 3, 4]);
+    assert.deepEqual(scan(source, "a.tsx").map(({ line }) => line), [2, 3, 4, 8]);
   });
   it("ignores vendor, dependencies, tests, specs and configured globs across extensions", () => {
     const files = Object.fromEntries(["src/node_modules/x/a.js", "src/agcs-ui/select.jsx", "src/a.test.tsx", "src/a.spec.mjs", "src/tests/a.html", "src/__tests__/a.ts", "src/legacy/a.jsx"].map((path) => [path, "<select>"]));

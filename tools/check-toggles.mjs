@@ -256,7 +256,9 @@ function executableSource(source, path) {
       if (conditionalColon) conditionalPositions.pop();
       while (",;)]}".includes(ch) && sameExpression(conditionalPositions.at(-1))) conditionalPositions.pop();
       const pair = parens.at(-1);
-      if (typescript && ch === ":" && !conditionalColon && pair?.depth === depth && pair.brackets === brackets) pair.typed = true;
+      // Un tipo de retorno de un arrow interno no tipa su grupo contenedor.
+      if (typescript && ch === ":" && !conditionalColon && !typeColon && pair?.depth === depth
+        && pair.brackets === brackets) pair.typed = true;
       if (arrowParameters && source[i] !== "{") {
         const scope = { ...arrowParameters, end: source.length };
         parameterScopes.push(scope);
