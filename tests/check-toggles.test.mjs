@@ -384,7 +384,8 @@ const x = <details><select aria-expanded={true} /></details>;` });
       'const local = new function (Icons: Custom): Custom { return <Icons.ChevronDown />; };',
       'const global = <Icons.ChevronDown />;',
     ].join("\n");
-    assert.deepEqual(scan(source, "a.tsx").map(({ line, rule }) => [line, rule]).sort(), [
+    const findings = scan(source, "a.tsx").sort((left, right) => left.line - right.line);
+    assert.deepEqual(findings.map(({ line, rule }) => [line, rule]), [
       [4, "cmdk-import"], [5, "details-element"], [7, "radix-toggle-import"], [10, "lucide-chevron"],
     ]);
   });
