@@ -34,14 +34,96 @@ const x = <details><select aria-expanded={true} /></details>;` });
     } finally { f.close(); }
   });
   it("recognizes every Radix/shadcn toggle, export, dynamic import and side effect import", () => {
-    for (const name of ["select", "popover", "dropdown-menu", "accordion", "collapsible", "navigation-menu", "menubar", "context-menu", "hover-card"])
+    for (const name of ["select", "popover", "dropdown-menu", "accordion", "collapsible", "navigation-menu", "menubar", "context-menu", "hover-card", "toggle", "toggle-group"])
       assert.equal(scan(`import('@radix-ui/react-${name}')`, "a.js")[0].rule, "radix-toggle-import");
-    for (const name of ["select", "popover", "dropdown-menu", "accordion", "collapsible", "command", "combobox"])
+    for (const name of ["select", "popover", "dropdown-menu", "accordion", "collapsible", "command", "combobox", "toggle", "toggle-group"])
       assert.equal(scan(`export { X } from '../components/ui/${name}.tsx'`, "a.ts")[0].rule, "shadcn-toggle-import");
     assert.equal(scan(`require("cmdk")`, "a.mjs")[0].rule, "cmdk-import");
     assert.equal(scan(`import "cmdk"`, "a.js")[0].rule, "cmdk-import");
     assert.equal(scan(`const props = { "aria-expanded": open }`, "a.jsx")[0].rule, "aria-expanded");
-    assert.deepEqual(scan(`// <select>\n/* aria-expanded=true */\n<!-- <details> -->\nimport { Check } from 'lucide-react';`, "a.html"), []);
+    assert.deepEqual(scan(`<script>// <select>\n/* aria-expanded=true */\nimport { Check } from 'lucide-react';</script>\n<!-- <details> -->`, "a.html"), []);
+  });
+  it("resolves legacy controls through relative specifiers without flagging the AGCS primitive or unrelated modules", () => {
+    const source = [
+      'import { Select } from "../ui/select";',
+      'const group = import("../ui/toggle-group.jsx");',
+      'export { Popover } from "../../components/ui/popover.tsx";',
+      'import { Select as AgcsSelect } from "../../agcs-ui/ui/select.jsx";',
+      'import { Select as LocalSelect } from "./select";',
+      'import "@radix-ui/react-toggle-card";',
+      'import "../ui/toggle-card";',
+    ].join("\n");
+    assert.deepEqual(scan(source, "src/components/features/panel.tsx").map(({ line, rule }) => [line, rule]),
+      [1, 2, 3].map((line) => [line, "shadcn-toggle-import"]));
+  });
+  it("checks exported Lucide icon names and namespace member uses", () => {
+    const source = [
+      'import * as Icons from "lucide-react";',
+      'import { CircleChevronDown as Down } from "lucide-react";',
+      'import { Check as ChevronCheck, type ChevronDown } from "lucide-react";',
+      'import type { ChevronDown } from "lucide-react";',
+      'import * as Other from "./icons";',
+      'const ignored = "Icons.ChevronDown"; // Icons.ChevronDown',
+      'const rows = <><Icons.Check /><Other.ChevronDown /></>;',
+      'const icon = <Icons.ChevronDown />;',
+      'const next = Icons?.SquareChevronRight;',
+      'const foreign = obj.Icons.ChevronRight;',
+      'const unrelated = <div data-icon="Icons.ChevronDown" />;',
+      'const withChildren = <Icons.ChevronDown>',
+      '</Icons.ChevronDown>;',
+    ].join("\n");
+    assert.deepEqual(scan(source, "a.tsx").map(({ line, rule }) => [line, rule]).sort(),
+      [2, 8, 9, 12].map((line) => [line, "lucide-chevron"]).sort());
+  });
+  it("keeps a Lucide namespace distinct from local function parameters", () => {
+    const source = [
+      'import * as Icons from "lucide-react";',
+      'function Local({ Icons }) { return <Icons.ChevronDown />; }',
+      'function LocalTyped({ props: { Icons } }: Props): JSX.Element { return <Icons.ChevronDown />; }',
+      'const LocalArrow = ({ custom: Icons }) => <Icons.ChevronDown />',
+      'const LocalBlock = (Icons) => { return <Icons.ChevronDown />; };',
+      'const onlyProperty = ({ Icons: other }) => <Icons.ChevronDown />;',
+      'const callbacks = [Icons => <Icons.ChevronDown />, () => <Icons.ChevronDown />];',
+      'const real = <Icons.ChevronDown />;',
+      'function LocalVariable() { const Icons = custom; return <Icons.ChevronDown />; }',
+      'function WithBlock() { { const Icons = custom; return <Icons.ChevronDown />; } }',
+      'try { run() } catch (Icons) { log(Icons.ChevronDown); }',
+    ].join("\n");
+    assert.deepEqual(scan(source, "a.tsx").map(({ line }) => line), [6, 7, 8]);
+  });
+  it("keeps expression shadowing inside its arrow and respects generic type commas", () => {
+    const source = [
+      'import * as Icons from "lucide-react";',
+      'const Local = Icons => <Icons.ChevronDown />',
+      'console.log(<Icons.ChevronDown />)',
+      'function App(props: Map<string, Icons.IconNode>) { return <Icons.ChevronDown />; }',
+      'const mixed = ready ? (Icons) => <Icons.ChevronDown /> : <Icons.ChevronDown />;',
+      'const onlyLocal = (Icons) => ready ? <Icons.ChevronDown /> : <Icons.ChevronDown />;',
+    ].join("\n");
+    assert.deepEqual(scan(source, "a.tsx").map(({ line }) => line), [3, 4, 5]);
+  });
+  it("recognizes typed arrow parameters and destructured local bindings", () => {
+    const source = [
+      'import * as Icons from "lucide-react";',
+      'const Local = (Icons: { ChevronDown: () => null }): unknown => <Icons.ChevronDown />;',
+      'function LocalObject(props: Props) { const { Icons } = props; return <Icons.ChevronDown />; }',
+      'function Property(props: Props) { const { Icons: custom } = props; return <Icons.ChevronDown />; }',
+      'const real = <Icons.ChevronDown />;',
+    ].join("\n");
+    assert.deepEqual(scan(source, "a.tsx").map(({ line }) => line), [4, 5]);
+  });
+  it("keeps ternary branch delimiters distinct from arrow return types", () => {
+    const source = [
+      'import * as Icons from "lucide-react";',
+      'const first = (ready: boolean, value: unknown) => ready ? value = (Icons) : () => <Icons.ChevronDown />;',
+      'const second = (ready: boolean, value: unknown) => ready ? (value = (Icons)) : props => <Icons.ChevronDown />;',
+      'const both = ready ? (Icons: Custom): unknown => <Icons.ChevronDown /> : () => <Icons.ChevronDown />;',
+      'const local = ready ? ((Icons): (unknown | undefined) => <Icons.ChevronDown />) : custom;',
+      'const optional = (Icons?: Custom): unknown => <Icons.ChevronDown />;',
+      'const nested = (ready: boolean) => ready ? (Icons.Circle.toString(), (): unknown => null)',
+      '  : () => <Icons.ChevronDown />;',
+    ].join("\n");
+    assert.deepEqual(scan(source, "a.tsx").map(({ line }) => line), [2, 3, 4, 8]);
   });
   it("ignores vendor, dependencies, tests, specs and configured globs across extensions", () => {
     const files = Object.fromEntries(["src/node_modules/x/a.js", "src/agcs-ui/select.jsx", "src/a.test.tsx", "src/a.spec.mjs", "src/tests/a.html", "src/__tests__/a.ts", "src/legacy/a.jsx"].map((path) => [path, "<select>"]));
@@ -113,6 +195,53 @@ const x = <details><select aria-expanded={true} /></details>;` });
       [3, "details-element"], [4, "native-select"], [4, "aria-expanded"],
     ].sort());
   });
+  it("uses HTML case rules and leaves controls after URLs and comment-like text visible", () => {
+    const source = [
+      '<p>https://example.test</p><SELECT></SELECT>',
+      '<p>/* texto */</p><DeTaIlS ArIa-ExPaNdEd="true"></DeTaIlS>',
+      '<button ARIA-EXPANDED disabled>Mostrar</button>',
+      '<div data-note=aria-expanded data-aria-expanded="false"></div>',
+      '<!-- <SELECT> -->',
+      '<script>// <SELECT>\n/* <details> */</script>',
+    ].join("\n");
+    assert.deepEqual(scan(source, "a.html").map(({ line, rule }) => [line, rule]).sort(), [
+      [1, "native-select"], [2, "aria-expanded"], [2, "details-element"], [3, "aria-expanded"],
+    ]);
+    assert.deepEqual(scan('const view = <Select ARIA-EXPANDED="false" />;', "a.jsx"), []);
+  });
+  it("ignores HTML raw text and resumes at real controls after those elements", () => {
+    const source = [
+      '<STYLE>/* Styles for <select> */</style>',
+      '<textarea aria-expanded="true"><select></textarea><select></select>',
+      '<title><select></title><details></details>',
+    ].join("\n");
+    assert.deepEqual(scan(source, "a.html").map(({ line, rule }) => [line, rule]).sort(), [
+      [2, "aria-expanded"], [2, "native-select"], [3, "details-element"],
+    ]);
+  });
+  it("scans default-exported JSX and reads complete names and adjacent attributes", () => {
+    const source = [
+      'const synthetic = <><selectÍcono /><details$Preview /><select𐐀 /></>;',
+      'const withSpread = <button {...props}aria-expanded={open} />;',
+      'const withText = <button id="x"aria-expanded={open} />;',
+      'export default <select aria-expanded={true} />;',
+    ].join("\n");
+    assert.deepEqual(scan(source, "a.tsx").map(({ line, rule }) => [line, rule]).sort(), [
+      [2, "aria-expanded"], [3, "aria-expanded"], [4, "aria-expanded"], [4, "native-select"],
+    ]);
+  });
+  it("recognizes markup and quoted props without treating comparisons or subtraction as controls", () => {
+    const source = [
+      'const a = value<select && ready;',
+      'const b = value<details ? first : second;',
+      'const c = ready ? aria-expanded : 0;',
+      'const view = ready && <details><select aria-expanded /></details>;',
+      'const props = { "aria-expanded": ready };',
+    ].join("\n");
+    assert.deepEqual(scan(source, "a.jsx").map(({ line, rule }) => [line, rule]).sort(), [
+      [4, "aria-expanded"], [4, "details-element"], [4, "native-select"], [5, "aria-expanded"],
+    ]);
+  });
   it("keeps adjacent string tokens separate and scans nested expressions in HTML scripts", () => {
     assert.deepEqual(scan(`import "safe-package"\n"cmdk";`, "a.js"), []);
     assert.deepEqual(scan(`const ok = n<limit; const typed = fn<T>(); const identity = <T,>(x: T) => x;\nimport "cmdk";`, "a.ts"),
@@ -161,6 +290,27 @@ export { Command } from "cmdk"`;
     for (const prefix of ["const pattern =", "counter++ +", "counter+++", "counter-- -", "if (ready)", "if (check(ready))", "while (ready)", "for (; ready;)"]) {
       const source = `${prefix} /["'\x60{}] <select> aria-expanded=true/.test(text);\nimport "cmdk";`;
       assert.deepEqual(scan(source, "a.js"), [{ path: "a.js", line: 2, rule: "cmdk-import" }], prefix);
+    }
+  });
+  it("masks a regex after function and class declarations and keeps the following control visible", () => {
+    for (const declaration of [
+      "function parse() {}", "async function* parse() {}", "export default function () {}",
+      "class Parser {}", "export default class extends build({ active: true }) { parse() {} }",
+      "if (ready) { function parse() {} }",
+    ]) {
+      const source = `${declaration} /["'\x60{}] <select> aria-expanded=/.test(text);\nconst real = <select />;`;
+      assert.deepEqual(scan(source, "a.jsx"), [{ path: "a.jsx", line: 2, rule: "native-select" }], declaration);
+    }
+    for (const expression of ["const fn = function named() {}", "const fn = async function () {}", "const Class = class Named {}", "const fn = () => {}", "const fn =\nfunction () {}"])
+      assert.deepEqual(scan(`${expression} / count;\nconst real = <select />;`, "a.jsx"),
+        [{ path: "a.jsx", line: expression.split("\n").length + 1, rule: "native-select" }], expression);
+    for (const declaration of [
+      "const before = true\nfunction parse(): void {}",
+      "function parse(): { value: string } { return { value: '' }; }",
+      "class Parser extends Base<{ value: string }> {}",
+    ]) {
+      const source = `${declaration} /["'\x60{}] <select> aria-expanded=/.test(text);\nconst real = <select />;`;
+      assert.deepEqual(scan(source, "a.tsx"), [{ path: "a.tsx", line: declaration.split("\n").length + 1, rule: "native-select" }], declaration);
     }
   });
   // R1 / r4577918862: valid statement starts from the deferred review of #6.
@@ -303,7 +453,10 @@ export { Command } from "cmdk"`;
       config([{ path: "src/a.jsx", reason: " " }]); assert.equal(f.run().status, 1);
       config([{ path: "src/a.jsx", rule: "native-select", reason: "migrar" }]);
       assert.match(f.run().stderr, /aria-expanded/);
-      config([{ path: "src/a.jsx", reason: "migrar" }]); assert.equal(f.run().status, 0);
+      config([{ path: "src/a.jsx", reason: "migrar" }]); assert.match(f.run().stderr, /rule/);
+      config([{ path: "src/a.jsx", rule: "other", reason: "migrar" }]); assert.match(f.run().stderr, /rule/);
+      config(["aria-expanded", "native-select"].map((rule) => ({ path: "src/*.jsx", rule, reason: "migrar" })));
+      assert.equal(f.run().status, 0);
       writeFileSync(join(f.dir, "src/a.jsx"), "const done = true");
       assert.match(f.run().stderr, /excepción obsoleta/); assert.equal(f.run().status, 1);
     } finally { f.close(); }
@@ -319,6 +472,17 @@ export { Command } from "cmdk"`;
       assert.equal(f.run("--config", "custom.json").status, 0);
       writeFileSync(join(f.dir, "src/a.html"), "<select>");
       assert.equal(f.run("--config", "custom.json").status, 1);
+    } finally { f.close(); }
+  });
+  it("can regenerate an inventory when older exceptions omit the rule", () => {
+    const path = "src/a.html";
+    const f = fixture({ [path]: "<select aria-expanded>" }, { allow: [{ path, reason: "Inventario anterior" }] });
+    try {
+      assert.equal(f.run().status, 1);
+      assert.equal(f.run("--write-baseline").status, 0);
+      assert.equal(f.run().status, 0);
+      const { allow } = JSON.parse(readFileSync(join(f.dir, "agcs-toggles.json"), "utf8"));
+      assert.deepEqual(allow.map(({ rule }) => rule).sort(), ["aria-expanded", "native-select"]);
     } finally { f.close(); }
   });
   it("fails on missing configs, roots, bad JSON and unknown flags", () => {
