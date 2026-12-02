@@ -714,6 +714,58 @@ const x = <details><select aria-expanded={true} /></details>;` });
       { path: "a.js", line: 1, rule: "native-select" },
     ]);
   });
+  it("uses the nearest package type for top-level await in plain .js files", () => {
+    const comparison = 'const await = 1, select = 2;\nawait<select>0;\nconst closing = "</select>";';
+    const f = fixture({
+      "package.json": '{"type":"module"}',
+      "src/nested/views.js": 'await <select />;',
+      "src/legacy/package.json": '{"type":"commonjs"}',
+      "src/legacy/compare.js": comparison,
+      "src/legacy/explicit.mjs": 'await <details />;',
+      "src/legacy/esm/package.json": '{"type":"module"}',
+      "src/legacy/esm/views.js": 'await <details />;',
+      "src/unspecified/package.json": '{"name":"unspecified"}',
+      "src/unspecified/compare.js": comparison,
+      "src/explicit.cjs": comparison,
+    });
+    try {
+      const { status, stderr } = f.run();
+      assert.equal(status, 1);
+      assert.deepEqual(stderr.trim().split("\n").map((line) => line.split(": usa")[0]).sort(), [
+        "src/legacy/esm/views.js:1 details-element",
+        "src/legacy/explicit.mjs:1 details-element",
+        "src/nested/views.js:1 native-select",
+      ]);
+    } finally { f.close(); }
+  });
+  it("stops package type lookup at node_modules and honors a dependency's own manifest", () => {
+    const f = fixture({
+      "package.json": '{"type":"module"}',
+      "node_modules/demo/src/entry.js": 'const await = 1, select = 2;\nawait <select> 0;\nconst closing = "</select>";',
+    });
+    try {
+      const cwd = join(f.dir, "node_modules/demo");
+      const entry = join(cwd, "src/entry.js");
+      const run = () => spawnSync(process.execPath, [script], { cwd, encoding: "utf8" });
+      const checkComparison = () => {
+        const syntax = spawnSync(process.execPath, ["--check", entry], { encoding: "utf8" });
+        assert.equal(syntax.status, 0, syntax.stderr);
+        const { status, stderr } = run();
+        assert.equal(status, 0, stderr);
+        assert.equal(stderr, "");
+      };
+
+      checkComparison();
+      writeFileSync(join(f.dir, "node_modules/package.json"), '{"type":"module"}');
+      checkComparison();
+
+      writeFileSync(join(cwd, "package.json"), '{"type":"module"}');
+      writeFileSync(entry, "await <select />;");
+      const { status, stderr } = run();
+      assert.equal(status, 1);
+      assert.match(stderr, /^src\/entry\.js:1 native-select:/);
+    } finally { f.close(); }
+  });
   it("ends completed type aliases at ASI before parenthesized and array expressions", () => {
     const source = [
       'import * as Icons from "lucide-react";',
@@ -745,6 +797,59 @@ const x = <details><select aria-expanded={true} /></details>;` });
     const source = "let item: number |\n -1;\nlet other: Box<\n number | -1\n>;\nconst after = <details />;";
     transformSync(source, { loader: "tsx" });
     assert.deepEqual(scan(source, "a.tsx"), [{ path: "a.tsx", line: 6, rule: "details-element" }]);
+  });
+  it("ends variable annotations before literal expressions and keeps multiline literal types", () => {
+    for (const type of ["Item", "as", "satisfies", "Pair<Item, Other>", 'number | "x"']) {
+      for (const literal of ['"x"', "'y'", "`z`", ".5", "12", "0x10n", "2.5e-2"]) {
+        const source = `let item: ${type}\n${literal} && <select />;\nconst after = <details />;`;
+        transformSync(source, { loader: "tsx" });
+        assert.deepEqual(scan(source, "a.tsx").map(({ line, rule }) => [line, rule]), [
+          [2, "native-select"], [3, "details-element"],
+        ], source);
+      }
+    }
+
+    const source = [
+      'let a: "<select>" |',
+      '  "<details>" | `<select>` |',
+      '  12 | -',
+      '  1;',
+      'let b: Promise<',
+      '  `<details>` | -.5',
+      '>;',
+      'const after = <details />;',
+    ].join("\n");
+    transformSync(source, { loader: "tsx" });
+    assert.deepEqual(scan(source, "a.tsx"), [{ path: "a.tsx", line: 8, rule: "details-element" }]);
+  });
+  it("ends contextual type names before a new literal statement", () => {
+    for (const name of ["type", "let", "unique", "asserts", "is"]) {
+      const source = `type ${name} = number;\nlet item: ${name}\n"x" && <select />;`;
+      transformSync(source, { loader: "tsx" });
+      assert.deepEqual(scan(source, "a.tsx"), [{ path: "a.tsx", line: 3, rule: "native-select" }], name);
+    }
+
+    for (const type of ["() => is", "string | is", "string & is", "keyof is", "typeof is"]) {
+      const source = `type is = number;\nlet item: ${type}\n"x" && <select />;`;
+      transformSync(source, { loader: "tsx" });
+      assert.deepEqual(scan(source, "a.tsx"), [{ path: "a.tsx", line: 3, rule: "native-select" }], type);
+    }
+  });
+  it("keeps literal predicates and unique symbol across line breaks", () => {
+    const source = [
+      'type await<T> = T;',
+      'type select = number;',
+      'let first: value is',
+      '  "<select>" | await<select>;',
+      'let second: (type: string) => type is',
+      '  `<details>` | await<select>;',
+      'const third: unique',
+      '  symbol = Symbol();',
+      'const closing = "</select>";',
+      'const after = <details />;',
+    ].join("\n");
+    transformSync(source, { loader: "tsx" });
+    assert.deepEqual(scan(source, "a.tsx"), [{ path: "a.tsx", line: 10, rule: "details-element" }]);
   });
   it("starts a regex statement after a variable annotation and keeps division after an initializer", () => {
     for (const type of ["Item", "as", "satisfies", "Pair<Item, Other>", "() => Item"]) {

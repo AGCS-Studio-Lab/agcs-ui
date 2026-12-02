@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Copia este archivo en cada app. Sin dependencias; rutas relativas al cwd.
 import { existsSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
-import { posix, resolve, relative, sep } from "node:path";
+import { basename, dirname, posix, resolve, relative, sep } from "node:path";
 import { pathToFileURL } from "node:url";
 import { Script } from "node:vm";
 
@@ -258,13 +258,14 @@ function glob(pattern) {
  * Las aperturas JSX/HTML y los literales JS se guardan aparte.
  * No analiza tipos ni resuelve imports construidos dinámicamente.
  */
-function executableSource(source, path, tryModule = /\.js$/.test(path) && /\bawait\b/.test(source), jsxExpressions) {
+function executableSource(source, path, moduleMode, jsxExpressions) {
   const chars = source.split("");
   const literals = [];
   const markup = [];
   const parameterScopes = [];
   const localBindings = [];
   const typescript = /\.tsx?$/.test(path);
+  const tryModule = moduleMode === "detect";
   let moduleSyntax = false;
   let awaitBeforeModule = false;
   let i = 0;
@@ -376,7 +377,7 @@ function executableSource(source, path, tryModule = /\.js$/.test(path) && /\bawa
     mask(start, i);
     chars[start] = "0"; // Un literal sigue siendo un token, no espacio vacío.
   };
-  function js(braced = false, script = false, inheritedAwait = tryModule || /\.(?:mjs|jsx|tsx?)$/.test(path)) {
+  function js(braced = false, script = false, inheritedAwait = moduleMode !== "script" || /\.(?:mjs|jsx|tsx?)$/.test(path)) {
     let depth = 0;
     let brackets = 0;
     let token = "";
@@ -446,12 +447,14 @@ function executableSource(source, path, tryModule = /\.js$/.test(path) && /\bawa
       let afterTypeAlias = false;
       if (sameExpression(typeAlias) || sameExpression(variableType)) {
         const endsType = ch === ";" || ch === "}" || typeASI;
+        const decimal = ch === "." && /\d/.test(source[i + 1] ?? "");
+        const numeric = decimal || /\d/.test(ch);
+        const literal = numeric || /['"`]/.test(ch);
+        const signedNumber = previous === "-" && numeric;
         if (sameExpression(typeAlias)) {
           // Tras <T> que inicia un tipo de función, todavía falta su lista de parámetros.
           const parameters = typeAlias.parameters && previous === ">" && ch === "(";
-          const decimal = ch === "." && /\d/.test(source[i + 1] ?? "");
-          const signedNumber = previous === "-" && (decimal || /\d/.test(ch));
-          const expressionStart = newline && !typeContinues && !signedNumber && (decimal || /[<+!~\/'"`\d-]/.test(ch));
+          const expressionStart = newline && !typeContinues && !signedNumber && (literal || /[<+!~\/-]/.test(ch));
           if (!typeAlias.angles && !parameters && (endsType || expressionStart)) {
             typeAlias = undefined;
             if (newline) {
@@ -464,11 +467,15 @@ function executableSource(source, path, tryModule = /\.js$/.test(path) && /\bawa
           } else if (ch === ">" && typeAlias.angles) typeAlias.angles--;
         }
         if (sameExpression(variableType)) {
+          // Si falta un operando, is es un nombre de tipo y no el operador de un predicado.
+          if (word === "is") variableType.namedIs = /^(?:[:|&]|=>|keyof|typeof)$/.test(previous);
+          const namedTypeBeforeLiteral = literal && (/^(?:type|let|unique|asserts)$/.test(previous)
+            || previous === "is" && variableType.namedIs);
           if (ch === "<") variableType.angles++;
           else if (ch === ">" && variableType.angles) variableType.angles--;
           else if (!variableType.angles && (/^[,);}]$/.test(ch) || ch === "=" && source[i + 1] !== ">"
-            || newline && (word || "{+-!~/".includes(ch))
-            && (!typeContinues || previous === "as" || previous === "satisfies"))) {
+            || newline && !signedNumber && (word || literal || "{+-!~/".includes(ch))
+            && (!typeContinues || previous === "as" || previous === "satisfies" || namedTypeBeforeLiteral))) {
             variableType = undefined;
             if (ch === "/") {
               token = ";";
@@ -813,19 +820,19 @@ function executableSource(source, path, tryModule = /\.js$/.test(path) && /\bawa
       } else { mask(i, i + 1); i++; }
     }
   } else js();
-  if (tryModule && !moduleSyntax) return executableSource(source, path, false);
+  if (tryModule && !moduleSyntax) return executableSource(source, path, "script");
   // Si el primer await precede a la declaración, comprobar la otra lectura:
   // una comparación seguida de un literal también puede aparentar JSX e import.
   if (tryModule && awaitBeforeModule) {
     const scriptJsx = [];
-    const script = executableSource(source, path, false, scriptJsx);
+    const script = executableSource(source, path, "script", scriptJsx);
     if (acceptsScript(source, scriptJsx)) return script;
   }
   return { code: chars.join(""), literals, markup, parameterScopes, localBindings };
 }
 
-export function scan(source, path) {
-  const { code, literals, markup, parameterScopes, localBindings } = executableSource(source, path);
+export function scan(source, path, moduleMode = /\.js$/.test(path) && /\bawait\b/.test(source) ? "detect" : "script") {
+  const { code, literals, markup, parameterScopes, localBindings } = executableSource(source, path, moduleMode);
   const typescript = /\.tsx?$/.test(path);
   const findings = [];
   const lucideNamespaces = new Set();
@@ -896,8 +903,20 @@ export function run(args = process.argv.slice(2), cwd = process.cwd()) {
         !ruleIds.includes(entry.rule)) throw new Error("Cada excepción necesita path, rule válido y reason no vacío");
   }
   const ignored = [...defaults, ...ignore].map(glob);
+  const packageTypes = new Map();
   const seen = new Set();
   const findings = [];
+  function usesModulePackage(dir) {
+    if (basename(dir) === "node_modules") return false;
+    if (packageTypes.has(dir)) return packageTypes.get(dir);
+    const manifest = resolve(dir, "package.json");
+    const parent = dirname(dir);
+    const module = existsSync(manifest)
+      ? JSON.parse(readFileSync(manifest, "utf8").replace(/^\uFEFF/, ""))?.type === "module"
+      : parent !== dir && usesModulePackage(parent);
+    packageTypes.set(dir, module);
+    return module;
+  }
   function walk(dir) {
     for (const entry of readdirSync(dir, { withFileTypes: true }).sort((a, b) => a.name.localeCompare(b.name))) {
       const file = resolve(dir, entry.name);
@@ -906,7 +925,8 @@ export function run(args = process.argv.slice(2), cwd = process.cwd()) {
       if (entry.isDirectory()) walk(file);
       else if (entry.isFile() && extensions.test(path) && !seen.has(path)) {
         seen.add(path);
-        findings.push(...scan(readFileSync(file, "utf8"), path));
+        const moduleMode = path.endsWith(".js") && usesModulePackage(dir) ? "module" : undefined;
+        findings.push(...scan(readFileSync(file, "utf8"), path, moduleMode));
       }
     }
   }
