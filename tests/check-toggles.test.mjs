@@ -171,6 +171,40 @@ const x = <details><select aria-expanded={true} /></details>;` });
     transformSync(continued, { loader: "tsx" });
     assert.deepEqual(scan(continued, "a.tsx"), [{ path: "a.tsx", line: 13, rule: "lucide-chevron" }]);
   });
+  it("restores the enclosing scopes before unary statements after a synchronous arrow", () => {
+    for (const expression of ["value", "factory()", "value!", "value as number", "value as void"]) {
+      for (const statement of ["!await <select />", "~await <select />",
+        "++count && await <select />", "--count && await <select />"]) {
+        const source = [
+          'import * as Icons from "lucide-react";',
+          'async function outer() {',
+          `  const inner = (Icons) => ${expression}`,
+          `  ${statement} && render(<Icons.ChevronDown />);`,
+          '}',
+        ].join("\n");
+        transformSync(source, { loader: "tsx" });
+        assert.deepEqual(scan(source, "a.tsx").map(({ line, rule }) => [line, rule]), [
+          [4, "native-select"], [4, "lucide-chevron"],
+        ], source);
+      }
+    }
+
+    for (const [expression, continuation] of [
+      ["value", "!= other"], ["value", "!== other"], ["value", "+ other"], ["value", "- other"],
+      ["value", "/ other"], ["value", "(other)"], ["value", "[index]"], ["tag", "`text`"],
+      ["value +", "!other"], ["value &&", "~other"], ["value /", "!other"],
+      ["count < limit >", "!other"], ["count < (limit ? 0 : count) >", "~other"],
+    ]) {
+      const source = [
+        'import * as Icons from "lucide-react";',
+        `const inner = (Icons) => ${expression}`,
+        `  ${continuation} && render(<Icons.ChevronDown />);`,
+        'render(<Icons.ChevronDown />);',
+      ].join("\n");
+      transformSync(source, { loader: "tsx" });
+      assert.deepEqual(scan(source, "a.tsx"), [{ path: "a.tsx", line: 4, rule: "lucide-chevron" }], source);
+    }
+  });
   it("keeps multiline block, object and ternary bodies inside their arrows", () => {
     const source = [
       'import * as Icons from "lucide-react";',
@@ -258,6 +292,28 @@ const x = <details><select aria-expanded={true} /></details>;` });
       'const real = <Icons.ChevronDown />;',
     ].join("\n");
     assert.deepEqual(scan(source, "a.tsx").map(({ line }) => line), [4, 5]);
+  });
+  it("reads type annotations on destructured declarators without hiding executable JSX", () => {
+    for (const prefix of ["", "export {};"]) {
+      const source = [
+        prefix,
+        'type await<T> = T;',
+        'const { x }: await<select> = value;',
+        'const [y]: await<select> = value;',
+        'const view = <details />, other = factory<A, B>(), { z }: await<select> = value;',
+        'async function render() {',
+        '  const { x = <select /> }: await<select> = value, [y = <details />]: await<select> = value;',
+        '  const options = ready ? [y] : await <select />;',
+        '  const info = ready ? {} : await <details />;',
+        '  const fallback = ready ? <details /> : ({ render: () => <select /> });',
+        '}',
+      ].join("\n");
+      transformSync(source, { loader: "tsx" });
+      assert.deepEqual(scan(source, "a.tsx").map(({ line, rule }) => [line, rule]), [
+        [5, "details-element"], [7, "native-select"], [7, "details-element"],
+        [8, "native-select"], [9, "details-element"], [10, "details-element"], [10, "native-select"],
+      ], source);
+    }
   });
   it("finds later declarators in their own block or function scope", () => {
     const source = [
@@ -751,6 +807,74 @@ const x = <details><select aria-expanded={true} /></details>;` });
       { path: "a.js", line: 1, rule: "native-select" },
     ]);
   });
+  it("keeps ambiguous JSX and TSX comparisons in scripts while preserving top-level await", () => {
+    for (const loader of ["jsx", "tsx"]) {
+      const path = `a.${loader}`;
+      const comparison = 'var await, select; await <select> 0;';
+      new Script(comparison);
+      assert.deepEqual(scan(comparison, path), []);
+
+      const source = [
+        comparison,
+        'await <select> "</select>";',
+        'const view = <details />;',
+        'async function render() { return await <select>Async</select>; }',
+      ].join("\n");
+      new Script(source.replace("<details />", "(0)").replace("<select>Async</select>", "(0)"));
+      assert.deepEqual(scan(source, path), [
+        { path, line: 3, rule: "details-element" },
+        { path, line: 4, rule: "native-select" },
+      ]);
+
+      for (const marker of ['import "example";', 'export {};', 'read(import.meta.url);']) {
+        const module = `await <select>Before</select>;\n${marker}\nawait <details />;`;
+        transformSync(module, { loader });
+        assert.deepEqual(scan(module, path), [
+          { path, line: 1, rule: "native-select" },
+          { path, line: 3, rule: "details-element" },
+        ], module);
+      }
+      const implicit = 'await <select>Options</select>;\nawait <details />;';
+      transformSync(implicit, { loader });
+      assert.deepEqual(scan(implicit, path), [
+        { path, line: 1, rule: "native-select" },
+        { path, line: 2, rule: "details-element" },
+      ], implicit);
+    }
+
+    const annotated = 'var await: number, select: number; await <select> 0;\nconst view = <details />;';
+    assert.deepEqual(scan(annotated, "a.tsx"), [{ path: "a.tsx", line: 2, rule: "details-element" }]);
+    for (const marker of ['import type { Options } from "example";', 'export type Options = number;']) {
+      const source = `await <select>Options</select>;\n${marker}`;
+      transformSync(source, { loader: "tsx" });
+      assert.deepEqual(scan(source, "a.tsx"), [{ path: "a.tsx", line: 1, rule: "native-select" }]);
+    }
+  });
+  it("preserves module detection for import.meta inside JSX", () => {
+    for (const [path, loader] of [["a.js", "jsx"], ["a.jsx", "jsx"], ["a.tsx", "tsx"]]) {
+      for (const marker of [
+        '<div>{import.meta.url}</div>',
+        '<div data-url={import.meta.url} />',
+        '<div>{`Module: ${import.meta.url}`}</div>',
+      ]) {
+        const source = `await <select> 0; // </select>\nconst marker = ${marker};\nconst view = <details />;`;
+        transformSync(source, { loader });
+        assert.deepEqual(scan(source, path), [
+          { path, line: 1, rule: "native-select" },
+          { path, line: 3, rule: "details-element" },
+        ], source);
+      }
+
+      const script = [
+        'const compared = await <select> 0;',
+        'const sample = "</select>; import.meta.url; //";',
+        'const marker = <div>import.meta.url {import("fixture")}</div>;',
+        'const view = <details />;',
+      ].join("\n");
+      new Script(script.replace('<div>import.meta.url {import("fixture")}</div>', "(0)").replace("<details />", "(0)"));
+      assert.deepEqual(scan(script, path), [{ path, line: 4, rule: "details-element" }], script);
+    }
+  });
   it("uses the nearest package type for top-level await in plain .js files", () => {
     const comparison = 'const await = 1, select = 2;\nawait<select>0;\nconst closing = "</select>";';
     const f = fixture({
@@ -1051,6 +1175,32 @@ const x = <details><select aria-expanded={true} /></details>;` });
     ].join("\n");
     transformSync(sync, { loader: "tsx" });
     assert.deepEqual(scan(sync, "a.tsx"), [{ path: "a.tsx", line: 8, rule: "details-element" }]);
+  });
+  it("scans the bodies of typed numeric methods in their own await scope", () => {
+    const source = [
+      'class Numeric {',
+      '  0(): unknown { return <select />; }',
+      '  .5(): unknown { return <select />; }',
+      '  1.(): unknown { return <select />; }',
+      '  2e-1(): unknown { return <select />; }',
+      '  3n(): unknown { return <select />; }',
+      '  4<T>(): unknown { return <select />; }',
+      '  get 5(): unknown { return <select />; }',
+      '  *6(): Generator<unknown> { yield <select />; }',
+      '  @decorate 7(): unknown { return <select />; }',
+      '  8(await: number, select: number): boolean { return await <select && select > 0; }',
+      '  async 0(): Promise<unknown> { return await <select />; }',
+      '  call = 1();',
+      '  field = ready ? 2e-1() : <details />;',
+      '}',
+      'const object = { 1n(): unknown { return <select />; }, field: ready ? 0() : <details /> };',
+      'const view = <details />;',
+    ].join("\n");
+    transformSync(source, { loader: "tsx" });
+    assert.deepEqual(scan(source, "a.tsx").map(({ line, rule }) => [line, rule]), [
+      ...[2, 3, 4, 5, 6, 7, 8, 9, 10, 12].map((line) => [line, "native-select"]),
+      [14, "details-element"], [16, "native-select"], [16, "details-element"], [17, "details-element"],
+    ]);
   });
   it("preserves async scope for decorated computed and quoted method names", () => {
     const source = [

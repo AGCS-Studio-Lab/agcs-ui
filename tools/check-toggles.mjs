@@ -34,6 +34,8 @@ const staticImportPrefix = new RegExp(`^${typeTrivia}(?:["'{*]|${typeIdentifier}
 const importMetaPrefix = new RegExp(String.raw`^${typeTrivia}\.${typeTrivia}meta(?!${typeIdentifierPart})`, "u");
 const exportPrefix = new RegExp(`^${typeTrivia}(?:[{*]|(?:default|const|let|var|function|class|async)(?!${typeIdentifierPart}))`, "u");
 const binaryWord = /^(?:in|instanceof)$/;
+const comparisonTagPrefix = new RegExp("^<" + typeIdentifier + "(?:\\." + typeIdentifier + ")*" + typeTrivia + ">", "u");
+const parameterListPrefix = new RegExp("^" + typeTrivia + "\\(");
 const infixWord = /^(?:in|instanceof|as|satisfies)$/;
 const prefixWord = /^(?:return|yield|case|throw|void|typeof|delete)$/;
 const decimalDigits = String.raw`\d(?:_?\d)*`;
@@ -74,13 +76,13 @@ function typeArgumentListEnd(source, start) {
   return -1;
 }
 
-function acceptsScript(source, jsxExpressions) {
+function acceptsScript(source, replacements) {
   let end = 0;
   let text = "";
-  for (const expression of jsxExpressions.sort((left, right) => left.start - right.start)) {
-    if (expression.start < end) continue; // JSX anidado en la expresión reemplazada.
-    text += source.slice(end, expression.start) + "(0)";
-    end = expression.end;
+  for (const part of replacements.sort((left, right) => left.start - right.start)) {
+    if (part.start < end) continue; // El JSX exterior ya reemplaza sus expresiones.
+    text += source.slice(end, part.start) + (part.replacement ?? "(0)");
+    end = part.end;
   }
   try {
     new Script(text + source.slice(end));
@@ -258,7 +260,7 @@ function glob(pattern) {
  * Las aperturas JSX/HTML y los literales JS se guardan aparte.
  * No analiza tipos ni resuelve imports construidos dinámicamente.
  */
-function executableSource(source, path, moduleMode, jsxExpressions) {
+function executableSource(source, path, moduleMode, scriptReplacements) {
   const chars = source.split("");
   const literals = [];
   const markup = [];
@@ -266,9 +268,12 @@ function executableSource(source, path, moduleMode, jsxExpressions) {
   const localBindings = [];
   const typescript = /\.tsx?$/.test(path);
   const tsx = path.endsWith(".tsx");
+  const jsxFile = tsx || path.endsWith(".jsx");
   const tryModule = moduleMode === "detect";
+  const trackModule = tryModule || scriptReplacements !== undefined;
   let moduleSyntax = false;
   let awaitBeforeModule = false;
+  let ambiguousJsxAwait = false;
   let i = 0;
   const mask = (start, end) => {
     for (let at = start; at < end; at++) if (!/[\r\n]/.test(chars[at])) chars[at] = " ";
@@ -378,7 +383,8 @@ function executableSource(source, path, moduleMode, jsxExpressions) {
     mask(start, i);
     chars[start] = "0"; // Un literal sigue siendo un token, no espacio vacío.
   };
-  function js(braced = false, script = false, inheritedAwait = moduleMode !== "script" || /\.(?:mjs|jsx|tsx?)$/.test(path)) {
+  function js(braced = false, script = false,
+    inheritedAwait = moduleMode !== "script" || /\.(?:mjs|ts)$/.test(path) ? "top-level" : false) {
     let depth = 0;
     let brackets = 0;
     let token = "";
@@ -386,6 +392,7 @@ function executableSource(source, path, moduleMode, jsxExpressions) {
     let asyncEnd = -1;
     let asyncNameEnd = -1;
     let asyncMemberEnd = -1;
+    let numericMemberEnd = -1;
     let ambiguousGeneratorEnd = -1;
     let statementColonEnd = -1;
     let statementLabelEnd = -1;
@@ -418,6 +425,14 @@ function executableSource(source, path, moduleMode, jsxExpressions) {
       || (before === "{" && blocks.at(-1)?.statements);
     const expectsOperand = (before) => startsExpression(before) || before === "<" || binaryWord.test(before)
       || tokenEnd === assertionOperatorEnd;
+    const endVariableType = () => {
+      if (scriptReplacements && tokenEnd >= variableType.start) {
+        const start = variableType.start - 1;
+        const replacement = source.slice(start, tokenEnd).replace(/[^\r\n\u2028\u2029]/g, " ");
+        scriptReplacements.push({ start, end: tokenEnd, replacement });
+      }
+      variableType = undefined;
+    };
     const awaitAllowed = () => {
       const body = blocks.findLast((block) => block.functionBody);
       const arrow = expressionScopes.at(-1)?.scope;
@@ -434,6 +449,9 @@ function executableSource(source, path, moduleMode, jsxExpressions) {
       const ch = source[i];
       const numberStart = /\d/.test(ch) || ch === "." && /\d/.test(source[i + 1] ?? "");
       const literalStart = numberStart || ch === '"' || ch === "'";
+      const unaryStart = ch === "~" || ch === "!" && source[i + 1] !== "="
+        || (ch === "+" || ch === "-") && source[i + 1] === ch;
+      const expressionStatementStart = literalStart || unaryStart;
       let previous = token;
       const newline = lineBreak.test(source.slice(tokenEnd, i));
       const word = bindingIdentifier.exec(source.slice(i))?.[0];
@@ -491,7 +509,7 @@ function executableSource(source, path, moduleMode, jsxExpressions) {
           const isStatement = word === "is" && !expectsTypeOperand && tokenEnd !== variableType.assertionSubjectEnd;
           const wordStatement = isStatement || word && namedType && !/^(?:extends|is)$/.test(word);
           if (tsx && start >= variableType.start && newline && !variableType.angles && (groupedStatement || wordStatement)) {
-            variableType = undefined;
+            endVariableType();
             token = previous = ";";
             if (sameExpression(variables.at(-1))) variables.pop();
           } else if (ch === "<") {
@@ -501,7 +519,7 @@ function executableSource(source, path, moduleMode, jsxExpressions) {
           else if (!variableType.angles && (/^[,);}]$/.test(ch) || ch === "=" && source[i + 1] !== ">"
             || newline && !signedNumber && (word || literal || "{+-!~/".includes(ch))
             && (!typeContinues || previous === "as" || previous === "satisfies" || namedTypeBeforeLiteral))) {
-            variableType = undefined;
+            endVariableType();
             if (ch === "/") {
               token = ";";
               if (sameExpression(variables.at(-1))) variables.pop();
@@ -514,8 +532,12 @@ function executableSource(source, path, moduleMode, jsxExpressions) {
       // Un método de clase también puede seguir a un decorador o un campo sin punto y coma.
       const asyncClassName = memberLevel && block.classBody && (afterAsync || previous === "*" && tokenEnd === asyncEnd);
       const afterAsyncMethodModifier = afterAsyncMember || asyncClassName;
+      const numericName = numberStart && (afterAsyncMethodModifier || typescript && memberLevel)
+        && numericMethodName.exec(source.slice(i))?.[0];
+      const numericSignature = typescript && memberLevel && numericName
+        && parameterListPrefix.test(source.slice(i + numericName.length));
       const asyncMemberName = afterAsyncMethodModifier
-        && (numericMethodName.exec(source.slice(i))?.[0] ?? escapedMethodName.exec(source.slice(i))?.[0]);
+        && (numericName || escapedMethodName.exec(source.slice(i))?.[0]);
       // Estos fragmentos comparten los límites de los grupos del lexer. Al
       // leer await en uno de ellos, < es puntuación de tipos aunque más
       // adelante aparezca un cierre JSX del mismo nombre.
@@ -525,7 +547,7 @@ function executableSource(source, path, moduleMode, jsxExpressions) {
         && !fragment.angles && (source[i + 1] === "=" || (!typeOperandExpected.test(previous) || previous === "const")
           && (newline || fragment.typeReferenceEnd !== tokenEnd));
       let assertionBeforeBlock = false;
-      let assertionBeforeLiteral = false;
+      let assertionBeforeExpression = false;
       if (assertionComparison) {
         fragment = undefined;
         token = "value";
@@ -544,11 +566,11 @@ function executableSource(source, path, moduleMode, jsxExpressions) {
             && (typeASI || previous === "const" || (previous === "as" || previous === "satisfies")
               && fragment.typeReferenceEnd === tokenEnd && tokenEnd !== assertionOperatorEnd);
           const arrow = expressionScopes.at(-1);
-          assertionBeforeLiteral = fragment.kind === "assertion" && newline && statementList && literalStart
+          assertionBeforeExpression = fragment.kind === "assertion" && newline && statementList && expressionStatementStart
             && sameExpression(arrow) && !arrow.conditionals
             && (previous === "const" || tokenEnd === fragment.namedTypeEnd
               || !typeOperandExpected.test(previous) && previous !== "-");
-          if (!parameters && (typeASI || assertionBeforeBlock || assertionBeforeLiteral || endsAssertion
+          if (!parameters && (typeASI || assertionBeforeBlock || assertionBeforeExpression || endsAssertion
             || ",;)]}>".includes(ch) || ch === "=" && source[i + 1] !== ">")) {
             if (endsAssertion && ch === "/") token = "value";
             fragment = undefined;
@@ -558,6 +580,16 @@ function executableSource(source, path, moduleMode, jsxExpressions) {
         && (atDeclaration("function") || atDeclaration("function-expression") || atDeclaration("class")
           || atDeclaration("class-expression") || atDeclaration("interface"))) {
         fragment = { ...typePosition("type-parameters"), angles: 1 };
+      }
+      let variable = variables.at(-1);
+      if (!sameExpression(variable)) variable = undefined;
+      else if (";)}]".includes(ch)) { variables.pop(); variable = undefined; }
+      const bindingColon = ch === ":" && variable?.bindingClose === previous;
+      if (bindingColon) {
+        variableType = { ...typePosition(variable.kind), start: i + 1 };
+      } else if (typescript && variable?.declaratorStart && !variableType && word) {
+        const prefix = variableTypePrefix.exec(source.slice(i));
+        if (prefix) variableType = { ...typePosition(variable.kind), start: i + prefix[0].length };
       }
       const signatureType = typeAlias || variableType || fragment || block?.typeOnly
         || atDeclaration("interface") || atDeclaration("return-type");
@@ -581,12 +613,13 @@ function executableSource(source, path, moduleMode, jsxExpressions) {
       }
       const inType = signatureType || i < typeArgumentsEnd;
       let typeHead = false;
-      let variable = variables.at(-1);
-      if (!sameExpression(variable)) variable = undefined;
-      else if (";)}]".includes(ch)) { variables.pop(); variable = undefined; }
+      if (typescript && variable) {
+        variable.bindingClose = variable.declaratorStart && (ch === "{" ? "}" : ch === "[" ? "]" : undefined);
+        variable.declaratorStart = ch === "," && !inType;
+      }
       const conditionalQuestion = ch === "?" && source[i - 1] !== "?" && !/[?.]/.test(source[i + 1] ?? "")
         && !returnTypePrefix.test(source.slice(i + 1));
-      const typeColon = ch === ":" && declarations.at(-1)?.colon === i;
+      const typeColon = bindingColon || ch === ":" && declarations.at(-1)?.colon === i;
       const conditionalColon = ch === ":" && !typeColon && sameExpression(conditionalPositions.at(-1));
       // Distinguir etiquetas y ramas de switch de los separadores de un ternario.
       if (ch === ":" && !conditionalColon && !typeColon && !inType && statementList
@@ -614,7 +647,7 @@ function executableSource(source, path, moduleMode, jsxExpressions) {
       }
       let blockAfterArrow = false;
       const statementBoundary = newline && statementList && !inType && !classHeader;
-      const completedOperand = statementBoundary && (ch === "{" || literalStart)
+      const completedOperand = statementBoundary && (ch === "{" || expressionStatementStart)
         && (tokenEnd === postfixNonNullEnd || tokenEnd !== prefixUpdateEnd && !expectsOperand(previous));
       // Tras un operando completo, la llave puede abrir otra sentencia por ASI.
       const nextBlock = ch === "{" && statementBoundary
@@ -622,7 +655,7 @@ function executableSource(source, path, moduleMode, jsxExpressions) {
         && (assertionBeforeBlock || tokenEnd === typeArgumentsEnd || completedOperand);
       // Una comilla invertida puede continuar el operando como plantilla etiquetada.
       // Un > sondeado como argumento de tipo también puede ser una comparación.
-      const nextLiteral = literalStart && statementBoundary && (assertionBeforeLiteral || completedOperand);
+      const nextExpression = expressionStatementStart && statementBoundary && (assertionBeforeExpression || completedOperand);
       while (expressionScopes.length) {
         const scope = expressionScopes.at(-1);
         if (!sameExpression(scope)) break;
@@ -631,8 +664,7 @@ function executableSource(source, path, moduleMode, jsxExpressions) {
         const nextStatement = word && newline && !classHeader && !inType && token !== "<" && !startsExpression(token)
           && !binaryWord.test(word) && !(typescript ? infixWord : binaryWord).test(token);
         const independentBlock = nextBlock && !scope.conditionals;
-        const independentLiteral = nextLiteral && !scope.conditionals;
-        if (endsExpression || nextStatement || independentLiteral || independentBlock || (conditionalColon && !scope.conditionals)) {
+        if (endsExpression || nextStatement || (nextExpression || independentBlock || conditionalColon) && !scope.conditionals) {
           expressionScopes.pop().scope.end = i;
           if (independentBlock) blockAfterArrow = true;
           continue;
@@ -646,9 +678,12 @@ function executableSource(source, path, moduleMode, jsxExpressions) {
       else if (source[i] === "`") { template(!inType && !atDeclaration("arrow-type") && awaitAllowed()); token = "value"; }
       else if (source[i] === "<" && !inType && !atDeclaration("arrow-type")
         && jsxOpening.test(source.slice(i)) && startsExpression(token)) {
-        typeHead = !jsx(false, awaitAllowed());
+        const context = awaitAllowed();
+        if (tryModule && jsxFile && !moduleSyntax && token === "await-prefix" && context === "top-level"
+          && comparisonTagPrefix.test(source.slice(i))) ambiguousJsxAwait = true;
+        typeHead = !jsx(false, context);
         token = typeHead ? ">" : "value";
-        if (!typeHead) jsxExpressions?.push({ start, end: i });
+        if (!typeHead) scriptReplacements?.push({ start, end: i });
       }
       else if (source.startsWith("++", i) || source.startsWith("--", i)) {
         token = afterTypeAlias ? ch : source.slice(i, i + 2);
@@ -666,11 +701,14 @@ function executableSource(source, path, moduleMode, jsxExpressions) {
         token = "=>";
         i += 2;
       }
-      else if (asyncMemberName) {
-        i += asyncMemberName.length;
-        asyncNameEnd = i;
-        if (previous === "*" && block?.statementList) ambiguousGeneratorEnd = i;
-        token = "value";
+      else if (asyncMemberName || numericSignature) {
+        i += (asyncMemberName || numericName).length;
+        if (numericSignature) numericMemberEnd = i;
+        if (asyncMemberName) {
+          asyncNameEnd = i;
+          if (previous === "*" && block?.statementList) ambiguousGeneratorEnd = i;
+        }
+        token = asyncMemberName ? "value" : numericName;
       } else if (word) {
         i += word.length;
         const member = token === "." || token === "#";
@@ -700,7 +738,7 @@ function executableSource(source, path, moduleMode, jsxExpressions) {
             assertionOperatorEnd = i;
           }
         }
-        if (tryModule && !moduleSyntax && !member && (word === "import" || word === "export")) {
+        if (trackModule && !moduleSyntax && !member && (word === "import" || word === "export")) {
           const statement = !braced && !depth && !brackets && !parens.length && (startsStatement(previous) || newline);
           const suffix = source.slice(i);
           if (word === "import") moduleSyntax = importMetaPrefix.test(suffix) || statement && staticImportPrefix.test(suffix);
@@ -722,13 +760,13 @@ function executableSource(source, path, moduleMode, jsxExpressions) {
             else if (word === "const" || word === "let" || word === "var") {
               const prefix = typescript && variableTypePrefix.exec(source.slice(i));
               if (prefix) variableType = { ...typePosition(word), start: i + prefix[0].length };
-              if (statementLevel && block) {
+              if (statementLevel) {
                 const owner = word === "var" ? blocks.findLast((entry) => entry.scope && !entry.catchBlock) : block;
-                if (owner) {
+                if (owner || typescript) {
                   if (variable) variables.pop();
-                  const entry = { ...position(word), owner, brackets, parts: [] };
+                  const entry = { ...position(word), owner, brackets, parts: owner ? [] : undefined, declaratorStart: true };
                   variables.push(entry);
-                  localBindings.push(entry);
+                  if (owner) localBindings.push(entry);
                 }
               }
             } else token = word === "default" ? "export-default" : "declaration-prefix";
@@ -755,7 +793,7 @@ function executableSource(source, path, moduleMode, jsxExpressions) {
         const method = memberLevel && (bindingIdentifier.test(token) || token === "]" || tokenEnd === typeArgumentsEnd);
         parens.push({ close, before: token, catchBinding: token === "catch", start: i + 1, depth, brackets,
           async, ambiguousGenerator: tokenEnd === ambiguousGeneratorEnd, asyncArrow: afterAsync && !afterAsyncMember,
-          functionExpression, functionSignature: functionExpression || method });
+          functionExpression, functionSignature: functionExpression || method, numericMember: memberLevel && tokenEnd === numericMemberEnd });
         token = "("; i++;
       } else if (source[i] === ")") {
         const pair = parens.pop();
@@ -769,7 +807,7 @@ function executableSource(source, path, moduleMode, jsxExpressions) {
         const returnType = pair && typescript && returnTypePrefix.exec(source.slice(i + 1));
         if (returnType) {
           const colon = i + returnType[0].length;
-          if (token === "declaration)" || (token === ")" && pair.functionSignature && !pair.asyncArrow
+          if (token === "declaration)" || (token === ")" && (pair.functionSignature || pair.numericMember) && !pair.asyncArrow
             && (pair.functionExpression || !sameExpression(conditionalPositions.at(-1))))) {
             declarations.push({ ...position("return-type"), parameters: closedParameters, colon, endsStatement: token === "declaration)" });
           } else if (token === ")" && (pair.asyncArrow || /^(?:[=(,?]|async|return|export-default)$/.test(pair.before))
@@ -842,7 +880,7 @@ function executableSource(source, path, moduleMode, jsxExpressions) {
       if (afterAsyncMember && (token === "*" || token === "#")) asyncMemberEnd = i;
       if (afterAsyncMethodModifier && (ch === '"' || ch === "'")) asyncNameEnd = i;
       if (afterAsync && token === "*" || asyncClassName && token === "#") asyncEnd = i;
-      if (variable) variable.parts.push({ token: typeHead ? "type-head" : token, start, end: i, previous, newline });
+      variable?.parts?.push({ token: typeHead ? "type-head" : token, start, end: i, previous, newline });
       tokenEnd = i;
     }
   }
@@ -862,18 +900,19 @@ function executableSource(source, path, moduleMode, jsxExpressions) {
       } else { mask(i, i + 1); i++; }
     }
   } else js();
-  if (tryModule && !moduleSyntax) return executableSource(source, path, "script");
-  // Si el primer await precede a la declaración, comprobar la otra lectura:
-  // una comparación seguida de un literal también puede aparentar JSX e import.
-  if (tryModule && awaitBeforeModule) {
-    const scriptJsx = [];
-    const script = executableSource(source, path, "script", scriptJsx);
-    if (acceptsScript(source, scriptJsx)) return script;
+  if (tryModule && !jsxFile && !moduleSyntax) return executableSource(source, path, "script");
+  // En JSX/TSX un bundler también admite await sin un import/export explícito.
+  // En la lectura ambigua, el script conserva los identificadores await.
+  if (tryModule && (jsxFile ? ambiguousJsxAwait : awaitBeforeModule)) {
+    const replacements = [];
+    const script = executableSource(source, path, "script", replacements);
+    // Reemplazar JSX para vm.Script también oculta un import.meta en sus expresiones.
+    if (!script.moduleSyntax && acceptsScript(source, replacements)) return script;
   }
-  return { code: chars.join(""), literals, markup, parameterScopes, localBindings };
+  return { code: chars.join(""), literals, markup, parameterScopes, localBindings, moduleSyntax };
 }
 
-export function scan(source, path, moduleMode = /\.js$/.test(path) && /\bawait\b/.test(source) ? "detect" : "script") {
+export function scan(source, path, moduleMode = /\.(?:js|jsx|tsx)$/.test(path) && /\bawait\b/.test(source) ? "detect" : "script") {
   const { code, literals, markup, parameterScopes, localBindings } = executableSource(source, path, moduleMode);
   const typescript = /\.tsx?$/.test(path);
   const findings = [];
