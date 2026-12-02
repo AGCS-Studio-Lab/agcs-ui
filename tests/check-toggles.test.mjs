@@ -377,10 +377,30 @@ const x = <details><select aria-expanded={true} /></details>;` });
       'type WithCtor = { new <T>(x: T): Instance<T> };',
       'const sample = "</T>";',
       'import "cmdk";',
-      'const node = <details>(text)</details>;',
+      'const node = new <details>(text)</details>;',
+      'const factory = () => new /<details>/;',
+      'import "@radix-ui/react-toggle";',
+      'import * as Icons from "lucide-react";',
+      'const local = new function (Icons: Custom): Custom { return <Icons.ChevronDown />; };',
+      'const global = <Icons.ChevronDown />;',
     ].join("\n");
     assert.deepEqual(scan(source, "a.tsx").map(({ line, rule }) => [line, rule]).sort(), [
-      [4, "cmdk-import"], [5, "details-element"],
+      [4, "cmdk-import"], [5, "details-element"], [7, "radix-toggle-import"], [10, "lucide-chevron"],
+    ]);
+  });
+  it("keeps a named type alias local across the following ASI boundary", () => {
+    const source = [
+      'export type First = void',
+      'await <details />;',
+      'export async function Actions() {',
+      '  type Cleanup = () => void',
+      '  await <select />;',
+      '  type State = number',
+      '  { await <details />; }',
+      '}',
+    ].join("\n");
+    assert.deepEqual(scan(source, "a.tsx").map(({ line, rule }) => [line, rule]), [
+      [2, "details-element"], [5, "native-select"], [7, "details-element"],
     ]);
   });
   it("keeps contextual await in TypeScript types separate from executable await", () => {

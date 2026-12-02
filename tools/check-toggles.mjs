@@ -32,7 +32,7 @@ const lineBreak = /[\r\n\u2028\u2029]/;
 
 function startsExpression(token) {
   return !token || prefixWord.test(token)
-    || /^(?:control\)|block}|else|do|export-default|await-prefix|=>)$/.test(token)
+    || /^(?:control\)|block}|else|do|export-default|await-prefix|new-prefix|=>)$/.test(token)
     || /^[=([{,:;!?&|>+*/%~^-]$/.test(token);
 }
 
@@ -372,9 +372,9 @@ function executableSource(source, path) {
       const word = bindingIdentifier.exec(source.slice(i))?.[0];
       if (sameExpression(typeAlias) || sameExpression(variableType)) {
         // En una nueva sentencia, await vuelve a poder iniciar una expresión.
-        const typeContinues = /^(?:<|extends|infer|keyof|readonly|typeof|unique|asserts|is)$/.test(previous)
-          || previous !== ">" && startsExpression(previous) || /^(?:extends|is)$/.test(word);
-        const endsType = ch === ";" || ch === "}" || (newline && word && !typeContinues);
+        const typeContinues = /^(?:[=([<,:?&|!]|=>|const|let|var|type|extends|infer|keyof|readonly|typeof|unique|asserts|is|new)$/.test(previous)
+          || /^(?:extends|is)$/.test(word);
+        const endsType = ch === ";" || ch === "}" || (newline && (word || ch === "{") && !typeContinues);
         if (sameExpression(typeAlias) && endsType) typeAlias = undefined;
         if (sameExpression(variableType)) {
           if (ch === "<") variableType.angles++;
@@ -430,7 +430,8 @@ function executableSource(source, path) {
       }
       else if (source.startsWith("++", i) || source.startsWith("--", i)) { token = source.slice(i, i + 2); i += 2; }
       else if (source.startsWith("=>", i)) {
-        if (atDeclaration("arrow-type")) arrowParameters = declarations.pop().parameters;
+        if (typeAlias || variableType || blocks.at(-1)?.typeOnly) arrowParameters = undefined;
+        else if (atDeclaration("arrow-type")) arrowParameters = declarations.pop().parameters;
         else if (token === ")") arrowParameters = closedParameters;
         else if (bindingIdentifier.exec(token)?.[0] === token) {
           arrowParameters = { start: tokenEnd - token.length, parameterEnd: tokenEnd, async: tokenEnd === asyncNameEnd };
@@ -442,11 +443,15 @@ function executableSource(source, path) {
       else if (word) {
         i += word.length;
         const member = token === "." || token === "#";
-        const wasAwait = word === "await" && !member && !typeAlias && !variableType
-          && !blocks.at(-1)?.typeOnly && !atDeclaration("interface") && awaitAllowed();
+        const inType = (word === "await" || word === "new") && (typeAlias || variableType || blocks.at(-1)?.typeOnly
+          || atDeclaration("interface") || atDeclaration("return-type") || atDeclaration("arrow-type"));
         if (!member && word === "async") asyncEnd = i;
         if (afterAsync) asyncNameEnd = i;
-        token = member ? "value" : wasAwait ? (previous === "for" ? "for-await" : "await-prefix") : word;
+        token = member ? "value" : word;
+        if (!member && !inType) {
+          if (word === "await" && awaitAllowed()) token = previous === "for" ? "for-await" : "await-prefix";
+          else if (word === "new") token = "new-prefix";
+        }
         if (/^(?:function|class|export|default|async|const|let|var|type|interface)$/.test(word)) {
           const block = blocks.at(-1);
           const statementLevel = block ? block.statements && parens.length === block.parenDepth : !braced && !parens.length;
