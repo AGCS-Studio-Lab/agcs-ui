@@ -20,6 +20,8 @@ const typeIdentifierPart = String.raw`[$\u200c\u200d\p{ID_Continue}]`;
 const typeIdentifier = String.raw`[$_\p{ID_Start}]${typeIdentifierPart}*`;
 const typeParameterPrefix = new RegExp(String.raw`^<${typeTrivia}(?:const(?!${typeIdentifierPart})${typeTrivia}(?!extends(?!${typeIdentifierPart})))?${typeIdentifier}${typeTrivia}(?:,|=|extends(?!${typeIdentifierPart})${typeTrivia}(?:[^\s=>/:-]|-${typeTrivia}(?:\d|\.\d)))`, "u");
 const typeAliasPrefix = new RegExp(String.raw`^${typeTrivia}${typeIdentifier}${typeTrivia}[<=]`, "u");
+const interfacePrefix = new RegExp(String.raw`^${typeTrivia}${typeIdentifier}${typeTrivia}(?:[<{]|extends(?!${typeIdentifierPart}))`, "u");
+const variableTypePrefix = new RegExp(String.raw`^${typeTrivia}${typeIdentifier}${typeTrivia}(?:!${typeTrivia})?:`, "u");
 const returnTypePrefix = new RegExp(`^${typeTrivia}:`);
 const functionPrefix = new RegExp(String.raw`^${typeTrivia}(?:[(*<]|${typeIdentifier})`, "u");
 const bindingIdentifier = new RegExp(`^${typeIdentifier}`, "u");
@@ -332,6 +334,7 @@ function executableSource(source, path) {
     let asyncNameEnd = -1;
     let asyncType;
     let typeAlias;
+    let variableType;
     let closedParameters;
     let arrowParameters;
     const parens = [];
@@ -367,11 +370,17 @@ function executableSource(source, path) {
       const previous = token;
       const newline = lineBreak.test(source.slice(tokenEnd, i));
       const word = bindingIdentifier.exec(source.slice(i))?.[0];
-      if (typeAlias && sameExpression(typeAlias)) {
+      if (sameExpression(typeAlias) || sameExpression(variableType)) {
         // En una nueva sentencia, await vuelve a poder iniciar una expresión.
         const typeContinues = /^(?:<|extends|infer|keyof|readonly|typeof|unique|asserts|is)$/.test(previous)
           || previous !== ">" && startsExpression(previous) || /^(?:extends|is)$/.test(word);
-        if (ch === ";" || ch === "}" || (newline && word && !typeContinues)) typeAlias = undefined;
+        const endsType = ch === ";" || ch === "}" || (newline && word && !typeContinues);
+        if (sameExpression(typeAlias) && endsType) typeAlias = undefined;
+        if (sameExpression(variableType)) {
+          if (ch === "<") variableType.angles++;
+          else if (ch === ">" && variableType.angles) variableType.angles--;
+          else if (!variableType.angles && (endsType || /^[=,)]$/.test(ch))) variableType = undefined;
+        }
       }
       const afterAsync = !newline && tokenEnd === asyncEnd;
       if (afterAsync && ch === "<" && typescript) asyncType = { ...position("async-type"), brackets, angles: 0 };
@@ -433,11 +442,12 @@ function executableSource(source, path) {
       else if (word) {
         i += word.length;
         const member = token === "." || token === "#";
-        const wasAwait = !member && !typeAlias && word === "await" && awaitAllowed();
+        const wasAwait = word === "await" && !member && !typeAlias && !variableType
+          && !blocks.at(-1)?.typeOnly && !atDeclaration("interface") && awaitAllowed();
         if (!member && word === "async") asyncEnd = i;
         if (afterAsync) asyncNameEnd = i;
         token = member ? "value" : wasAwait ? (previous === "for" ? "for-await" : "await-prefix") : word;
-        if (/^(?:function|class|export|default|async|const|let|var|type)$/.test(word)) {
+        if (/^(?:function|class|export|default|async|const|let|var|type|interface)$/.test(word)) {
           const block = blocks.at(-1);
           const statementLevel = block ? block.statements && parens.length === block.parenDepth : !braced && !parens.length;
           const afterLineBreak = statementLevel && newline && previous !== "<"
@@ -447,8 +457,11 @@ function executableSource(source, path) {
           if (statement && !member) {
             if (word === "type") {
               if (typescript && typeAliasPrefix.test(source.slice(i))) typeAlias = { ...position(word), brackets };
+            } else if (word === "interface") {
+              if (typescript && interfacePrefix.test(source.slice(i))) declarations.push(position(word));
             } else if (word === "function" || word === "class") declarations.push({ ...position(word), async: afterAsync });
             else if (word === "const" || word === "let" || word === "var") {
+              if (typescript && variableTypePrefix.test(source.slice(i))) variableType = { ...position(word), brackets, angles: 0 };
               if (statementLevel && block) {
                 const owner = word === "var" ? blocks.findLast((entry) => entry.scope && !entry.catchBlock) : block;
                 if (owner) {
@@ -505,19 +518,21 @@ function executableSource(source, path) {
         // Una llave en un tipo literal pertenece a la firma. El cuerpo sigue después.
         const typeLiteral = /^(?:[<\[,:?&|]|=>|is)$/.test(token);
         const classBody = !typeLiteral && atDeclaration("class");
+        const interfaceBody = !typeLiteral && atDeclaration("interface");
         const signature = !typeLiteral && atDeclaration("return-type") ? declarations.at(-1) : undefined;
         const parameters = signature ? signature.parameters
           : token === "=>" ? arrowParameters : /^(?:declaration|catch)?\)$/.test(token) ? closedParameters : undefined;
         arrowParameters = undefined;
-        if (classBody || signature) declarations.pop();
+        if (classBody || interfaceBody || signature) declarations.pop();
         // Las expresiones de función y los métodos tienen sentencias dentro,
         // pero el cierre de una expresión permite división.
-        const endsStatement = classBody || signature?.endsStatement || token === "declaration)" || token === "catch)"
+        const endsStatement = classBody || interfaceBody || signature?.endsStatement || token === "declaration)" || token === "catch)"
           || startsStatement() || /^(?:else|do|try|finally)$/.test(token);
-        const statements = !classBody && (endsStatement || Boolean(signature) || token === ")" || token === "=>");
+        const typeOnly = interfaceBody || blocks.at(-1)?.typeOnly;
+        const statements = !classBody && !typeOnly && (endsStatement || Boolean(signature) || token === ")" || token === "=>");
         const scope = parameters ? { ...parameters, end: source.length } : undefined;
         if (scope) parameterScopes.push(scope);
-        blocks.push({ statements, endsStatement, parenDepth: parens.length, scope,
+        blocks.push({ statements, endsStatement, parenDepth: parens.length, scope, typeOnly,
           start: i, end: source.length, catchBlock: token === "catch)", functionBody: scope && token !== "catch)" });
         depth++; token = "{"; i++;
       }

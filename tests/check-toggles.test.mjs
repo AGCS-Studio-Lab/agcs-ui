@@ -383,7 +383,7 @@ const x = <details><select aria-expanded={true} /></details>;` });
       [4, "cmdk-import"], [5, "details-element"],
     ]);
   });
-  it("keeps contextual await in type aliases separate from executable await", () => {
+  it("keeps contextual await in TypeScript types separate from executable await", () => {
     const source = [
       'type await<T> = T;',
       'type select = number;',
@@ -395,9 +395,12 @@ const x = <details><select aria-expanded={true} /></details>;` });
       '  type Nested = await<select>',
       '  await <select />;',
       '}',
+      'interface Props { value: await<select> }',
+      'export const direct: await<select> = 1;',
+      'export const view: unknown = { result: await <select>Opciones</select> };',
     ].join("\n");
     assert.deepEqual(scan(source, "a.tsx").map(({ line, rule }) => [line, rule]), [
-      [6, "details-element"], [9, "native-select"],
+      [6, "details-element"], [9, "native-select"], [13, "native-select"],
     ]);
   });
   it("recognizes await in async bodies and their JSX expressions", () => {
