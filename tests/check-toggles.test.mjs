@@ -784,6 +784,52 @@ const x = <details><select aria-expanded={true} /></details>;` });
     ].join("\n");
     assert.deepEqual(scan(source, "a.tsx"), [{ path: "a.tsx", line: 13, rule: "lucide-chevron" }]);
   });
+  it("ends variable annotations before grouped and JSX statements at ASI", () => {
+    for (const type of ["Item", "as", "satisfies", "type", "let", "asserts", "string | is", "typeof unique", "infer is",
+      "readonly is", 'Item["key"]', "Item[]", "type<Item>", "<T>\n (value: T) => Promise<T>"]) {
+      for (const expression of ["(<select />);", "[<select />];", "<select />;", "<><select /></>;",
+        "<T,>() => <select />;", "(async () => await <select />)();"]) {
+        const source = `let item: ${type}\n${expression}\nconst after = <details />;`;
+        transformSync(source, { loader: "tsx" });
+        const line = type.split("\n").length + 1;
+        assert.deepEqual(scan(source, "a.tsx").map(({ line, rule }) => [line, rule]), [
+          [line, "native-select"], [line + 1, "details-element"],
+        ], source);
+      }
+    }
+
+    for (const type of ["type", "let", "() => asserts", "string | is"]) {
+      for (const expression of ["return <select />;", "render(<select />);", "await <select />;", "is(<select />);"]) {
+        const source = `async function render() {\n let item: ${type}\n ${expression}\n}`;
+        transformSync(source, { loader: "tsx" });
+        assert.deepEqual(scan(source, "a.tsx"), [{ path: "a.tsx", line: 3, rule: "native-select" }], source);
+      }
+    }
+
+    for (const type of ["Item[\n await<select>]", "keyof\n (await<select>)", "readonly\n [await<select>]",
+      "T |\n [await<select>]", "T\n & (await<select>)", "(item: T) => item is\n [await<select>]",
+      "(unique: T) => unique is\n [await<select>]", "infer type\n extends await<select>",
+      "<T = await<select>>\n (value: await<select>) => T", "new<T>\n (value: await<select>) => T"]) {
+      const source = `let\nitem: ${type};\nconst after = <details />;`;
+      transformSync(source, { loader: "tsx" });
+      assert.deepEqual(scan(source, "a.tsx"), [
+        { path: "a.tsx", line: source.split("\n").length, rule: "details-element" },
+      ], source);
+    }
+
+    const source = [
+      "let item: Item",
+      "is(<select />);",
+      "let check: () => asserts type",
+      '  is [await<select>];',
+      'const closing = "</select>";',
+      "const after = <details />;",
+    ].join("\n");
+    // TypeScript admite el predicado asserts partido; esbuild 0.25 no lo analiza.
+    assert.deepEqual(scan(source, "a.tsx").map(({ line, rule }) => [line, rule]), [
+      [2, "native-select"], [6, "details-element"],
+    ]);
+  });
   it("ends variable annotations before a unary statement after a line break", () => {
     for (const type of ["Item", "as", "satisfies"]) {
       for (const operator of ["+", "-", "!", "~"]) {

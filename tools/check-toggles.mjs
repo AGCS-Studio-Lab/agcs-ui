@@ -265,6 +265,7 @@ function executableSource(source, path, moduleMode, jsxExpressions) {
   const parameterScopes = [];
   const localBindings = [];
   const typescript = /\.tsx?$/.test(path);
+  const tsx = path.endsWith(".tsx");
   const tryModule = moduleMode === "detect";
   let moduleSyntax = false;
   let awaitBeforeModule = false;
@@ -431,7 +432,7 @@ function executableSource(source, path, moduleMode, jsxExpressions) {
       if (/\s/.test(source[i])) { i++; continue; }
       const start = i;
       const ch = source[i];
-      const previous = token;
+      let previous = token;
       const newline = lineBreak.test(source.slice(tokenEnd, i));
       const word = bindingIdentifier.exec(source.slice(i))?.[0];
       const block = blocks.at(-1);
@@ -471,8 +472,32 @@ function executableSource(source, path, moduleMode, jsxExpressions) {
           if (word === "is") variableType.namedIs = /^(?:[:|&]|=>|keyof|typeof)$/.test(previous);
           const namedTypeBeforeLiteral = literal && (/^(?:type|let|unique|asserts)$/.test(previous)
             || previous === "is" && variableType.namedIs);
-          if (ch === "<") variableType.angles++;
-          else if (ch === ">" && variableType.angles) variableType.angles--;
+          const namedType = /^(?:as|satisfies|type|let|asserts)$/.test(previous) || tokenEnd === variableType.typeNameEnd;
+          const expectsTypeOperand = typeOperandExpected.test(previous) && !namedType;
+          if (word) {
+            // Una palabra contextual también puede ser el sujeto de un predicado de retorno.
+            const predicateIs = word === "is" && tokenEnd === variableType.predicateSubjectEnd && previous !== "typeof";
+            if (!predicateIs && !namedType && (/^(?:typeof|infer)$/.test(previous)
+              || word === "is" && (variableType.namedIs || /^(?:\?|extends|readonly|unique)$/.test(previous)))) {
+              variableType.typeNameEnd = start + word.length;
+            }
+            if (previous === "=>") variableType.predicateSubjectEnd = start + word.length;
+            if (previous === "asserts" && !newline) variableType.assertionSubjectEnd = start + word.length;
+          }
+          const parameters = variableType.parameters && previous === ">" && ch === "(";
+          // Los accesos y argumentos de tipo requieren que su apertura esté en la misma línea.
+          const groupedStatement = "([<".includes(ch) && !expectsTypeOperand && !parameters;
+          // Solo en asserts el is del predicado puede ir en otra línea.
+          const isStatement = word === "is" && !expectsTypeOperand && tokenEnd !== variableType.assertionSubjectEnd;
+          const wordStatement = isStatement || word && namedType && !/^(?:extends|is)$/.test(word);
+          if (tsx && start >= variableType.start && newline && !variableType.angles && (groupedStatement || wordStatement)) {
+            variableType = undefined;
+            token = previous = ";";
+            if (sameExpression(variables.at(-1))) variables.pop();
+          } else if (ch === "<") {
+            if (!variableType.angles) variableType.parameters = expectsTypeOperand;
+            variableType.angles++;
+          } else if (ch === ">" && variableType.angles) variableType.angles--;
           else if (!variableType.angles && (/^[,);}]$/.test(ch) || ch === "=" && source[i + 1] !== ">"
             || newline && !signedNumber && (word || literal || "{+-!~/".includes(ch))
             && (!typeContinues || previous === "as" || previous === "satisfies" || namedTypeBeforeLiteral))) {
@@ -679,7 +704,8 @@ function executableSource(source, path, moduleMode, jsxExpressions) {
               if (typescript && interfacePrefix.test(source.slice(i))) declarations.push(position(word));
             } else if (word === "function" || word === "class") declarations.push({ ...position(word), async: afterAsync });
             else if (word === "const" || word === "let" || word === "var") {
-              if (typescript && variableTypePrefix.test(source.slice(i))) variableType = { ...position(word), brackets, angles: 0 };
+              const prefix = typescript && variableTypePrefix.exec(source.slice(i));
+              if (prefix) variableType = { ...typePosition(word), start: i + prefix[0].length };
               if (statementLevel && block) {
                 const owner = word === "var" ? blocks.findLast((entry) => entry.scope && !entry.catchBlock) : block;
                 if (owner) {
