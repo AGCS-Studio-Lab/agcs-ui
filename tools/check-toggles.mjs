@@ -28,6 +28,8 @@ const returnTypePrefix = new RegExp(`^${typeTrivia}:`);
 const functionPrefix = new RegExp(String.raw`^${typeTrivia}(?:[(*<]|${typeIdentifier})`, "u");
 const classPrefix = new RegExp(String.raw`^${typeTrivia}(?:\{|${typeIdentifier})`, "u");
 const bindingIdentifier = new RegExp(`^${typeIdentifier}`, "u");
+const unicodeEscape = String.raw`\\u(?:[0-9a-fA-F]{4}|\{[0-9a-fA-F]+\})`;
+const escapedMethodName = new RegExp(`^(?:${typeIdentifier})?${unicodeEscape}(?:${typeIdentifierPart}|${unicodeEscape})*`, "u");
 const staticImportPrefix = new RegExp(`^${typeTrivia}(?:["'{*]|${typeIdentifier})`, "u");
 const importMetaPrefix = new RegExp(String.raw`^${typeTrivia}\.${typeTrivia}meta(?!${typeIdentifierPart})`, "u");
 const exportPrefix = new RegExp(`^${typeTrivia}(?:[{*]|(?:default|const|let|var|function|class|async)(?!${typeIdentifierPart}))`, "u");
@@ -461,7 +463,7 @@ function executableSource(source, path, tryModule = /\.js$/.test(path) && /\bawa
         if (sameExpression(variableType)) {
           if (ch === "<") variableType.angles++;
           else if (ch === ">" && variableType.angles) variableType.angles--;
-          else if (!variableType.angles && (/^[=,);}]$/.test(ch) || newline && (word || ch === "{") && !typeContinues)) {
+          else if (!variableType.angles && (/^[=,);}]$/.test(ch) || newline && (word || "{+-!~".includes(ch)) && !typeContinues)) {
             variableType = undefined;
           }
         }
@@ -470,7 +472,8 @@ function executableSource(source, path, tryModule = /\.js$/.test(path) && /\bawa
       const afterAsyncMember = tokenEnd === asyncMemberEnd && (!newline || previous === "*");
       // Un método de clase también puede seguir a un decorador o un campo sin punto y coma.
       const asyncClassName = memberLevel && block.classBody && (afterAsync || previous === "*" && tokenEnd === asyncEnd);
-      const numericName = (afterAsyncMember || asyncClassName) && numericMethodName.exec(source.slice(i))?.[0];
+      const asyncMemberName = (afterAsyncMember || asyncClassName)
+        && (numericMethodName.exec(source.slice(i))?.[0] ?? escapedMethodName.exec(source.slice(i))?.[0]);
       // Estos fragmentos comparten los límites de los grupos del lexer. Al
       // leer await en uno de ellos, < es puntuación de tipos aunque más
       // adelante aparezca un cierre JSX del mismo nombre.
@@ -478,7 +481,7 @@ function executableSource(source, path, tryModule = /\.js$/.test(path) && /\bawa
       // El sondeo de expresiones podría truncar una lista válida.
       const assertionComparison = ch === "<" && fragment?.kind === "assertion" && sameExpression(fragment)
         && !fragment.angles && (!typeOperandExpected.test(previous) || previous === "const")
-        && (newline || fragment.typeReferenceEnd !== tokenEnd);
+        && (source[i + 1] === "=" || newline || fragment.typeReferenceEnd !== tokenEnd);
       if (assertionComparison) {
         fragment = undefined;
         token = "value";
@@ -594,7 +597,12 @@ function executableSource(source, path, tryModule = /\.js$/.test(path) && /\bawa
         token = "=>";
         i += 2;
       }
-      else if (word) {
+      else if (asyncMemberName) {
+        i += asyncMemberName.length;
+        asyncNameEnd = i;
+        if (previous === "*" && block?.statementList) ambiguousGeneratorEnd = i;
+        token = "value";
+      } else if (word) {
         i += word.length;
         const member = token === "." || token === "#";
         if (!member && !inType && statementList && (startsStatement(previous) || tokenEnd === statementColonEnd
@@ -657,11 +665,6 @@ function executableSource(source, path, tryModule = /\.js$/.test(path) && /\bawa
             declarations.push(position("class-expression"));
           }
         }
-      } else if (numericName) {
-        i += numericName.length;
-        asyncNameEnd = i;
-        if (previous === "*" && block.statementList) ambiguousGeneratorEnd = i;
-        token = "value";
       } else if (/\d/.test(source[i])) {
         const number = i++;
         while (/[\w$]/.test(source[i] ?? "")) i++;
