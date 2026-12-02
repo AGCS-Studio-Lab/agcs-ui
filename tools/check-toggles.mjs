@@ -19,10 +19,49 @@ const typeTrivia = String.raw`(?:\s|\/\*[\s\S]*?\*\/|\/\/[^\r\n]*(?:\r?\n|$))*`;
 const typeIdentifierPart = String.raw`[$\u200c\u200d\p{ID_Continue}]`;
 const typeIdentifier = String.raw`[$_\p{ID_Start}]${typeIdentifierPart}*`;
 const typeParameterPrefix = new RegExp(String.raw`^<${typeTrivia}(?:const(?!${typeIdentifierPart})${typeTrivia}(?!extends(?!${typeIdentifierPart})))?${typeIdentifier}${typeTrivia}(?:,|=|extends(?!${typeIdentifierPart})${typeTrivia}(?:[^\s=>/:-]|-${typeTrivia}(?:\d|\.\d)))`, "u");
+const typeAliasPrefix = new RegExp(String.raw`^${typeTrivia}${typeIdentifier}${typeTrivia}[<=]`, "u");
 const returnTypePrefix = new RegExp(`^${typeTrivia}:`);
+const functionPrefix = new RegExp(String.raw`^${typeTrivia}(?:[(*<]|${typeIdentifier})`, "u");
 const bindingIdentifier = new RegExp(`^${typeIdentifier}`, "u");
+const binaryWord = /^(?:in|instanceof)$/;
+const infixWord = /^(?:in|instanceof|as|satisfies)$/;
+const prefixWord = /^(?:return|yield|case|throw|void|typeof|delete)$/;
+const lineBreak = /[\r\n\u2028\u2029]/;
 
-function bindingNames(text) {
+function startsExpression(token) {
+  return !token || prefixWord.test(token)
+    || /^(?:control\)|block}|else|do|export-default|await-prefix|=>)$/.test(token)
+    || /^[=([{,:;!?&|>+*/%~^-]$/.test(token);
+}
+
+function canFollowTypeArguments(token, text, newline) {
+  if (/^[<>+-]$/.test(token)) return false;
+  return newline || token === "(" || text[0] === "`" || text.startsWith("!=") || infixWord.test(token)
+    || !bindingIdentifier.test(token) && !/^(?:[\[!{\d"']|\+\+|--)/.test(text);
+}
+
+// Los defaults de la destructuración también pueden contener argumentos de
+// tipo. Trabajamos sobre el texto enmascarado que ya produjo el lexer.
+function defaultTypeEnd(text, start) {
+  let groups = 0;
+  let angles = 1;
+  for (let at = start + 1; at < text.length; at++) {
+    const ch = text[at];
+    if ("([{".includes(ch)) groups++;
+    else if (")]}".includes(ch)) groups--;
+    else if (!groups && ch === "<") angles++;
+    else if (!groups && ch === ">" && text[at - 1] !== "=") {
+      if (--angles) continue;
+      const after = text.slice(at + 1);
+      const suffix = after.trimStart();
+      const token = bindingIdentifier.exec(suffix)?.[0] ?? suffix[0] ?? "";
+      return canFollowTypeArguments(token, suffix, lineBreak.test(after.slice(0, after.length - suffix.length))) ? at : -1;
+    } else if (!groups && angles === 1 && ch === "=" && text[at + 1] !== ">") return -1;
+  }
+  return -1;
+}
+
+function bindingNames(text, typescript) {
   const binding = text.trimStart().replace(/^\.\.\.\s*/, "");
   if (binding[0] !== "{" && binding[0] !== "[") {
     const name = bindingIdentifier.exec(binding)?.[0];
@@ -35,11 +74,11 @@ function bindingNames(text) {
     if ("{[(".includes(ch)) depth++;
     else if ("}])".includes(ch)) depth--;
   }
-  return parameterNames(binding.slice(1, close - 1), binding[0] === "{");
+  return parameterNames(binding.slice(1, close - 1), binding[0] === "{", typescript);
 }
 
 /** Extrae nombres ligados sin tratar claves de objetos o tipos como variables. */
-function parameterNames(text, object = false) {
+function parameterNames(text, object = false, typescript = false) {
   const names = [];
   let start = 0;
   let nesting = 0;
@@ -47,17 +86,18 @@ function parameterNames(text, object = false) {
   let defaultValue = false;
   let typeAnnotation = false;
   let typeArguments = 0;
-  const collect = (end) => names.push(...bindingNames(text.slice(property === -1 ? start : property + 1, end)));
+  const collect = (end) => names.push(...bindingNames(text.slice(property === -1 ? start : property + 1, end), typescript));
   for (let at = 0; at < text.length; at++) {
     const ch = text[at];
     if ("{[(".includes(ch)) nesting++;
     else if ("}])".includes(ch)) nesting--;
     else if (!nesting) {
-      if (ch === "=" && text[at + 1] !== ">" && property === -1 && !typeArguments) defaultValue = true;
+      if (ch === "=" && text[at + 1] !== ">" && !typeArguments) defaultValue = true;
       else if (ch === ":" && !defaultValue && property === -1) {
         if (object) property = at;
         else typeAnnotation = true;
       } else if (ch === "<" && typeAnnotation && !defaultValue) typeArguments++;
+      else if (ch === "<" && defaultValue && typescript) at = Math.max(at, defaultTypeEnd(text, at));
       else if (ch === ">" && typeArguments && text[at - 1] !== "=") typeArguments--;
       else if (ch === "," && !typeArguments) {
         collect(at);
@@ -69,6 +109,78 @@ function parameterNames(text, object = false) {
     }
   }
   collect(text.length);
+  return names;
+}
+
+function declarationNames(code, { kind, parts }, typescript) {
+  const names = [];
+  const angles = new Map();
+  const open = [];
+  if (typescript) {
+    // Los grupos (), [] y {} ya vienen del lexer como una sola apertura.
+    for (const [index, { token }] of parts.entries()) {
+      if (token === "<") open.push({ index, assigned: false });
+      else if (token === "=" && open.length) open.at(-1).assigned = true;
+      else if (token === ">" && open.length) {
+        const argument = open.pop();
+        const functionType = parts[index + 1]?.token === "(" && parts[index + 2]?.token === "=>";
+        if (!argument.assigned || functionType) angles.set(argument.index, index);
+        else open.length = 0;
+      }
+    }
+  }
+  let head = 0;
+  let annotation = false;
+  let initialized = false;
+  let completedType = false;
+  const collect = (index, end) => {
+    const binding = parts[head]?.token;
+    const simple = binding && bindingIdentifier.exec(binding)?.[0] === binding;
+    const definite = typescript && simple && parts[head + 1]?.token === "!";
+    if ((simple || binding === "{" || binding === "[") && index === head + (definite ? 2 : 1)) {
+      names.push(...bindingNames(code.slice(parts[head].start, end), typescript));
+    }
+  };
+  for (let index = 0; index < parts.length; index++) {
+    const part = parts[index];
+    const { token, start, previous, newline } = part;
+    const bare = kind !== "const" && !annotation && !initialized;
+    const statementStart = bindingIdentifier.test(code.slice(start, part.end)) && !binaryWord.test(token)
+      || /^["'\d]/.test(code[start]) || /^(?:\+\+|--|~)$/.test(token)
+      || bare && (token === "(" || token === "[");
+    const unfinished = startsExpression(previous) || previous === "<" || /^(?:function|class)$/.test(previous)
+      || (typescript ? infixWord : binaryWord).test(previous);
+    if (newline && statementStart && index > head && (completedType || annotation && previous === "void" || !unfinished)) {
+      if (bare) collect(index, start);
+      return names;
+    }
+    // Un cierre de genéricos puede terminar un valor antes de ASI.
+    completedType = false;
+    if (token === "<" && (annotation || initialized) && angles.has(index)) {
+      const end = angles.get(index);
+      const after = parts[end + 1];
+      // TS prefiere una comparación si después de > viene otro operando
+      // en la misma línea. Una llamada sí confirma los argumentos de tipo.
+      if (annotation || !after || canFollowTypeArguments(after.token, code.slice(after.start, after.start + 2), after.newline)) {
+        index = end;
+        completedType = true;
+        continue;
+      }
+    }
+    if (token === ",") {
+      if (kind !== "const" && !annotation && !initialized) collect(index, start);
+      head = index + 1;
+      annotation = false;
+      initialized = false;
+    } else if (token === ":" && typescript && !annotation && !initialized) {
+      collect(index, start);
+      annotation = true;
+    } else if (token === "=" && !initialized) {
+      if (!annotation) collect(index, start);
+      initialized = true;
+    }
+  }
+  if (kind !== "const" && !annotation && !initialized) collect(parts.length, parts.at(-1)?.end);
   return names;
 }
 
@@ -125,18 +237,19 @@ function executableSource(source, path) {
     // Conserva el límite del token: dos strings no forman un solo import.
     if (js) { chars[start] = quote; chars[i - 1] = quote; }
   };
-  const template = () => {
-    mask(i, ++i);
+  const template = (awaitAllowed) => {
+    // El backtick inicial distingue una plantilla etiquetada tras argumentos de tipo.
+    i++;
     while (i < source.length) {
       if (source[i] === "\\") { mask(i, i + 2); i += 2; }
       else if (source[i] === "`") { mask(i, ++i); return; }
       else if (source.startsWith("${", i)) {
         mask(i, i + 2); i += 2;
-        js(true);
+        js(true, false, awaitAllowed);
       } else { mask(i, i + 1); i++; }
     }
   };
-  const tag = (typeOnly = false, html = false) => {
+  const tag = (typeOnly = false, html = false, awaitAllowed = false) => {
     const start = i;
     const closing = source[i + 1] === "/";
     i += closing ? 2 : 1;
@@ -149,7 +262,7 @@ function executableSource(source, path) {
       if (typeOnly && source.startsWith("//", i)) comment("\n", 2);
       else if (typeOnly && source.startsWith("/*", i)) comment("*/", 2);
       else if (source[i] === '"' || source[i] === "'") quoted(false);
-      else if (!html && source[i] === "{") { i++; js(true); }
+      else if (!html && source[i] === "{") { i++; js(true, false, awaitAllowed); }
       else if (source[i] === ">") {
         // El cierre de comentario de una assertion TS no es un delimitador JSX />.
         const selfClosing = source[i - 1] === "/" && source[i - 2] !== "*";
@@ -178,32 +291,23 @@ function executableSource(source, path) {
     }
     return { name: tagName, closing, selfClosing: true };
   };
-  const jsx = (nested = false) => {
+  const jsx = (nested = false, awaitAllowed = false) => {
     // .ts admite assertions, no JSX; en .tsx la coma/extends/default desambigua
     // parámetros de tipo, con const y comentarios opcionales antes del separador.
     // Los hijos de un elemento ya son JSX, incluso con un atributo extends-1.
-    // El texto de un literal posterior no decide la gramática.
-    const typeOnly = /\.ts$/.test(path) || (!nested && /\.tsx$/.test(path)
-      && typeParameterPrefix.test(source.slice(i)));
-    const opened = tag(typeOnly);
+    const text = source.slice(i);
+    const typeOnly = /\.ts$/.test(path)
+      || (!nested && /\.tsx$/.test(path) && typeParameterPrefix.test(text));
+    const opened = tag(typeOnly, false, awaitAllowed);
     if (typeOnly) return false;
     if (opened.selfClosing || opened.closing) return true;
     while (i < source.length) {
       if (source.startsWith("<!--", i)) comment("-->", 4);
       else if (source.startsWith("</", i)) { tag(); return true; }
-      else if (source[i] === "<" && jsxOpening.test(source.slice(i))) jsx(true);
-      else if (source[i] === "{") { i++; js(true); }
+      else if (source[i] === "<" && jsxOpening.test(source.slice(i))) jsx(true, awaitAllowed);
+      else if (source[i] === "{") { i++; js(true, false, awaitAllowed); }
       else { mask(i, i + 1); i++; }
     }
-  };
-  const startsExpression = (token, at = i) => {
-    // Los literales/elementos y ++/-- terminan una expresión aunque su texto
-    // quede enmascarado o su último carácter también pueda ser un operador.
-    if (token === "value" || token === "++" || token === "--") return false;
-    if (token === "control)" || token === "block}" || token === "else" || token === "do" || token === "export-default") return true;
-    // Una comparación o un argumento de tipo (n<limit, fn<T>) no abre JSX.
-    const before = chars.slice(0, at).join("").trimEnd();
-    return !before || /[=([{,:;!?&|>+*/%~^-]$/.test(before) || /\b(?:return|yield|case)$/.test(before);
   };
   const regexp = () => {
     const start = i++;
@@ -219,16 +323,21 @@ function executableSource(source, path) {
     mask(start, i);
     chars[start] = "0"; // Un literal sigue siendo un token, no espacio vacío.
   };
-  function js(braced = false, script = false) {
+  function js(braced = false, script = false, inheritedAwait = /\.(?:mjs|jsx|tsx?)$/.test(path)) {
     let depth = 0;
     let brackets = 0;
     let token = "";
     let tokenEnd = i;
+    let asyncEnd = -1;
+    let asyncNameEnd = -1;
+    let asyncType;
+    let typeAlias;
     let closedParameters;
     let arrowParameters;
     const parens = [];
     const blocks = [];
     const declarations = [];
+    const variables = [];
     const expressionScopes = [];
     const conditionalPositions = [];
     const position = (kind) => ({ kind, depth, parenDepth: parens.length });
@@ -238,16 +347,39 @@ function executableSource(source, path) {
       const current = declarations.at(-1);
       return current?.kind === kind && current.depth === depth && current.parenDepth === parens.length;
     };
-    const startsStatement = () => (token === "" && !braced) || token === "block}" || token === "control)"
-      || (token === ";" && parens.length === (blocks.at(-1)?.parenDepth ?? 0))
-      || (token === "{" && blocks.at(-1)?.statements);
+    const startsStatement = (before = token) => (before === "" && !braced) || before === "block}" || before === "control)"
+      || (before === ";" && parens.length === (blocks.at(-1)?.parenDepth ?? 0))
+      || (before === "{" && blocks.at(-1)?.statements);
+    const awaitAllowed = () => {
+      const body = blocks.findLast((block) => block.functionBody);
+      const arrow = expressionScopes.at(-1)?.scope;
+      return arrow && (!body || arrow.start > body.start) ? arrow.async
+        : body ? body.scope.async : inheritedAwait;
+    };
     while (i < source.length) {
       if (script && /^<\/script(?=[\s/>])/i.test(source.slice(i))) return;
       if (source.startsWith("//", i)) { comment("\n", 2); continue; }
       if (source.startsWith("/*", i)) { comment("*/", 2); continue; }
       if (source.startsWith("<!--", i)) { comment("-->", 4); continue; }
       if (/\s/.test(source[i])) { i++; continue; }
+      const start = i;
       const ch = source[i];
+      const previous = token;
+      const newline = lineBreak.test(source.slice(tokenEnd, i));
+      const word = bindingIdentifier.exec(source.slice(i))?.[0];
+      if (typeAlias && sameExpression(typeAlias)) {
+        // En una nueva sentencia, await vuelve a poder iniciar una expresión.
+        const typeContinues = /^(?:<|extends|infer|keyof|readonly|typeof|unique|asserts|is)$/.test(previous)
+          || previous !== ">" && startsExpression(previous) || /^(?:extends|is)$/.test(word);
+        if (ch === ";" || ch === "}" || (newline && word && !typeContinues)) typeAlias = undefined;
+      }
+      const afterAsync = !newline && tokenEnd === asyncEnd;
+      if (afterAsync && ch === "<" && typescript) asyncType = { ...position("async-type"), brackets, angles: 0 };
+      const inAsyncType = sameExpression(asyncType);
+      let typeHead = false;
+      let variable = variables.at(-1);
+      if (!sameExpression(variable)) variable = undefined;
+      else if (";)}]".includes(ch)) { variables.pop(); variable = undefined; }
       const conditionalQuestion = ch === "?" && source[i - 1] !== "?" && !/[?.]/.test(source[i + 1] ?? "")
         && !returnTypePrefix.test(source.slice(i + 1));
       const typeColon = ch === ":" && declarations.at(-1)?.colon === i;
@@ -268,12 +400,10 @@ function executableSource(source, path) {
       while (expressionScopes.length) {
         const scope = expressionScopes.at(-1);
         if (!sameExpression(scope)) break;
-        const nextWord = bindingIdentifier.exec(source.slice(i))?.[0];
         // Una palabra después de un valor y un salto de línea comienza otra
         // sentencia, salvo los operadores escritos con palabras.
-        const nextStatement = nextWord && /[\r\n]/.test(source.slice(tokenEnd, i)) && !startsExpression(token)
-          && !/^(?:in|instanceof|as|satisfies)$/.test(nextWord)
-          && !/^(?:delete|typeof|void|new|await|in|instanceof|as|satisfies)$/.test(token);
+        const nextStatement = word && newline && token !== "<" && !startsExpression(token)
+          && !binaryWord.test(word) && !(typescript ? infixWord : binaryWord).test(token);
         if (",;)]}".includes(ch) || nextStatement || (conditionalColon && !scope.conditionals)) {
           expressionScopes.pop().scope.end = i;
           continue;
@@ -284,54 +414,88 @@ function executableSource(source, path) {
       }
       if (source[i] === "/" && startsExpression(token)) { regexp(); token = "value"; }
       else if (source[i] === '"' || source[i] === "'") { quoted(true); token = "value"; }
-      else if (source[i] === "`") { template(); token = "value"; }
-      else if (source[i] === "<" && jsxOpening.test(source.slice(i)) && startsExpression(token)) { token = jsx() ? "value" : ">"; }
+      else if (source[i] === "`") { template(awaitAllowed()); token = "value"; }
+      else if (source[i] === "<" && jsxOpening.test(source.slice(i)) && startsExpression(token)) {
+        typeHead = !jsx(false, awaitAllowed());
+        token = typeHead ? ">" : "value";
+      }
       else if (source.startsWith("++", i) || source.startsWith("--", i)) { token = source.slice(i, i + 2); i += 2; }
       else if (source.startsWith("=>", i)) {
         if (atDeclaration("arrow-type")) arrowParameters = declarations.pop().parameters;
         else if (token === ")") arrowParameters = closedParameters;
-        else if (bindingIdentifier.exec(token)?.[0] === token) arrowParameters = { start: tokenEnd - token.length, parameterEnd: tokenEnd };
+        else if (bindingIdentifier.exec(token)?.[0] === token) {
+          arrowParameters = { start: tokenEnd - token.length, parameterEnd: tokenEnd, async: tokenEnd === asyncNameEnd };
+        }
+        if (arrowParameters?.asyncArrow) arrowParameters = { ...arrowParameters, async: true };
         token = "=>";
         i += 2;
       }
-      else if (/[\w$]/.test(source[i])) {
-        const start = i++;
-        while (/[\w$]/.test(source[i] ?? "")) i++;
-        const word = source.slice(start, i);
-        if (/^(?:function|class|export|default|async|const|let|var)$/.test(word)) {
+      else if (word) {
+        i += word.length;
+        const member = token === "." || token === "#";
+        const wasAwait = !member && !typeAlias && word === "await" && awaitAllowed();
+        if (!member && word === "async") asyncEnd = i;
+        if (afterAsync) asyncNameEnd = i;
+        token = member ? "value" : wasAwait ? (previous === "for" ? "for-await" : "await-prefix") : word;
+        if (/^(?:function|class|export|default|async|const|let|var|type)$/.test(word)) {
           const block = blocks.at(-1);
           const statementLevel = block ? block.statements && parens.length === block.parenDepth : !braced && !parens.length;
-          const afterLineBreak = statementLevel && token !== "." && /[\r\n]/.test(source.slice(tokenEnd, start)) && !startsExpression(token, start);
-          if (startsStatement() || afterLineBreak || token === "declaration-prefix" || token === "export-default") {
-            if (word === "function" || word === "class") declarations.push(position(word));
+          const afterLineBreak = statementLevel && newline && previous !== "<"
+            && (previous === ">" || !startsExpression(previous));
+          const statement = startsStatement(previous) || afterLineBreak
+            || previous === "declaration-prefix" || previous === "export-default";
+          if (statement && !member) {
+            if (word === "type") {
+              if (typescript && typeAliasPrefix.test(source.slice(i))) typeAlias = { ...position(word), brackets };
+            } else if (word === "function" || word === "class") declarations.push({ ...position(word), async: afterAsync });
             else if (word === "const" || word === "let" || word === "var") {
               if (statementLevel && block) {
                 const owner = word === "var" ? blocks.findLast((entry) => entry.scope && !entry.catchBlock) : block;
-                if (owner) localBindings.push({ owner, afterKeyword: i });
+                if (owner) {
+                  if (variable) variables.pop();
+                  const entry = { ...position(word), owner, brackets, parts: [] };
+                  variables.push(entry);
+                  localBindings.push(entry);
+                }
               }
-            } else { token = word === "default" ? "export-default" : "declaration-prefix"; tokenEnd = i; continue; }
+            } else token = word === "default" ? "export-default" : "declaration-prefix";
+          } else if (!member && word === "function" && (afterAsync || startsExpression(previous))
+            && functionPrefix.test(source.slice(i))) {
+            declarations.push({ ...position("function-expression"), async: afterAsync });
           }
         }
-        token = token === "." ? "value" : word;
+      } else if (/\d/.test(source[i])) {
+        const number = i++;
+        while (/[\w$]/.test(source[i] ?? "")) i++;
+        token = source.slice(number, i);
       } else if (source[i] === "(") {
         // El cierre de if/while/for permite una sentencia con regex; una
         // llamada o un grupo entre paréntesis permite división.
         let close = ")";
-        if (atDeclaration("function")) { declarations.pop(); close = "declaration)"; }
-        else if (/^(?:if|while|for|with|switch|catch)$/.test(token)) close = "control)";
-        parens.push({ close, before: token, catchBinding: token === "catch", start: i + 1, depth, brackets });
+        const functionExpression = atDeclaration("function-expression");
+        let async = tokenEnd === asyncNameEnd;
+        if (atDeclaration("function")) { async = declarations.pop().async; close = "declaration)"; }
+        else if (functionExpression) async = declarations.pop().async;
+        else if (/^(?:if|while|for|for-await|with|switch|catch)$/.test(token)) close = "control)";
+        const block = blocks.at(-1);
+        const method = block && !block.statements && block.parenDepth === parens.length
+          && bindingIdentifier.test(token);
+        parens.push({ close, before: token, catchBinding: token === "catch", start: i + 1, depth, brackets,
+          async, asyncArrow: afterAsync, functionSignature: functionExpression || method });
         token = "("; i++;
       } else if (source[i] === ")") {
         const pair = parens.pop();
-        closedParameters = pair ? { start: pair.start, parameterEnd: i } : undefined;
+        closedParameters = pair ? { start: pair.start, parameterEnd: i, async: pair.async, asyncArrow: pair.asyncArrow } : undefined;
         token = pair?.close ?? ")";
         if (pair?.catchBinding) token = "catch)";
         const returnType = pair && typescript && returnTypePrefix.exec(source.slice(i + 1));
         if (returnType) {
           const colon = i + returnType[0].length;
-          if (token === "declaration)") declarations.push({ ...position("return-type"), parameters: closedParameters, colon });
-          else if (token === ")" && /^(?:[=(,?]|async|return|export-default)$/.test(pair.before)
-            && (pair.typed || !sameExpression(conditionalPositions.at(-1)))) {
+          if (token === "declaration)" || (token === ")" && pair.functionSignature && !pair.asyncArrow
+            && !sameExpression(conditionalPositions.at(-1)))) {
+            declarations.push({ ...position("return-type"), parameters: closedParameters, colon, endsStatement: token === "declaration)" });
+          } else if (token === ")" && (pair.asyncArrow || /^(?:[=(,?]|async|return|export-default)$/.test(pair.before))
+            && (pair.typed || pair.asyncArrow || !sameExpression(conditionalPositions.at(-1)))) {
             declarations.push({ ...position("arrow-type"), parameters: closedParameters, colon });
           }
         }
@@ -341,20 +505,20 @@ function executableSource(source, path) {
         // Una llave en un tipo literal pertenece a la firma. El cuerpo sigue después.
         const typeLiteral = /^(?:[<\[,:?&|]|=>|is)$/.test(token);
         const classBody = !typeLiteral && atDeclaration("class");
-        const typedFunctionBody = !typeLiteral && atDeclaration("return-type");
-        const parameters = typedFunctionBody ? declarations.at(-1).parameters
+        const signature = !typeLiteral && atDeclaration("return-type") ? declarations.at(-1) : undefined;
+        const parameters = signature ? signature.parameters
           : token === "=>" ? arrowParameters : /^(?:declaration|catch)?\)$/.test(token) ? closedParameters : undefined;
         arrowParameters = undefined;
-        if (classBody || typedFunctionBody) declarations.pop();
+        if (classBody || signature) declarations.pop();
         // Las expresiones de función y los métodos tienen sentencias dentro,
         // pero el cierre de una expresión permite división.
-        const endsStatement = classBody || typedFunctionBody || token === "declaration)" || token === "catch)"
+        const endsStatement = classBody || signature?.endsStatement || token === "declaration)" || token === "catch)"
           || startsStatement() || /^(?:else|do|try|finally)$/.test(token);
-        const statements = !classBody && (endsStatement || token === ")" || token === "=>");
+        const statements = !classBody && (endsStatement || Boolean(signature) || token === ")" || token === "=>");
         const scope = parameters ? { ...parameters, end: source.length } : undefined;
         if (scope) parameterScopes.push(scope);
         blocks.push({ statements, endsStatement, parenDepth: parens.length, scope,
-          start: i, end: source.length, catchBlock: token === "catch)" });
+          start: i, end: source.length, catchBlock: token === "catch)", functionBody: scope && token !== "catch)" });
         depth++; token = "{"; i++;
       }
       else if (source[i] === "}") {
@@ -372,6 +536,13 @@ function executableSource(source, path) {
         else if (token === "]") brackets--;
         if (token === ";" && (atDeclaration("return-type") || atDeclaration("arrow-type"))) declarations.pop();
       }
+      if (afterAsync && token === "*") asyncEnd = i;
+      if (inAsyncType) {
+        if (token === "<") asyncType.angles++;
+        else if (token === ">" && --asyncType.angles === 0) { asyncEnd = i; asyncType = undefined; }
+        else if (";)}]".includes(ch)) asyncType = undefined;
+      }
+      if (variable) variable.parts.push({ token: typeHead ? "type-head" : token, start, end: i, previous, newline });
       tokenEnd = i;
     }
   }
@@ -396,6 +567,7 @@ function executableSource(source, path) {
 
 export function scan(source, path) {
   const { code, literals, markup, parameterScopes, localBindings } = executableSource(source, path);
+  const typescript = /\.tsx?$/.test(path);
   const findings = [];
   const lucideNamespaces = new Set();
   const add = (rule, at) => {
@@ -427,10 +599,11 @@ export function scan(source, path) {
   }
   if (lucideNamespaces.size) {
     const shadows = parameterScopes.map(({ start, parameterEnd, end }) => ({
-      start, end, names: parameterNames(code.slice(start, parameterEnd)),
+      start, end, names: parameterNames(code.slice(start, parameterEnd), false, typescript),
     }));
-    for (const { owner, afterKeyword } of localBindings) {
-      shadows.push({ start: owner.start, end: owner.end, names: bindingNames(code.slice(afterKeyword)) });
+    for (const declaration of localBindings) {
+      const { owner } = declaration;
+      shadows.push({ start: owner.start, end: owner.end, names: declarationNames(code, declaration, typescript) });
     }
     const namespaceShadows = shadows.filter(({ names }) => names.some((name) => lucideNamespaces.has(name)));
     for (const member of code.matchAll(/(?<![\w$.])([\w$]+)\s*\??\.\s*([\w$]+)/g)) {

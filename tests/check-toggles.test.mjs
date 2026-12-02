@@ -112,6 +112,90 @@ const x = <details><select aria-expanded={true} /></details>;` });
     ].join("\n");
     assert.deepEqual(scan(source, "a.tsx").map(({ line }) => line), [4, 5]);
   });
+  it("finds later declarators in their own block or function scope", () => {
+    const source = [
+      'import * as Icons from "lucide-react";',
+      'function Local(custom: Custom) {',
+      '  const unused = 0, Icons = custom;',
+      '  return <Icons.ChevronDown />;',
+      '}',
+      'function Nested(props: Props) {',
+      '  {',
+      '    const first = call(1, 2), second = [1, { n: 2, m: 3 }],',
+      '      third = <Widget>{1, 2} Icons, text</Widget>, { custom: Icons } = props;',
+      '    render(<Icons.ChevronDown />);',
+      '  }',
+      '  return <Icons.ChevronDown />;',
+      '}',
+      'const real = <Icons.ChevronDown />;',
+    ].join("\n");
+    assert.deepEqual(scan(source, "a.tsx").map(({ line }) => line), [12, 14]);
+  });
+  it("ends declarator lists at ASI while allowing calls and array access across lines", () => {
+    const source = [
+      'import * as Icons from "lucide-react";',
+      'function Local(custom: Custom) {',
+      '  const value = factory',
+      '    (1, 2)',
+      '    [0], Icons = custom',
+      '  return <Icons.ChevronDown />',
+      '}',
+      'function App() {',
+      '  let value = factory(1, 2)',
+      '  render(), Icons',
+      '  return <Icons.ChevronDown />',
+      '}',
+      'Icons.ChevronDown',
+    ].join("\n");
+    assert.deepEqual(scan(source, "a.tsx").map(({ line }) => line), [11, 13]);
+  });
+  it("keeps an uninitialized local before an ASI-separated parenthesized statement", () => {
+    const source = [
+      'import * as Icons from "lucide-react";',
+      'function Local(custom: Custom) {',
+      '  let unused, Icons',
+      '  (Icons = custom)',
+      '  return <Icons.ChevronDown />;',
+      '}',
+      'const real = <Icons.ChevronDown />;',
+    ].join("\n");
+    assert.deepEqual(scan(source, "a.tsx").map(({ line }) => line), [7]);
+  });
+  it("preserves type arguments before tagged templates in initializers and defaults", () => {
+    const source = [
+      'import * as Icons from "lucide-react";',
+      'function View(props: Props) {',
+      '  let value = tag<string, Icons, boolean>`text`;',
+      '  let { item = tag<string, Icons, boolean>`text` } = props;',
+      '  return <Icons.ChevronDown />;',
+      '}',
+    ].join("\n");
+    assert.deepEqual(scan(source, "a.tsx").map(({ line }) => line), [5]);
+  });
+  it("distinguishes TS type arguments and annotations from real declarators", () => {
+    const source = [
+      'import * as Icons from "lucide-react";',
+      'function App() {',
+      '  let value = factory<X, Icons, Z>();',
+      '  let generic = factory<<T = unknown>() => T, Icons, Z>();',
+      '  let same = factory<X, Icons, Z> != other;',
+      '  let typed: Map<X, Set<Icons>>;',
+      '  let count = left < limit, other = 1;',
+      '  const props = { Icons: custom }, tag = <Widget>text, Icons, text</Widget>;',
+      '  const x = 0, { other: item = factory<Box<X>, Icons, Z>() } = props;',
+      '  return <Icons.ChevronDown />;',
+      '}',
+      'function Local(custom: Custom) {',
+      '  const value = factory<X, Icons, Z>(), Icons = custom;',
+      '  return <Icons.ChevronDown />;',
+      '}',
+      'function Comparison(custom: Custom) {',
+      '  const value = left < limit, Icons = custom;',
+      '  return <Icons.ChevronDown />;',
+      '}',
+    ].join("\n");
+    assert.deepEqual(scan(source, "a.tsx").map(({ line }) => line), [10]);
+  });
   it("keeps ternary branch delimiters distinct from arrow return types", () => {
     const source = [
       'import * as Icons from "lucide-react";',
@@ -258,6 +342,77 @@ const x = <details><select aria-expanded={true} /></details>;` });
     assert.deepEqual(scan(source, "a.html").map(({ line, rule }) => [line, rule]).sort(), [
       [3, "native-select"], [5, "cmdk-import"], [7, "details-element"], [7, "aria-expanded"],
     ].sort());
+  });
+  it("scans JSX operands of throw and unary expressions", () => {
+    const source = [
+      'export async function Actions() {',
+      '  void <details />;',
+      '  await <select />;',
+      '  typeof <details />;',
+      '  delete <details />;',
+      '  throw <select aria-expanded />;',
+      '}',
+    ].join("\n");
+    assert.deepEqual(scan(source, "a.tsx").map(({ line, rule }) => [line, rule]).sort(), [
+      [2, "details-element"], [3, "native-select"], [4, "details-element"],
+      [5, "details-element"], [6, "native-select"], [6, "aria-expanded"],
+    ].sort());
+  });
+  it("keeps prefix-like properties and identifiers in comparisons and masks regex operands", () => {
+    const source = [
+      'const first = object.void<select && ready;',
+      'const second = object?.throw<details - offset;',
+      'const third = $void<select && ready;',
+      'function Compare(await) { return await<select> "<details />"; }',
+      'class CompareMethod { cmp(await): boolean { return await<select && ready; } }',
+      'const shift = first<<select && ready;',
+      'void /<select> aria-expanded=true/;',
+      'const real = <details />;',
+    ].join("\n");
+    assert.deepEqual(scan(source, "a.tsx"), [{ path: "a.tsx", line: 8, rule: "details-element" }]);
+  });
+  it("keeps constructor signatures separate from later TSX and string literals", () => {
+    const source = [
+      'type Ctor = new <T>(x: T) => Instance<T>;',
+      'type WithCtor = { new <T>(x: T): Instance<T> };',
+      'const sample = "</T>";',
+      'import "cmdk";',
+      'const node = <details>(text)</details>;',
+    ].join("\n");
+    assert.deepEqual(scan(source, "a.tsx").map(({ line, rule }) => [line, rule]).sort(), [
+      [4, "cmdk-import"], [5, "details-element"],
+    ]);
+  });
+  it("keeps contextual await in type aliases separate from executable await", () => {
+    const source = [
+      'type await<T> = T;',
+      'type select = number;',
+      'export type Value = await<select>;',
+      'type Multiline =',
+      '  readonly await<select>[]',
+      'await <details />;',
+      'export async function Actions() {',
+      '  type Nested = await<select>',
+      '  await <select />;',
+      '}',
+    ].join("\n");
+    assert.deepEqual(scan(source, "a.tsx").map(({ line, rule }) => [line, rule]), [
+      [6, "details-element"], [9, "native-select"],
+    ]);
+  });
+  it("recognizes await in async bodies and their JSX expressions", () => {
+    const source = [
+      'function App() {',
+      '  const generic = async <T,>() => await <select />;',
+      '  const typed = async function named(): Promise<unknown> { return await <details />; };',
+      '  const view = async () => <Widget>{await <select />}</Widget>;',
+      '  return [generic, typed, view];',
+      '}',
+      'class Actions { async *run() { yield await <select />; } }',
+    ].join("\n");
+    assert.deepEqual(scan(source, "a.tsx").map(({ line, rule }) => [line, rule]), [
+      [2, "native-select"], [3, "details-element"], [4, "native-select"], [7, "native-select"],
+    ]);
   });
   it("keeps regex bodies and ternary strings out of findings without hiding later imports", () => {
     const source = [
