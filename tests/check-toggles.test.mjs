@@ -438,6 +438,112 @@ const x = <details><select aria-expanded={true} /></details>;` });
       [2, "native-select"], [3, "details-element"], [4, "native-select"], [7, "native-select"],
     ]);
   });
+  it("lexes contextual await in type fragments without borrowing JSX closings from later code", () => {
+    const source = [
+      'type await<T> = T;',
+      'type select = number;',
+      'const Holder = class { value!: await<select>; };',
+      'function read(value: { wrapped: await<select> }, other: await<select>) { return value; }',
+      'const v = 1 as (await<select>);',
+      'function constrained<T extends await<select>>(value: T) { return value; }',
+      'const sample = "</select>";',
+      'const template = `</select>`;',
+      'const pattern = /[</select>]/;',
+      'const later = <select>Después</select>;',
+      'export async function Actions() {',
+      '  await<select>; texto {"</select>"}</select>;',
+      '  const value = (1 as await<select>) && await <select>Opciones</select>;',
+      '  return { view: await<select /> };',
+      '}',
+      'const applied = instantiate<await<select>, (item: "literal >") => number>() && await <select />;',
+      'const arrow = async <T extends await<select>>(value: T) => await <select />;',
+      'type Template = `${await<select>}`;',
+      'import "cmdk";',
+    ].join("\n");
+    assert.deepEqual(scan(source, "a.tsx").map(({ line, rule }) => [line, rule]), [
+      [10, "native-select"], [12, "native-select"], [13, "native-select"],
+      [14, "native-select"], [16, "native-select"], [17, "native-select"], [19, "cmdk-import"],
+    ]);
+  });
+  it("uses module syntax for top-level await in .js and keeps script identifiers", () => {
+    const module = [
+      'import /* module */ run, { async as task } from "example";',
+      'import * as Icons from "lucide-react";',
+      'function local(Icons) { return Icons.ChevronDown; }',
+      'await <select><Icons.ChevronDown /></select>;',
+    ].join("\n");
+    assert.deepEqual(scan(module, "a.js").map(({ line, rule }) => [line, rule]), [
+      [4, "native-select"], [4, "lucide-chevron"],
+    ]);
+    assert.deepEqual(scan('await<details>Texto</details>\nexport {};', "a.js"), [
+      { path: "a.js", line: 1, rule: "details-element" },
+    ]);
+    assert.deepEqual(scan('console.log(import /* module */ . meta.url);\nawait <select />;', "a.js"), [
+      { path: "a.js", line: 2, rule: "native-select" },
+    ]);
+    const script = [
+      'const await = 1, select = 2;',
+      'const text = "export default true; import \\"example\\"";',
+      'const obj = { import: () => 1, export: () => 2 };',
+      'obj.import.meta; obj.export(); void import(/* dynamic */ "example");',
+      'const compared = await<select && true;',
+      'void import("cmdk");',
+    ].join("\n");
+    assert.deepEqual(scan(script, "a.js").map(({ line, rule }) => [line, rule]), [
+      [6, "cmdk-import"],
+    ]);
+    const ambiguous = [
+      'const compared = await<select>0;',
+      `const sample = "</select>; import 'cmdk'; //";`,
+      'const view = <details />;',
+    ].join("\n");
+    assert.deepEqual(scan(ambiguous, "a.js"), [{ path: "a.js", line: 3, rule: "details-element" }]);
+    assert.deepEqual(scan('const load = async () => await <select />;', "a.js"), [
+      { path: "a.js", line: 1, rule: "native-select" },
+    ]);
+  });
+  it("ends completed type aliases at ASI before parenthesized and array expressions", () => {
+    const source = [
+      'import * as Icons from "lucide-react";',
+      'type Callback = <T>',
+      '  (value: T) => T;',
+      'type Grouped =',
+      '  (number | string);',
+      'type Indexed = { x: number }[',
+      '  "x"',
+      '][]',
+      '(Icons => <Icons.ChevronDown />);',
+      'type Tuple = number |',
+      '  [number, (value: string) => string]',
+      '[Icons => <Icons.ChevronDown />];',
+      'const visible = <Icons.ChevronDown />;',
+    ].join("\n");
+    assert.deepEqual(scan(source, "a.tsx"), [{ path: "a.tsx", line: 13, rule: "lucide-chevron" }]);
+  });
+  it("scopes await to async methods with computed, private and quoted names", () => {
+    const source = [
+      'class Actions {',
+      '  async [keys[name]]<T extends await<select>>(): Promise<T> { return await<select />; }',
+      '  async *#internal() { yield await <details />; }',
+      '  async "quoted"() { await <select aria-expanded />; }',
+      '  [other](await): boolean { return await<select && ready; }',
+      '  #sync(await): boolean { return await<select && ready; }',
+      '  "sync"(await): boolean { return await<select && ready; }',
+      '  async(await): boolean { return await<select && ready; }',
+      '}',
+      'const object = { async *',
+      '  [name]() { yield await <select />; },',
+      '  async "quoted"() { await <details />; },',
+      '  [other](await) { return await<select && ready; },',
+      '  value: async[name](),',
+      '};',
+      'const compare = async < select && ready;',
+    ].join("\n");
+    assert.deepEqual(scan(source, "a.tsx").map(({ line, rule }) => [line, rule]).sort(), [
+      [2, "native-select"], [3, "details-element"], [4, "aria-expanded"], [4, "native-select"],
+      [11, "native-select"], [12, "details-element"],
+    ].sort());
+  });
   it("keeps regex bodies and ternary strings out of findings without hiding later imports", () => {
     const source = [
       'const pattern = /["\\\'`{}] <select> aria-expanded=true/g;',
