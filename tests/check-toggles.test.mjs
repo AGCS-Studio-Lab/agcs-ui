@@ -408,7 +408,7 @@ const x = <details><select aria-expanded={true} /></details>;` });
       '+<select />', '-<select />', '!<select />', '~<select />',
       '++<select />.value', '--<select />.value',
       '/[<details>]/.test(String(<select />))',
-      '1 + <select />', '"text" + <select />', '`text ${await <select />}`',
+      '1 + <select />', '.1 + <select />', '"text" + <select />', '`text ${await <select />}`',
     ]) {
       const variant = `export type T = number\n${expression};\nconst after = <details />;`;
       transformSync(variant, { loader: "tsx" });
@@ -417,16 +417,23 @@ const x = <details><select aria-expanded={true} /></details>;` });
       ], expression);
     }
 
-    const signed = [
-      'type await<T> = T;',
-      'type select = number;',
-      'type Signed =',
-      '  -1 |',
-      '  -2 | await<select>;',
-      'const after = <select>Opciones</select>;',
-    ].join("\n");
-    transformSync(signed, { loader: "tsx" });
-    assert.deepEqual(scan(signed, "a.tsx"), [{ path: "a.tsx", line: 6, rule: "native-select" }]);
+    for (const declaration of [
+      'type T =\n  -1 |\n  -2',
+      'type T = -\n  1',
+      'type T = -\n  0.1',
+      'type T = -\n  .1',
+      'type T = Lib\n  .Member',
+    ]) {
+      const variant = [
+        'type await<T> = T;',
+        'type select = number;',
+        `${declaration} | await<select>;`,
+        'const after = <select>Opciones</select>;',
+      ].join("\n");
+      transformSync(variant, { loader: "tsx" });
+      const line = variant.split("\n").length;
+      assert.deepEqual(scan(variant, "a.tsx"), [{ path: "a.tsx", line, rule: "native-select" }], declaration);
+    }
   });
   it("keeps contextual await in TypeScript types separate from executable await", () => {
     const source = [
@@ -498,6 +505,8 @@ const x = <details><select aria-expanded={true} /></details>;` });
     ]);
 
     for (const expression of [
+      'value as number < <select />',
+      'value satisfies number < <select />',
       'value as number < await <select />',
       'value satisfies number < await <select />',
       'value as void<await <select />',

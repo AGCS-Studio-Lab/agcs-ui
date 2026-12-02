@@ -41,7 +41,7 @@ const typeArgumentToken = /\s+|\/\*[\s\S]*?\*\/|\/\/[^\r\n\u2028\u2029]*|"(?:[^"
 
 function startsExpression(token) {
   return !token || prefixWord.test(token)
-    || /^(?:control\)|block}|else|do|export-default|await-prefix|new-prefix|=>)$/.test(token)
+    || /^(?:control\)|block}|else|do|export-default|await-prefix|new-prefix|less-than|=>)$/.test(token)
     || /^[=([{,:;!?&|>+*/%~^-]$/.test(token);
 }
 
@@ -434,7 +434,9 @@ function executableSource(source, path, tryModule = /\.js$/.test(path) && /\bawa
         if (sameExpression(typeAlias)) {
           // Tras <T> que inicia un tipo de función, todavía falta su lista de parámetros.
           const parameters = typeAlias.parameters && previous === ">" && ch === "(";
-          const expressionStart = newline && !typeContinues && /[<+!~\/'"`\d-]/.test(ch);
+          const decimal = ch === "." && /\d/.test(source[i + 1] ?? "");
+          const signedNumber = previous === "-" && (decimal || /\d/.test(ch));
+          const expressionStart = newline && !typeContinues && !signedNumber && (decimal || /[<+!~\/'"`\d-]/.test(ch));
           if (!typeAlias.angles && !parameters && (endsType || expressionStart)) {
             typeAlias = undefined;
             if (newline) {
@@ -697,7 +699,8 @@ function executableSource(source, path, tryModule = /\.js$/.test(path) && /\bawa
         }
         depth--; token = block?.endsStatement ? "block}" : "}";
       } else {
-        token = source[i++];
+        token = assertionComparison ? "less-than" : ch;
+        i++;
         if (token === "[") {
           if (afterAsyncMember) computedAsyncNames.push({ ...position("method-name"), brackets });
           brackets++;
