@@ -5,6 +5,7 @@ import { join } from "node:path";
 import { spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import { describe, it } from "node:test";
+import { Script } from "node:vm";
 import { transformSync } from "esbuild";
 import { scan } from "../tools/check-toggles.mjs";
 const script = fileURLToPath(new URL("../tools/check-toggles.mjs", import.meta.url));
@@ -102,6 +103,114 @@ const x = <details><select aria-expanded={true} /></details>;` });
       'const onlyLocal = (Icons) => ready ? <Icons.ChevronDown /> : <Icons.ChevronDown />;',
     ].join("\n");
     assert.deepEqual(scan(source, "a.tsx").map(({ line }) => line), [3, 4, 5]);
+  });
+  it("restores the enclosing await and shadow scopes in a block after an arrow expression", () => {
+    for (const expression of [
+      "value", "factory()", "factory<number>", "ready ? first : second", "value!", "value!!",
+      "value as const", "value as as", "value as satisfies", "value as Box<Item>",
+    ]) {
+      const source = [
+        'import * as Icons from "lucide-react";',
+        'async function render() {',
+        `  const fn = (Icons) => ${expression}`,
+        '  { await <select />; render(<Icons.ChevronDown />); }',
+        '  const other = () => value',
+        '  { const Icons = custom; render(<Icons.ChevronDown />); }',
+        '}',
+      ].join("\n");
+      transformSync(source, { loader: "tsx" });
+      assert.deepEqual(scan(source, "a.tsx").map(({ line, rule }) => [line, rule]), [
+        [4, "native-select"], [4, "lucide-chevron"],
+      ], expression);
+    }
+
+    const source = [
+      'function compare(await, select) {',
+      '  const fn = async () => value',
+      '  { const result = await <select && ready; }',
+      '}',
+      'const after = <details />;',
+    ].join("\n");
+    transformSync(source, { loader: "tsx" });
+    assert.deepEqual(scan(source, "a.tsx"), [{ path: "a.tsx", line: 5, rule: "details-element" }]);
+  });
+  it("keeps multiline block, object and ternary bodies inside their arrows", () => {
+    const source = [
+      'import * as Icons from "lucide-react";',
+      'function render() {',
+      '  const block = async () =>',
+      '  { await <select />; };',
+      '  const object = async () => value ||',
+      '  { child: await <select /> };',
+      '  const branch = async () => ready ?',
+      '  { child: await <select /> } :',
+      '  { child: await <details /> };',
+      '  const callback = (Icons) => function inner()',
+      '  { return <Icons.ChevronDown />; };',
+      '  const constructor = (Icons) => class',
+      '  { field = <Icons.ChevronDown />; };',
+      '  const negation = async () => !',
+      '  { child: await <select /> };',
+      '  const assertion = async () => value as',
+      '  { child: Item };',
+      '}',
+    ].join("\n");
+    transformSync(source, { loader: "tsx" });
+    assert.deepEqual(scan(source, "a.tsx").map(({ line, rule }) => [line, rule]), [
+      [4, "native-select"], [6, "native-select"], [8, "native-select"], [9, "details-element"], [15, "native-select"],
+    ]);
+  });
+  it("keeps a returned class and its inline superclass inside the arrow", () => {
+    for (const superclass of [
+      "class {}", "class extends class {} {}", "function Base() {}", "factory()", "\nclass {}",
+      "class Base<T, U> { inherited = <Icons.ChevronDown />; }",
+    ]) {
+      const source = [
+        'import * as Icons from "lucide-react";',
+        `const make = (Icons) => class extends ${superclass}`,
+        '{',
+        '  async ["render"]() { await <select />; }',
+        '  field = <Icons.ChevronDown />;',
+        '};',
+      ].join("\n");
+      transformSync(source, { loader: "tsx" });
+      assert.deepEqual(scan(source, "a.tsx"), [{ path: "a.tsx", line: 3 + superclass.split("\n").length, rule: "native-select" }], superclass);
+    }
+  });
+  it("keeps typed functions in both branches of a ternary returned by an arrow", () => {
+    const source = [
+      'import * as Icons from "lucide-react";',
+      'const make = (Icons) => ready ? function (): Pair<Item, { read(): Item }>',
+      '{ return <Icons.ChevronDown />; } : function (): Pair<Item, Other>',
+      '{ return <Icons.ChevronDown />; };',
+      'const after = <Icons.ChevronDown />;',
+      'async function outer() {',
+      '  const make = () => ready ? function (): Pair<Item, Other> { return value; } : null',
+      '  { await <select />; }',
+      '}',
+      'const fn = (Icons) => value as Pair<Item, Other>, sibling = <Icons.ChevronDown />;',
+      'const compare = (Icons) => low < high,',
+      '  following = high > (low) ? <Icons.ChevronDown /> : null;',
+    ].join("\n");
+    transformSync(source, { loader: "tsx" });
+    assert.deepEqual(scan(source, "a.tsx").sort((left, right) => left.line - right.line).map(({ line, rule }) => [line, rule]), [
+      [5, "lucide-chevron"], [8, "native-select"], [10, "lucide-chevron"], [12, "lucide-chevron"],
+    ]);
+  });
+  it("keeps expression commas and async methods with default type parameters", () => {
+    const source = [
+      'import * as Icons from "lucide-react";',
+      'const items = [(Icons) => low < high,',
+      '  getHigh() > (low) ? <Icons.ChevronDown /> : null];',
+      'const rendered = render((Icons) => low < high,',
+      '  getHigh() > (low) ? <Icons.ChevronDown /> : null);',
+      'const options = { async render<A = B, C = D>() { await <select />; } };',
+      'class Render { async render<A = B, C = D>() { await <select />; } }',
+    ].join("\n");
+    transformSync(source, { loader: "tsx" });
+    assert.deepEqual(scan(source, "a.tsx").sort((left, right) => left.line - right.line).map(({ line, rule }) => [line, rule]), [
+      [3, "lucide-chevron"], [5, "lucide-chevron"], [6, "native-select"], [7, "native-select"],
+    ]);
   });
   it("recognizes typed arrow parameters and destructured local bindings", () => {
     const source = [
@@ -390,6 +499,26 @@ const x = <details><select aria-expanded={true} /></details>;` });
       [4, "cmdk-import"], [5, "details-element"], [7, "radix-toggle-import"], [10, "lucide-chevron"],
     ]);
   });
+  it("ends type member signatures at their closing braces and preserves the enclosing scopes", () => {
+    const source = [
+      'import * as Icons from "lucide-react";',
+      'async function load(Icons: Custom): Promise<Pair<{',
+      '  create(): Pair<Widget, Other>,',
+      '  nested(): { finish(): Box<number> }',
+      '}, Default>> {',
+      '  await <select />;',
+      '  return <Icons.ChevronDown />;',
+      '}',
+      'function compare(await, select): Box<{ create(): Pair<Widget, Other> }> {',
+      '  return await <select && ready;',
+      '}',
+      'const after = <Icons.ChevronDown />;',
+    ].join("\n");
+    transformSync(source, { loader: "tsx" });
+    assert.deepEqual(scan(source, "a.tsx").map(({ line, rule }) => [line, rule]), [
+      [6, "native-select"], [12, "lucide-chevron"],
+    ]);
+  });
   it("keeps a named type alias local across the following ASI boundary", () => {
     const source = [
       'export type First = void',
@@ -617,6 +746,20 @@ const x = <details><select aria-expanded={true} /></details>;` });
     transformSync(source, { loader: "tsx" });
     assert.deepEqual(scan(source, "a.tsx"), [{ path: "a.tsx", line: 6, rule: "details-element" }]);
   });
+  it("starts a regex statement after a variable annotation and keeps division after an initializer", () => {
+    for (const type of ["Item", "as", "satisfies", "Pair<Item, Other>", "() => Item"]) {
+      const source = `let item: ${type}\n/<select>/.test(String(<details />));\nconst after = <select />;`;
+      transformSync(source, { loader: "tsx" });
+      assert.deepEqual(scan(source, "a.tsx").map(({ line, rule }) => [line, rule]), [
+        [2, "details-element"], [3, "native-select"],
+      ], type);
+    }
+    const source = "let item: number = total\n / <select />;\nconst after = <details />;";
+    transformSync(source, { loader: "tsx" });
+    assert.deepEqual(scan(source, "a.tsx").map(({ line, rule }) => [line, rule]), [
+      [2, "native-select"], [3, "details-element"],
+    ]);
+  });
   it("ends named assertions before less-than-or-equal comparisons", () => {
     const source = [
       'const first = value as Item <= <select />;',
@@ -720,6 +863,29 @@ const x = <details><select aria-expanded={true} /></details>;` });
     ].join("\n");
     transformSync(sync, { loader: "tsx" });
     assert.deepEqual(scan(sync, "a.tsx"), [{ path: "a.tsx", line: 8, rule: "details-element" }]);
+  });
+  it("recognizes BigInt async method names in objects and classes", () => {
+    for (const name of ["0n", "1_000n", "0XFFn", "0o1n", "0b1_0n"]) {
+      for (const opening of ["class Numeric {", "const numeric = {"]) {
+        const source = `${opening} async ${name}() { await <select />; } }\nconst after = <details />;`;
+        new Script(source.replace("<select />", "(0)").replace("<details />", "(0)"));
+        assert.deepEqual(scan(source, "a.tsx").map(({ line, rule }) => [line, rule]), [
+          [1, "native-select"], [2, "details-element"],
+        ], source);
+      }
+    }
+    const generator = "class Numeric { async *\n0x1n() { yield await <select />; } }";
+    new Script(generator.replace("<select />", "(0)"));
+    assert.deepEqual(scan(generator, "a.tsx"), [{ path: "a.tsx", line: 2, rule: "native-select" }]);
+
+    const sync = "class Numeric { async\n1n(await, select) { return await <select && ready; } }";
+    new Script(sync);
+    assert.deepEqual(scan(sync, "a.tsx"), []);
+    for (const name of [".5n", "1.5n", "1.n", "1e2n", "1N"]) {
+      const malformed = `const numeric = { async ${name}() { await <select && ready; } };`;
+      assert.throws(() => new Script(malformed), SyntaxError);
+      assert.deepEqual(scan(malformed, "a.tsx"), [], name);
+    }
   });
   it("distinguishes async numeric methods in objects from statements in blocks", () => {
     const block = "{ async * 1(0)\n{ const comparison = await <select> 0; } }";

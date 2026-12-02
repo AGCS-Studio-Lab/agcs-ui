@@ -36,7 +36,8 @@ const exportPrefix = new RegExp(`^${typeTrivia}(?:[{*]|(?:default|const|let|var|
 const binaryWord = /^(?:in|instanceof)$/;
 const infixWord = /^(?:in|instanceof|as|satisfies)$/;
 const prefixWord = /^(?:return|yield|case|throw|void|typeof|delete)$/;
-const numericMethodName = /^(?:0x[\da-f](?:_?[\da-f])*|0o[0-7](?:_?[0-7])*|0b[01](?:_?[01])*|(?:\d(?:_?\d)*(?:\.(?:\d(?:_?\d)*)?)?|\.\d(?:_?\d)*)(?:e[+-]?\d(?:_?\d)*)?)(?![\w$.])/i;
+const decimalDigits = String.raw`\d(?:_?\d)*`;
+const numericMethodName = new RegExp(String.raw`^(?:(?:0[xX][\da-fA-F](?:_?[\da-fA-F])*|0[oO][0-7](?:_?[0-7])*|0[bB][01](?:_?[01])*)n?|(?:0|[1-9](?:_?\d)*)n|(?:${decimalDigits}(?:\.(?:${decimalDigits})?)?|\.${decimalDigits})(?:[eE][+-]?${decimalDigits})?)(?![\w$.])`);
 const lineBreak = /[\r\n\u2028\u2029]/;
 const typeOperandExpected = /^(?:[=([<,:?&|!]|=>|const|let|var|type|as|satisfies|extends|infer|keyof|readonly|typeof|unique|asserts|is|new)$/;
 const typeWithoutArguments = /^(?:any|bigint|boolean|false|never|null|number|object|string|symbol|true|undefined|unknown|void|const|this)$/;
@@ -388,6 +389,7 @@ function executableSource(source, path, tryModule = /\.js$/.test(path) && /\bawa
     let statementLabelEnd = -1;
     let assertionOperatorEnd = -1;
     let prefixUpdateEnd = -1;
+    let postfixNonNullEnd = -1;
     let typeArgumentsEnd = -1;
     let typeAlias;
     let variableType;
@@ -435,6 +437,7 @@ function executableSource(source, path, tryModule = /\.js$/.test(path) && /\bawa
       const blockLevel = block && block.parenDepth === parens.length && block.brackets === brackets;
       const memberLevel = blockLevel && !block.statements;
       const statementList = block ? blockLevel && block.statementList : !braced && !parens.length && !brackets;
+      const classHeader = atDeclaration("class") || atDeclaration("class-expression");
       const afterField = newline && previous !== "<" && !startsExpression(previous) && !infixWord.test(previous);
       const memberStart = memberLevel && (previous === "{" || previous === "," || block.classBody
         && (afterField || /^(?:;|}|block}|static|public|protected|private|override)$/.test(previous)));
@@ -463,9 +466,14 @@ function executableSource(source, path, tryModule = /\.js$/.test(path) && /\bawa
         if (sameExpression(variableType)) {
           if (ch === "<") variableType.angles++;
           else if (ch === ">" && variableType.angles) variableType.angles--;
-          else if (!variableType.angles && (/^[=,);}]$/.test(ch) || newline && (word || "{+-!~".includes(ch))
+          else if (!variableType.angles && (/^[,);}]$/.test(ch) || ch === "=" && source[i + 1] !== ">"
+            || newline && (word || "{+-!~/".includes(ch))
             && (!typeContinues || previous === "as" || previous === "satisfies"))) {
             variableType = undefined;
+            if (ch === "/") {
+              token = ";";
+              if (sameExpression(variables.at(-1))) variables.pop();
+            }
           }
         }
       }
@@ -483,6 +491,7 @@ function executableSource(source, path, tryModule = /\.js$/.test(path) && /\bawa
       const assertionComparison = ch === "<" && fragment?.kind === "assertion" && sameExpression(fragment)
         && !fragment.angles && (source[i + 1] === "=" || (!typeOperandExpected.test(previous) || previous === "const")
           && (newline || fragment.typeReferenceEnd !== tokenEnd));
+      let assertionBeforeBlock = false;
       if (assertionComparison) {
         fragment = undefined;
         token = "value";
@@ -497,7 +506,11 @@ function executableSource(source, path, tryModule = /\.js$/.test(path) && /\bawa
           const endsAssertion = fragment.kind === "assertion" && (!typeContinues && ch === "("
             || binaryWord.test(word) && previous !== "."
             || /^[+*/%~^?!:-]|^[&|][&|]/.test(source.slice(i, i + 2)));
-          if (!parameters && (typeASI || endsAssertion || ",;)]}>".includes(ch) || ch === "=" && source[i + 1] !== ">")) {
+          assertionBeforeBlock = fragment.kind === "assertion" && newline && ch === "{"
+            && (typeASI || previous === "const" || (previous === "as" || previous === "satisfies")
+              && fragment.typeReferenceEnd === tokenEnd && tokenEnd !== assertionOperatorEnd);
+          if (!parameters && (typeASI || assertionBeforeBlock || endsAssertion
+            || ",;)]}>".includes(ch) || ch === "=" && source[i + 1] !== ">")) {
             if (endsAssertion && ch === "/") token = "value";
             fragment = undefined;
           }
@@ -544,7 +557,9 @@ function executableSource(source, path, tryModule = /\.js$/.test(path) && /\bawa
       }
       if (conditionalQuestion) conditionalPositions.push({ ...position("conditional"), brackets });
       if (conditionalColon) conditionalPositions.pop();
-      while (",;)]}".includes(ch) && sameExpression(conditionalPositions.at(-1))) conditionalPositions.pop();
+      // El sondeo de argumentos de tipo también puede abarcar comparaciones.
+      const endsExpression = ";)]}".includes(ch) || ch === "," && !signatureType;
+      while (endsExpression && sameExpression(conditionalPositions.at(-1))) conditionalPositions.pop();
       const pair = parens.at(-1);
       // Un tipo de retorno de un arrow interno no tipa su grupo contenedor.
       if (typescript && ch === ":" && !conditionalColon && !typeColon) {
@@ -558,15 +573,23 @@ function executableSource(source, path, tryModule = /\.js$/.test(path) && /\bawa
         expressionScopes.push({ scope, depth, brackets, parenDepth: parens.length, conditionals: 0 });
         arrowParameters = undefined;
       }
+      let blockAfterArrow = false;
+      // Tras un operando completo, la llave puede abrir otra sentencia por ASI.
+      const nextBlock = ch === "{" && newline && statementList && !inType && !classHeader
+        && (previous !== ")" || !closedParameters?.functionSignature)
+        && (assertionBeforeBlock || tokenEnd === typeArgumentsEnd || tokenEnd === postfixNonNullEnd
+          || tokenEnd !== prefixUpdateEnd && !expectsOperand(previous));
       while (expressionScopes.length) {
         const scope = expressionScopes.at(-1);
         if (!sameExpression(scope)) break;
         // Una palabra después de un valor y un salto de línea comienza otra
         // sentencia, salvo los operadores escritos con palabras.
-        const nextStatement = word && newline && token !== "<" && !startsExpression(token)
+        const nextStatement = word && newline && !classHeader && !inType && token !== "<" && !startsExpression(token)
           && !binaryWord.test(word) && !(typescript ? infixWord : binaryWord).test(token);
-        if (",;)]}".includes(ch) || nextStatement || (conditionalColon && !scope.conditionals)) {
+        const independentBlock = nextBlock && !scope.conditionals;
+        if (endsExpression || nextStatement || independentBlock || (conditionalColon && !scope.conditionals)) {
           expressionScopes.pop().scope.end = i;
+          if (independentBlock) blockAfterArrow = true;
           continue;
         }
         if (conditionalQuestion) scope.conditionals++;
@@ -639,8 +662,9 @@ function executableSource(source, path, tryModule = /\.js$/.test(path) && /\bawa
           const statementLevel = block ? block.statements && parens.length === block.parenDepth : !braced && !parens.length;
           const afterLineBreak = statementLevel && newline && previous !== "<"
             && (previous === ">" || !startsExpression(previous));
-          const statement = startsStatement(previous) || afterLineBreak
-            || previous === "declaration-prefix" || previous === "export-default";
+          const superclass = previous === "extends" && classHeader;
+          const statement = !superclass && (startsStatement(previous) || afterLineBreak
+            || previous === "declaration-prefix" || previous === "export-default");
           if (statement && !member) {
             if (word === "type") {
               if (typescript && typeAliasPrefix.test(source.slice(i))) typeAlias = typePosition(word);
@@ -659,10 +683,10 @@ function executableSource(source, path, tryModule = /\.js$/.test(path) && /\bawa
                 }
               }
             } else token = word === "default" ? "export-default" : "declaration-prefix";
-          } else if (!member && word === "function" && (afterAsync || startsExpression(previous))
+          } else if (!member && word === "function" && (afterAsync || superclass || startsExpression(previous))
             && functionPrefix.test(source.slice(i))) {
             declarations.push({ ...position("function-expression"), async: afterAsync });
-          } else if (!member && word === "class" && startsExpression(previous) && classPrefix.test(source.slice(i))) {
+          } else if (!member && word === "class" && (superclass || startsExpression(previous)) && classPrefix.test(source.slice(i))) {
             declarations.push(position("class-expression"));
           }
         }
@@ -682,22 +706,22 @@ function executableSource(source, path, tryModule = /\.js$/.test(path) && /\bawa
         const method = memberLevel && (bindingIdentifier.test(token) || token === "]" || tokenEnd === typeArgumentsEnd);
         parens.push({ close, before: token, catchBinding: token === "catch", start: i + 1, depth, brackets,
           async, ambiguousGenerator: tokenEnd === ambiguousGeneratorEnd, asyncArrow: afterAsync && !afterAsyncMember,
-          functionSignature: functionExpression || method });
+          functionExpression, functionSignature: functionExpression || method });
         token = "("; i++;
       } else if (source[i] === ")") {
         const pair = parens.pop();
         if (fragment?.kind === "assertion" && pair?.before === "import" && sameExpression(fragment)) {
           fragment.typeReferenceEnd = i + 1;
         }
-        closedParameters = pair ? { start: pair.start, parameterEnd: i, async: pair.async,
-          ambiguousGenerator: pair.ambiguousGenerator, asyncArrow: pair.asyncArrow } : undefined;
+        closedParameters = pair ? { start: pair.start, parameterEnd: i, async: pair.async, functionSignature: pair.functionSignature,
+          functionExpression: pair.functionExpression, ambiguousGenerator: pair.ambiguousGenerator, asyncArrow: pair.asyncArrow } : undefined;
         token = pair?.close ?? ")";
         if (pair?.catchBinding) token = "catch)";
         const returnType = pair && typescript && returnTypePrefix.exec(source.slice(i + 1));
         if (returnType) {
           const colon = i + returnType[0].length;
           if (token === "declaration)" || (token === ")" && pair.functionSignature && !pair.asyncArrow
-            && !sameExpression(conditionalPositions.at(-1)))) {
+            && (pair.functionExpression || !sameExpression(conditionalPositions.at(-1))))) {
             declarations.push({ ...position("return-type"), parameters: closedParameters, colon, endsStatement: token === "declaration)" });
           } else if (token === ")" && (pair.asyncArrow || /^(?:[=(,?]|async|return|export-default)$/.test(pair.before))
             && (pair.typed || pair.asyncArrow || !sameExpression(conditionalPositions.at(-1)))) {
@@ -709,11 +733,12 @@ function executableSource(source, path, tryModule = /\.js$/.test(path) && /\bawa
       else if (source[i] === "{") {
         // Una llave en un tipo literal pertenece a la firma. El cuerpo sigue después.
         const typeLiteral = /^(?:[<\[,:?&|]|=>|is)$/.test(token);
-        const classDeclaration = !typeLiteral && atDeclaration("class");
-        const classBody = classDeclaration || !typeLiteral && atDeclaration("class-expression");
-        const interfaceBody = !typeLiteral && atDeclaration("interface");
         const signature = !typeLiteral && atDeclaration("return-type") ? declarations.at(-1) : undefined;
-        const parameters = signature ? signature.parameters
+        const functionExpression = signature?.parameters?.functionExpression || token === ")" && closedParameters?.functionExpression;
+        const classDeclaration = !typeLiteral && !functionExpression && atDeclaration("class");
+        const classBody = classDeclaration || !typeLiteral && !functionExpression && atDeclaration("class-expression");
+        const interfaceBody = !typeLiteral && atDeclaration("interface");
+        const parameters = blockAfterArrow ? undefined : signature ? signature.parameters
           : token === "=>" ? arrowParameters : /^(?:declaration|catch)?\)$/.test(token) ? closedParameters : undefined;
         arrowParameters = undefined;
         if (classBody || interfaceBody || signature) declarations.pop();
@@ -722,7 +747,7 @@ function executableSource(source, path, tryModule = /\.js$/.test(path) && /\bawa
             || tokenEnd !== prefixUpdateEnd && !expectsOperand(previous));
         // Las expresiones de función y los métodos tienen sentencias dentro,
         // pero el cierre de una expresión permite división.
-        const endsStatement = classDeclaration || interfaceBody || signature?.endsStatement || token === "declaration)" || token === "catch)"
+        const endsStatement = blockAfterArrow || classDeclaration || interfaceBody || signature?.endsStatement || token === "declaration)" || token === "catch)"
           || startsStatement() || /^(?:else|do|try|finally)$/.test(token);
         const typeOnly = interfaceBody || blocks.at(-1)?.typeOnly;
         const statements = !classBody && !typeOnly && (endsStatement || Boolean(signature) || token === ")" || token === "=>");
@@ -743,10 +768,16 @@ function executableSource(source, path, tryModule = /\.js$/.test(path) && /\bawa
           block.end = i;
           if (block.scope) block.scope.end = i;
         }
+        // Una firma de un miembro sin separador termina al cerrar su tipo literal.
+        while (declarations.at(-1)?.depth === depth) declarations.pop();
         depth--; token = block?.endsStatement ? "block}" : "}";
       } else {
         token = assertionComparison ? "less-than" : ch;
         i++;
+        if (typescript && ch === "!" && !inType && !newline && source[i] !== "="
+          && (tokenEnd === postfixNonNullEnd || !expectsOperand(previous) && !infixWord.test(previous))) {
+          postfixNonNullEnd = i;
+        }
         if (token === "[") {
           if (afterAsyncMember) computedAsyncNames.push({ ...position("method-name"), brackets });
           brackets++;
