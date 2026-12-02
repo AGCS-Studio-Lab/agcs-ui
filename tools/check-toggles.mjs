@@ -432,6 +432,8 @@ function executableSource(source, path, moduleMode, jsxExpressions) {
       if (/\s/.test(source[i])) { i++; continue; }
       const start = i;
       const ch = source[i];
+      const numberStart = /\d/.test(ch) || ch === "." && /\d/.test(source[i + 1] ?? "");
+      const literalStart = numberStart || ch === '"' || ch === "'";
       let previous = token;
       const newline = lineBreak.test(source.slice(tokenEnd, i));
       const word = bindingIdentifier.exec(source.slice(i))?.[0];
@@ -448,10 +450,8 @@ function executableSource(source, path, moduleMode, jsxExpressions) {
       let afterTypeAlias = false;
       if (sameExpression(typeAlias) || sameExpression(variableType)) {
         const endsType = ch === ";" || ch === "}" || typeASI;
-        const decimal = ch === "." && /\d/.test(source[i + 1] ?? "");
-        const numeric = decimal || /\d/.test(ch);
-        const literal = numeric || /['"`]/.test(ch);
-        const signedNumber = previous === "-" && numeric;
+        const literal = literalStart || ch === "`";
+        const signedNumber = previous === "-" && numberStart;
         if (sameExpression(typeAlias)) {
           // Tras <T> que inicia un tipo de función, todavía falta su lista de parámetros.
           const parameters = typeAlias.parameters && previous === ">" && ch === "(";
@@ -525,6 +525,7 @@ function executableSource(source, path, moduleMode, jsxExpressions) {
         && !fragment.angles && (source[i + 1] === "=" || (!typeOperandExpected.test(previous) || previous === "const")
           && (newline || fragment.typeReferenceEnd !== tokenEnd));
       let assertionBeforeBlock = false;
+      let assertionBeforeLiteral = false;
       if (assertionComparison) {
         fragment = undefined;
         token = "value";
@@ -542,7 +543,12 @@ function executableSource(source, path, moduleMode, jsxExpressions) {
           assertionBeforeBlock = fragment.kind === "assertion" && newline && ch === "{"
             && (typeASI || previous === "const" || (previous === "as" || previous === "satisfies")
               && fragment.typeReferenceEnd === tokenEnd && tokenEnd !== assertionOperatorEnd);
-          if (!parameters && (typeASI || assertionBeforeBlock || endsAssertion
+          const arrow = expressionScopes.at(-1);
+          assertionBeforeLiteral = fragment.kind === "assertion" && newline && statementList && literalStart
+            && sameExpression(arrow) && !arrow.conditionals
+            && (previous === "const" || tokenEnd === fragment.namedTypeEnd
+              || !typeOperandExpected.test(previous) && previous !== "-");
+          if (!parameters && (typeASI || assertionBeforeBlock || assertionBeforeLiteral || endsAssertion
             || ",;)]}>".includes(ch) || ch === "=" && source[i + 1] !== ">")) {
             if (endsAssertion && ch === "/") token = "value";
             fragment = undefined;
@@ -607,11 +613,16 @@ function executableSource(source, path, moduleMode, jsxExpressions) {
         arrowParameters = undefined;
       }
       let blockAfterArrow = false;
+      const statementBoundary = newline && statementList && !inType && !classHeader;
+      const completedOperand = statementBoundary && (ch === "{" || literalStart)
+        && (tokenEnd === postfixNonNullEnd || tokenEnd !== prefixUpdateEnd && !expectsOperand(previous));
       // Tras un operando completo, la llave puede abrir otra sentencia por ASI.
-      const nextBlock = ch === "{" && newline && statementList && !inType && !classHeader
+      const nextBlock = ch === "{" && statementBoundary
         && (previous !== ")" || !closedParameters?.functionSignature)
-        && (assertionBeforeBlock || tokenEnd === typeArgumentsEnd || tokenEnd === postfixNonNullEnd
-          || tokenEnd !== prefixUpdateEnd && !expectsOperand(previous));
+        && (assertionBeforeBlock || tokenEnd === typeArgumentsEnd || completedOperand);
+      // Una comilla invertida puede continuar el operando como plantilla etiquetada.
+      // Un > sondeado como argumento de tipo también puede ser una comparación.
+      const nextLiteral = literalStart && statementBoundary && (assertionBeforeLiteral || completedOperand);
       while (expressionScopes.length) {
         const scope = expressionScopes.at(-1);
         if (!sameExpression(scope)) break;
@@ -620,7 +631,8 @@ function executableSource(source, path, moduleMode, jsxExpressions) {
         const nextStatement = word && newline && !classHeader && !inType && token !== "<" && !startsExpression(token)
           && !binaryWord.test(word) && !(typescript ? infixWord : binaryWord).test(token);
         const independentBlock = nextBlock && !scope.conditionals;
-        if (endsExpression || nextStatement || independentBlock || (conditionalColon && !scope.conditionals)) {
+        const independentLiteral = nextLiteral && !scope.conditionals;
+        if (endsExpression || nextStatement || independentLiteral || independentBlock || (conditionalColon && !scope.conditionals)) {
           expressionScopes.pop().scope.end = i;
           if (independentBlock) blockAfterArrow = true;
           continue;
@@ -676,6 +688,7 @@ function executableSource(source, path, moduleMode, jsxExpressions) {
         if (fragment?.kind === "assertion" && !fragment.angles && sameExpression(fragment)
           && (member || previous === "typeof" || !typeWithoutArguments.test(word))) {
           fragment.typeReferenceEnd = i;
+          if (tokenEnd === assertionOperatorEnd && /^(?:as|satisfies|type|let|is)$/.test(word)) fragment.namedTypeEnd = i;
         }
         if (!member && !inType && !atDeclaration("arrow-type")) {
           if (word === "await" && awaitAllowed()) {

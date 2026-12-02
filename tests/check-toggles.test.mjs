@@ -134,6 +134,43 @@ const x = <details><select aria-expanded={true} /></details>;` });
     transformSync(source, { loader: "tsx" });
     assert.deepEqual(scan(source, "a.tsx"), [{ path: "a.tsx", line: 5, rule: "details-element" }]);
   });
+  it("restores the enclosing scopes when a literal starts a statement after an arrow", () => {
+    for (const [expression, literal] of [
+      ["value", '"x".includes(label)'], ["read()", "1"], ["value!", ".5"],
+      ["read<number>()", "1n"], ["value as void", "'x'"], ["value as is", "0x10"],
+    ]) {
+      const source = [
+        'import * as Icons from "lucide-react";',
+        'async function outer() {',
+        `  const inner = (Icons) => ${expression}`,
+        `  ${literal} && await <select /> && render(<Icons.ChevronDown />);`,
+        '}',
+      ].join("\n");
+      transformSync(source, { loader: "tsx" });
+      assert.deepEqual(scan(source, "a.tsx").map(({ line, rule }) => [line, rule]), [
+        [4, "native-select"], [4, "lucide-chevron"],
+      ], source);
+    }
+
+    const continued = [
+      'import * as Icons from "lucide-react";',
+      'async function outer() {',
+      '  const first = (Icons) => value +',
+      '  1 && render(<Icons.ChevronDown />);',
+      '  const second = (Icons) => tag',
+      '  `x` && render(<Icons.ChevronDown />);',
+      '  const third = (Icons) => value as "on" |',
+      '  "off" && render(<Icons.ChevronDown />);',
+      '  const comparison = (Icons) => count < limit ? null : count >',
+      '  1 && <Icons.ChevronDown />;',
+      '  const grouped = (Icons) => count < (limit ? 0 : count) >',
+      '  "x".includes("x") && <Icons.ChevronDown />;',
+      '  return <Icons.ChevronDown />;',
+      '}',
+    ].join("\n");
+    transformSync(continued, { loader: "tsx" });
+    assert.deepEqual(scan(continued, "a.tsx"), [{ path: "a.tsx", line: 13, rule: "lucide-chevron" }]);
+  });
   it("keeps multiline block, object and ternary bodies inside their arrows", () => {
     const source = [
       'import * as Icons from "lucide-react";',
