@@ -604,12 +604,14 @@ const x = <details><select aria-expanded={true} /></details>;` });
     assert.deepEqual(scan(source, "a.tsx"), [{ path: "a.tsx", line: 13, rule: "lucide-chevron" }]);
   });
   it("ends variable annotations before a unary statement after a line break", () => {
-    for (const operator of ["+", "-", "!", "~"]) {
-      const source = `let item: Item\n${operator} <select />;\nconst after = <details />;`;
-      transformSync(source, { loader: "tsx" });
-      assert.deepEqual(scan(source, "a.tsx").map(({ line, rule }) => [line, rule]), [
-        [2, "native-select"], [3, "details-element"],
-      ]);
+    for (const type of ["Item", "as", "satisfies"]) {
+      for (const operator of ["+", "-", "!", "~"]) {
+        const source = `let item: ${type}\n${operator} <select />;\nconst after = <details />;`;
+        transformSync(source, { loader: "tsx" });
+        assert.deepEqual(scan(source, "a.tsx").map(({ line, rule }) => [line, rule]), [
+          [2, "native-select"], [3, "details-element"],
+        ]);
+      }
     }
     const source = "let item: number |\n -1;\nlet other: Box<\n number | -1\n>;\nconst after = <details />;";
     transformSync(source, { loader: "tsx" });
@@ -621,18 +623,23 @@ const x = <details><select aria-expanded={true} /></details>;` });
       'const second = value satisfies Item <= <details />;',
       'const third = value as Types.Item <= <select />;',
       'const fourth = value as Box<Item> <= <details />;',
+      'const fifth = value as as <= <select />;',
+      'const sixth = value satisfies satisfies <= <details />;',
       'const typeArguments = value as Box<Item>;',
       'const comparison = value <= limit;',
       'const after = <div aria-expanded={false} />;',
     ].join("\n");
     assert.deepEqual(scan(source, "a.tsx").map(({ line, rule }) => [line, rule]), [
-      [1, "native-select"], [2, "details-element"], [3, "native-select"], [4, "details-element"], [7, "aria-expanded"],
+      [1, "native-select"], [2, "details-element"], [3, "native-select"], [4, "details-element"],
+      [5, "native-select"], [6, "details-element"], [9, "aria-expanded"],
     ]);
   });
   it("preserves async scope for escaped method names", () => {
     const source = [
       String.raw`class WithEscape { async \u0066oo<T>(): Promise<unknown> { return await <select />; } }`,
       String.raw`class WithPrivateEscape { async *#f\u006fo() { yield await <select />; } }`,
+      'class WithTypedField { field: Array<number>',
+      String.raw`async *#\u0066oo() { yield await <select />; } }`,
       String.raw`const handlers = { async \u{66}oo() { await <details />; }, async b\u0061r() { await <select />; } };`,
       String.raw`class Sync { \u0066oo(await) { return await<select && ready; } }`,
       String.raw`function f(await, select, async) { label: { async * f\u006fo(0)`,
@@ -641,7 +648,8 @@ const x = <details><select aria-expanded={true} /></details>;` });
     ].join("\n");
     transformSync(source, { loader: "tsx" });
     assert.deepEqual(scan(source, "a.tsx").map(({ line, rule }) => [line, rule]), [
-      [1, "native-select"], [2, "native-select"], [3, "details-element"], [3, "native-select"], [7, "details-element"],
+      [1, "native-select"], [2, "native-select"], [4, "native-select"],
+      [5, "details-element"], [5, "native-select"], [9, "details-element"],
     ]);
   });
   it("scopes await to async methods with computed, private, quoted and numeric names", () => {

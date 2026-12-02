@@ -463,7 +463,8 @@ function executableSource(source, path, tryModule = /\.js$/.test(path) && /\bawa
         if (sameExpression(variableType)) {
           if (ch === "<") variableType.angles++;
           else if (ch === ">" && variableType.angles) variableType.angles--;
-          else if (!variableType.angles && (/^[=,);}]$/.test(ch) || newline && (word || "{+-!~".includes(ch)) && !typeContinues)) {
+          else if (!variableType.angles && (/^[=,);}]$/.test(ch) || newline && (word || "{+-!~".includes(ch))
+            && (!typeContinues || previous === "as" || previous === "satisfies"))) {
             variableType = undefined;
           }
         }
@@ -480,8 +481,8 @@ function executableSource(source, path, tryModule = /\.js$/.test(path) && /\bawa
       // Una referencia de tipo puede tomar argumentos en la misma línea.
       // El sondeo de expresiones podría truncar una lista válida.
       const assertionComparison = ch === "<" && fragment?.kind === "assertion" && sameExpression(fragment)
-        && !fragment.angles && (!typeOperandExpected.test(previous) || previous === "const")
-        && (source[i + 1] === "=" || newline || fragment.typeReferenceEnd !== tokenEnd);
+        && !fragment.angles && (source[i + 1] === "=" || (!typeOperandExpected.test(previous) || previous === "const")
+          && (newline || fragment.typeReferenceEnd !== tokenEnd));
       if (assertionComparison) {
         fragment = undefined;
         token = "value";
@@ -760,7 +761,7 @@ function executableSource(source, path, tryModule = /\.js$/.test(path) && /\bawa
       }
       if (afterAsyncMember && (token === "*" || token === "#")) asyncMemberEnd = i;
       if (afterAsyncMember && (ch === '"' || ch === "'")) asyncNameEnd = i;
-      if (afterAsync && token === "*") asyncEnd = i;
+      if (afterAsync && token === "*" || asyncClassName && token === "#") asyncEnd = i;
       if (variable) variable.parts.push({ token: typeHead ? "type-head" : token, start, end: i, previous, newline });
       tokenEnd = i;
     }
