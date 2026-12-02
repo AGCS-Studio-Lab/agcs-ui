@@ -34,6 +34,7 @@ const exportPrefix = new RegExp(`^${typeTrivia}(?:[{*]|(?:default|const|let|var|
 const binaryWord = /^(?:in|instanceof)$/;
 const infixWord = /^(?:in|instanceof|as|satisfies)$/;
 const prefixWord = /^(?:return|yield|case|throw|void|typeof|delete)$/;
+const numericMethodName = /^(?:0x[\da-f](?:_?[\da-f])*|0o[0-7](?:_?[0-7])*|0b[01](?:_?[01])*|(?:\d(?:_?\d)*(?:\.(?:\d(?:_?\d)*)?)?|\.\d(?:_?\d)*)(?:e[+-]?\d(?:_?\d)*)?)(?![\w$.])/i;
 const lineBreak = /[\r\n\u2028\u2029]/;
 const typeOperandExpected = /^(?:[=([<,:?&|!]|=>|const|let|var|type|as|satisfies|extends|infer|keyof|readonly|typeof|unique|asserts|is|new)$/;
 const typeWithoutArguments = /^(?:any|bigint|boolean|false|never|null|number|object|string|symbol|true|undefined|unknown|void|const|this)$/;
@@ -458,6 +459,7 @@ function executableSource(source, path, tryModule = /\.js$/.test(path) && /\bawa
       }
       const afterAsync = !newline && tokenEnd === asyncEnd;
       const afterAsyncMember = tokenEnd === asyncMemberEnd && (!newline || previous === "*");
+      const numericName = afterAsyncMember && numericMethodName.exec(source.slice(i))?.[0];
       // Estos fragmentos comparten los límites de los grupos del lexer. Al
       // leer await en uno de ellos, < es puntuación de tipos aunque más
       // adelante aparezca un cierre JSX del mismo nombre.
@@ -628,6 +630,10 @@ function executableSource(source, path, tryModule = /\.js$/.test(path) && /\bawa
             declarations.push(position("class-expression"));
           }
         }
+      } else if (numericName) {
+        i += numericName.length;
+        asyncNameEnd = i;
+        token = "value";
       } else if (/\d/.test(source[i])) {
         const number = i++;
         while (/[\w$]/.test(source[i] ?? "")) i++;

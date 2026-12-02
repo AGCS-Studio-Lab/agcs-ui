@@ -603,7 +603,7 @@ const x = <details><select aria-expanded={true} /></details>;` });
     ].join("\n");
     assert.deepEqual(scan(source, "a.tsx"), [{ path: "a.tsx", line: 13, rule: "lucide-chevron" }]);
   });
-  it("scopes await to async methods with computed, private and quoted names", () => {
+  it("scopes await to async methods with computed, private, quoted and numeric names", () => {
     const source = [
       'class Actions {',
       '  async [keys[name]]<T extends await<select>>(): Promise<T> { return await<select />; }',
@@ -626,6 +626,41 @@ const x = <details><select aria-expanded={true} /></details>;` });
       [2, "native-select"], [3, "details-element"], [4, "aria-expanded"], [4, "native-select"],
       [11, "native-select"], [12, "details-element"],
     ].sort());
+
+    for (const method of [
+      'async 0() { await <select />; }',
+      'async *\n0x10() { yield await <select />; }',
+      'async 0b10() { await <select />; }',
+      'async 0o2() { await <select />; }',
+      'async 1_000() { await <select />; }',
+      'async .5<T>(): Promise<unknown> { return await <select />; }',
+      'async 0.5() { await <select />; }',
+      'async 1.() { await <select />; }',
+      'async 2e-1() { await <select />; }',
+      'async 2E+1() { await <select />; }',
+    ]) {
+      for (const opening of ["class Numeric {", "const numeric = {"]) {
+        const numeric = `${opening} ${method} }\nconst after = <details />;`;
+        transformSync(numeric, { loader: "tsx" });
+        const methodLine = method.split("\n").length;
+        assert.deepEqual(scan(numeric, "a.tsx").map(({ line, rule }) => [line, rule]), [
+          [methodLine, "native-select"], [methodLine + 1, "details-element"],
+        ], numeric);
+      }
+    }
+
+    const sync = [
+      'class Numeric {',
+      '  0(await) { return await<select && ready; }',
+      '  async',
+      '  1(await) { return await<select && ready; }',
+      '}',
+      'const numeric = { async: 0.5, 2(await) { return await<select && ready; } };',
+      'const value = async + .5;',
+      'const after = <details />;',
+    ].join("\n");
+    transformSync(sync, { loader: "tsx" });
+    assert.deepEqual(scan(sync, "a.tsx"), [{ path: "a.tsx", line: 8, rule: "details-element" }]);
   });
   it("keeps regex bodies and ternary strings out of findings without hiding later imports", () => {
     const source = [
