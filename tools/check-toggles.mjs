@@ -513,7 +513,8 @@ function executableSource(source, path, moduleMode, jsxExpressions) {
       const afterAsyncMember = tokenEnd === asyncMemberEnd && (!newline || previous === "*");
       // Un método de clase también puede seguir a un decorador o un campo sin punto y coma.
       const asyncClassName = memberLevel && block.classBody && (afterAsync || previous === "*" && tokenEnd === asyncEnd);
-      const asyncMemberName = (afterAsyncMember || asyncClassName)
+      const afterAsyncMethodModifier = afterAsyncMember || asyncClassName;
+      const asyncMemberName = afterAsyncMethodModifier
         && (numericMethodName.exec(source.slice(i))?.[0] ?? escapedMethodName.exec(source.slice(i))?.[0]);
       // Estos fragmentos comparten los límites de los grupos del lexer. Al
       // leer await en uno de ellos, < es puntuación de tipos aunque más
@@ -666,8 +667,10 @@ function executableSource(source, path, moduleMode, jsxExpressions) {
           statementLabelEnd = i;
           if (block && word === "case") block.caseClause = true;
         }
-        if (!member && word === "async") asyncEnd = i;
-        if (word === "async" && memberStart) asyncMemberEnd = i;
+        if (previous !== "@" && word === "async") {
+          if (!member) asyncEnd = i;
+          if (memberStart) asyncMemberEnd = i;
+        }
         if (afterAsync || afterAsyncMember) asyncNameEnd = i;
         token = member ? "value" : word;
         if (fragment?.kind === "assertion" && !fragment.angles && sameExpression(fragment)
@@ -812,7 +815,7 @@ function executableSource(source, path, moduleMode, jsxExpressions) {
           postfixNonNullEnd = i;
         }
         if (token === "[") {
-          if (afterAsyncMember) computedAsyncNames.push({ ...position("method-name"), brackets });
+          if (afterAsyncMethodModifier) computedAsyncNames.push({ ...position("method-name"), brackets });
           brackets++;
         } else if (token === "]") {
           brackets--;
@@ -824,7 +827,7 @@ function executableSource(source, path, moduleMode, jsxExpressions) {
         if (token === ";" && (atDeclaration("return-type") || atDeclaration("arrow-type"))) declarations.pop();
       }
       if (afterAsyncMember && (token === "*" || token === "#")) asyncMemberEnd = i;
-      if (afterAsyncMember && (ch === '"' || ch === "'")) asyncNameEnd = i;
+      if (afterAsyncMethodModifier && (ch === '"' || ch === "'")) asyncNameEnd = i;
       if (afterAsync && token === "*" || asyncClassName && token === "#") asyncEnd = i;
       if (variable) variable.parts.push({ token: typeHead ? "type-head" : token, start, end: i, previous, newline });
       tokenEnd = i;

@@ -1015,6 +1015,33 @@ const x = <details><select aria-expanded={true} /></details>;` });
     transformSync(sync, { loader: "tsx" });
     assert.deepEqual(scan(sync, "a.tsx"), [{ path: "a.tsx", line: 8, rule: "details-element" }]);
   });
+  it("preserves async scope for decorated computed and quoted method names", () => {
+    const source = [
+      'class Actions {',
+      '  @dec async [keys[name]]<T>(): Promise<unknown> { return await <select />; }',
+      '  @dec(1) @dec async "quoted"() { await <details />; }',
+      '  @dec async *',
+      '  [name]() { yield await <select />; }',
+      '  @dec async *"quotedGenerator"() { yield await <details />; }',
+      '  @dec async',
+      '  [other]() { return 1 <select && ready; }',
+      '  value = async[name]();',
+      '  @dec "sync"() { return 1 <select && ready; }',
+      '  @async [other](await: number, select: number, score: number) { return await <select && score > 0; }',
+      '  @async "sync"(await: number, select: number, score: number) { return await <select && score > 0; }',
+      '  @async async [name]() { await <select />; }',
+      '  @',
+      '  async "lineBreak"(await: number, select: number) { return await <select> 0; }',
+      '}',
+      'const after = <details />;',
+      'require("cmdk");',
+    ].join("\n");
+    transformSync(source, { loader: "tsx" });
+    assert.deepEqual(scan(source, "a.tsx").map(({ line, rule }) => [line, rule]), [
+      [2, "native-select"], [3, "details-element"], [5, "native-select"], [6, "details-element"],
+      [13, "native-select"], [17, "details-element"], [18, "cmdk-import"],
+    ]);
+  });
   it("recognizes BigInt async method names in objects and classes", () => {
     for (const name of ["0n", "1_000n", "0XFFn", "0o1n", "0b1_0n"]) {
       for (const opening of ["class Numeric {", "const numeric = {"]) {
