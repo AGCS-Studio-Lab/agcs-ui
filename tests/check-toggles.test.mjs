@@ -5,6 +5,7 @@ import { join } from "node:path";
 import { spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import { describe, it } from "node:test";
+import { transformSync } from "esbuild";
 import { scan } from "../tools/check-toggles.mjs";
 const script = fileURLToPath(new URL("../tools/check-toggles.mjs", import.meta.url));
 function fixture(files, config) {
@@ -403,6 +404,29 @@ const x = <details><select aria-expanded={true} /></details>;` });
     assert.deepEqual(scan(source, "a.tsx").map(({ line, rule }) => [line, rule]), [
       [2, "details-element"], [5, "native-select"], [7, "details-element"],
     ]);
+    for (const expression of [
+      '+<select />', '-<select />', '!<select />', '~<select />',
+      '++<select />.value', '--<select />.value',
+      '/[<details>]/.test(String(<select />))',
+      '1 + <select />', '"text" + <select />', '`text ${await <select />}`',
+    ]) {
+      const variant = `export type T = number\n${expression};\nconst after = <details />;`;
+      transformSync(variant, { loader: "tsx" });
+      assert.deepEqual(scan(variant, "a.tsx").map(({ line, rule }) => [line, rule]), [
+        [2, "native-select"], [3, "details-element"],
+      ], expression);
+    }
+
+    const signed = [
+      'type await<T> = T;',
+      'type select = number;',
+      'type Signed =',
+      '  -1 |',
+      '  -2 | await<select>;',
+      'const after = <select>Opciones</select>;',
+    ].join("\n");
+    transformSync(signed, { loader: "tsx" });
+    assert.deepEqual(scan(signed, "a.tsx"), [{ path: "a.tsx", line: 6, rule: "native-select" }]);
   });
   it("keeps contextual await in TypeScript types separate from executable await", () => {
     const source = [
@@ -472,6 +496,48 @@ const x = <details><select aria-expanded={true} /></details>;` });
       [17, "details-element"], [18, "native-select"], [20, "native-select"],
       [22, "native-select"], [23, "native-select"], [25, "cmdk-import"],
     ]);
+
+    for (const expression of [
+      'value as number < await <select />',
+      'value satisfies number < await <select />',
+      'value as void<await <select />',
+      'value as number < count > await <select />',
+      'value as (number) < count > await <select />',
+      'value as Holder < number > < await <select />',
+      'value satisfies Holder < { item: ">" } ><await <select />',
+    ]) {
+      const variant = [
+        'type Holder<T> = T;',
+        'export async function Actions(value: number) {',
+        `  const result = ${expression};`,
+        '  return <details />;',
+        '}',
+      ].join("\n");
+      transformSync(variant, { loader: "tsx" });
+      assert.deepEqual(scan(variant, "a.tsx").map(({ line, rule }) => [line, rule]), [
+        [3, "native-select"], [4, "details-element"],
+      ], expression);
+    }
+
+    const genericTypes = [
+      'await < select >',
+      'Holder < { handler: (item: ">") => await<select> } >',
+      'typeof namespace.number < await<select> >',
+      'import("example") < await<select> >',
+      `Holder < "${"x".repeat(4096)}" | await<select> >`,
+    ];
+    for (const type of genericTypes) {
+      const variant = [
+        'type await<T> = T;',
+        'type select = number;',
+        'type Holder<T> = T;',
+        `const value = 1 as ${type};`,
+        'const text = "</select>";',
+        'const after = <select>Opciones</select>;',
+      ].join("\n");
+      transformSync(variant, { loader: "tsx" });
+      assert.deepEqual(scan(variant, "a.tsx"), [{ path: "a.tsx", line: 6, rule: "native-select" }], type.slice(0, 60));
+    }
   });
   it("uses module syntax for top-level await in .js and keeps script identifiers", () => {
     const module = [

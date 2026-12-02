@@ -36,6 +36,7 @@ const infixWord = /^(?:in|instanceof|as|satisfies)$/;
 const prefixWord = /^(?:return|yield|case|throw|void|typeof|delete)$/;
 const lineBreak = /[\r\n\u2028\u2029]/;
 const typeOperandExpected = /^(?:[=([<,:?&|!]|=>|const|let|var|type|as|satisfies|extends|infer|keyof|readonly|typeof|unique|asserts|is|new)$/;
+const typeWithoutArguments = /^(?:any|bigint|boolean|false|never|null|number|object|string|symbol|true|undefined|unknown|void|const|this)$/;
 const typeArgumentToken = /\s+|\/\*[\s\S]*?\*\/|\/\/[^\r\n\u2028\u2029]*|"(?:[^"\\\r\n]|\\[\s\S])*"|'(?:[^'\\\r\n]|\\[\s\S])*'|`(?:[^`\\]|\\[\s\S])*`|=>|[&|](?![&|])|[$\u200c\u200d\p{ID_Continue}]+|[<>(){}\[\].,:;=?-]/uy;
 
 function startsExpression(token) {
@@ -427,14 +428,19 @@ function executableSource(source, path, tryModule = /\.js$/.test(path) && /\bawa
         && (afterField || /^(?:;|}|block}|static|public|protected|private|override)$/.test(previous)));
       const typeContinues = typeOperandExpected.test(previous) || /^(?:extends|is)$/.test(word);
       const typeASI = newline && (word || "{([".includes(ch)) && !typeContinues;
+      let afterTypeAlias = false;
       if (sameExpression(typeAlias) || sameExpression(variableType)) {
         const endsType = ch === ";" || ch === "}" || typeASI;
         if (sameExpression(typeAlias)) {
           // Tras <T> que inicia un tipo de función, todavía falta su lista de parámetros.
           const parameters = typeAlias.parameters && previous === ">" && ch === "(";
-          if (!typeAlias.angles && !parameters && (endsType || newline && ch === "<" && !typeContinues)) {
+          const expressionStart = newline && !typeContinues && /[<+!~\/'"`\d-]/.test(ch);
+          if (!typeAlias.angles && !parameters && (endsType || expressionStart)) {
             typeAlias = undefined;
-            if (newline) token = ";";
+            if (newline) {
+              afterTypeAlias = true;
+              token = ";";
+            }
           } else if (ch === "<") {
             if (!typeAlias.angles) typeAlias.parameters = typeOperandExpected.test(previous);
             typeAlias.angles++;
@@ -453,7 +459,15 @@ function executableSource(source, path, tryModule = /\.js$/.test(path) && /\bawa
       // Estos fragmentos comparten los límites de los grupos del lexer. Al
       // leer await en uno de ellos, < es puntuación de tipos aunque más
       // adelante aparezca un cierre JSX del mismo nombre.
-      if (sameExpression(fragment)) {
+      // Una referencia de tipo puede tomar argumentos en la misma línea.
+      // El sondeo de expresiones podría truncar una lista válida.
+      const assertionComparison = ch === "<" && fragment?.kind === "assertion" && sameExpression(fragment)
+        && !fragment.angles && (!typeOperandExpected.test(previous) || previous === "const")
+        && (newline || fragment.typeReferenceEnd !== tokenEnd);
+      if (assertionComparison) {
+        fragment = undefined;
+        token = "value";
+      } else if (sameExpression(fragment)) {
         if (ch === "<") {
           if (!fragment.angles) fragment.parameters = typeOperandExpected.test(previous);
           fragment.angles++;
@@ -476,7 +490,7 @@ function executableSource(source, path, tryModule = /\.js$/.test(path) && /\bawa
       }
       const signatureType = typeAlias || variableType || fragment || block?.typeOnly
         || atDeclaration("interface") || atDeclaration("return-type");
-      if (typescript && ch === "<" && !signatureType && i >= typeArgumentsEnd
+      if (typescript && ch === "<" && !signatureType && !assertionComparison && i >= typeArgumentsEnd
         && (afterAsync || !startsExpression(previous) && previous !== "<")) {
         const end = typeArgumentListEnd(source, i);
         if (end !== -1) {
@@ -540,7 +554,10 @@ function executableSource(source, path, tryModule = /\.js$/.test(path) && /\bawa
         token = typeHead ? ">" : "value";
         if (!typeHead) jsxExpressions?.push({ start, end: i });
       }
-      else if (source.startsWith("++", i) || source.startsWith("--", i)) { token = source.slice(i, i + 2); i += 2; }
+      else if (source.startsWith("++", i) || source.startsWith("--", i)) {
+        token = afterTypeAlias ? ch : source.slice(i, i + 2);
+        i += 2;
+      }
       else if (source.startsWith("=>", i)) {
         if (inType) arrowParameters = undefined;
         else if (atDeclaration("arrow-type")) arrowParameters = declarations.pop().parameters;
@@ -559,6 +576,10 @@ function executableSource(source, path, tryModule = /\.js$/.test(path) && /\bawa
         if (word === "async" && memberStart) asyncMemberEnd = i;
         if (afterAsync || afterAsyncMember) asyncNameEnd = i;
         token = member ? "value" : word;
+        if (fragment?.kind === "assertion" && !fragment.angles && sameExpression(fragment)
+          && (member || previous === "typeof" || !typeWithoutArguments.test(word))) {
+          fragment.typeReferenceEnd = i;
+        }
         if (!member && !inType && !atDeclaration("arrow-type")) {
           if (word === "await" && awaitAllowed()) {
             token = previous === "for" ? "for-await" : "await-prefix";
@@ -624,6 +645,9 @@ function executableSource(source, path, tryModule = /\.js$/.test(path) && /\bawa
         token = "("; i++;
       } else if (source[i] === ")") {
         const pair = parens.pop();
+        if (fragment?.kind === "assertion" && pair?.before === "import" && sameExpression(fragment)) {
+          fragment.typeReferenceEnd = i + 1;
+        }
         closedParameters = pair ? { start: pair.start, parameterEnd: i, async: pair.async, asyncArrow: pair.asyncArrow } : undefined;
         token = pair?.close ?? ")";
         if (pair?.catchBinding) token = "catch)";
