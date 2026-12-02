@@ -462,6 +462,7 @@ function executableSource(source, path, tryModule = /\.js$/.test(path) && /\bawa
         } else if (!fragment.angles) {
           const parameters = fragment.parameters && previous === ">" && ch === "(";
           const endsAssertion = fragment.kind === "assertion" && (!typeContinues && ch === "("
+            || binaryWord.test(word) && previous !== "."
             || /^[+*/%~^?!:-]|^[&|][&|]/.test(source.slice(i, i + 2)));
           if (!parameters && (typeASI || endsAssertion || ",;)]}>".includes(ch) || ch === "=" && source[i + 1] !== ">")) {
             if (endsAssertion && ch === "/") token = "value";

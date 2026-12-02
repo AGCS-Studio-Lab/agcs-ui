@@ -453,6 +453,12 @@ const x = <details><select aria-expanded={true} /></details>;` });
       'export async function Actions() {',
       '  await<select>; texto {"</select>"}</select>;',
       '  const value = (1 as await<select>) && await <select>Opciones</select>;',
+      '  const includes = "type" as string in await <select />;',
+      '  const instance = "type" satisfies string instanceof await <details />;',
+      '  const expanded = "type" satisfies string in await <label aria-expanded="false" />;',
+      '  const mapped = {} as { [Key in await<select>]: unknown } && await <details />;',
+      '  const qualified = <select>{1 as Types.in |',
+      '    await<select>}</select>;',
       '  return { view: await<select /> };',
       '}',
       'const applied = instantiate<await<select>, (item: "literal >") => number>() && await <select />;',
@@ -462,7 +468,9 @@ const x = <details><select aria-expanded={true} /></details>;` });
     ].join("\n");
     assert.deepEqual(scan(source, "a.tsx").map(({ line, rule }) => [line, rule]), [
       [10, "native-select"], [12, "native-select"], [13, "native-select"],
-      [14, "native-select"], [16, "native-select"], [17, "native-select"], [19, "cmdk-import"],
+      [14, "native-select"], [15, "details-element"], [16, "aria-expanded"],
+      [17, "details-element"], [18, "native-select"], [20, "native-select"],
+      [22, "native-select"], [23, "native-select"], [25, "cmdk-import"],
     ]);
   });
   it("uses module syntax for top-level await in .js and keeps script identifiers", () => {
