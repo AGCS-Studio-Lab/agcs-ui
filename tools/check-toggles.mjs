@@ -381,6 +381,8 @@ function executableSource(source, path, tryModule = /\.js$/.test(path) && /\bawa
     let asyncEnd = -1;
     let asyncNameEnd = -1;
     let asyncMemberEnd = -1;
+    let statementColonEnd = -1;
+    let prefixUpdateEnd = -1;
     let typeArgumentsEnd = -1;
     let typeAlias;
     let variableType;
@@ -405,6 +407,8 @@ function executableSource(source, path, tryModule = /\.js$/.test(path) && /\bawa
     const startsStatement = (before = token) => (before === "" && !braced) || before === "block}" || before === "control)"
       || (before === ";" && parens.length === (blocks.at(-1)?.parenDepth ?? 0))
       || (before === "{" && blocks.at(-1)?.statements);
+    const expectsOperand = (before) => startsExpression(before) || before === "<"
+      || (typescript ? infixWord : binaryWord).test(before);
     const awaitAllowed = () => {
       const body = blocks.findLast((block) => block.functionBody);
       const arrow = expressionScopes.at(-1)?.scope;
@@ -423,7 +427,9 @@ function executableSource(source, path, tryModule = /\.js$/.test(path) && /\bawa
       const newline = lineBreak.test(source.slice(tokenEnd, i));
       const word = bindingIdentifier.exec(source.slice(i))?.[0];
       const block = blocks.at(-1);
-      const memberLevel = block && !block.statements && block.parenDepth === parens.length && block.brackets === brackets;
+      const blockLevel = block && block.parenDepth === parens.length && block.brackets === brackets;
+      const memberLevel = blockLevel && !block.statements;
+      const statementList = block ? blockLevel && block.statements : !braced && !parens.length && !brackets;
       const afterField = newline && previous !== "<" && !startsExpression(previous) && !infixWord.test(previous);
       const memberStart = memberLevel && (previous === "{" || previous === "," || block.classBody
         && (afterField || /^(?:;|}|block}|static|public|protected|private|override)$/.test(previous)));
@@ -459,7 +465,9 @@ function executableSource(source, path, tryModule = /\.js$/.test(path) && /\bawa
       }
       const afterAsync = !newline && tokenEnd === asyncEnd;
       const afterAsyncMember = tokenEnd === asyncMemberEnd && (!newline || previous === "*");
-      const numericName = afterAsyncMember && numericMethodName.exec(source.slice(i))?.[0];
+      // Un método de clase también puede seguir a un decorador o un campo sin punto y coma.
+      const asyncClassName = memberLevel && block.classBody && (afterAsync || previous === "*" && tokenEnd === asyncEnd);
+      const numericName = (afterAsyncMember || asyncClassName) && numericMethodName.exec(source.slice(i))?.[0];
       // Estos fragmentos comparten los límites de los grupos del lexer. Al
       // leer await en uno de ellos, < es puntuación de tipos aunque más
       // adelante aparezca un cierre JSX del mismo nombre.
@@ -518,6 +526,8 @@ function executableSource(source, path, tryModule = /\.js$/.test(path) && /\bawa
         && !returnTypePrefix.test(source.slice(i + 1));
       const typeColon = ch === ":" && declarations.at(-1)?.colon === i;
       const conditionalColon = ch === ":" && !typeColon && sameExpression(conditionalPositions.at(-1));
+      // Los dos puntos de una etiqueta o un brazo de switch abren una sentencia.
+      if (ch === ":" && !conditionalColon && !typeColon && !inType && statementList) statementColonEnd = i + 1;
       if (conditionalQuestion) conditionalPositions.push({ ...position("conditional"), brackets });
       if (conditionalColon) conditionalPositions.pop();
       while (",;)]}".includes(ch) && sameExpression(conditionalPositions.at(-1))) conditionalPositions.pop();
@@ -561,6 +571,7 @@ function executableSource(source, path, tryModule = /\.js$/.test(path) && /\bawa
       else if (source.startsWith("++", i) || source.startsWith("--", i)) {
         token = afterTypeAlias ? ch : source.slice(i, i + 2);
         i += 2;
+        if (newline || expectsOperand(previous)) prefixUpdateEnd = i;
       }
       else if (source.startsWith("=>", i)) {
         if (inType) arrowParameters = undefined;
@@ -683,10 +694,13 @@ function executableSource(source, path, tryModule = /\.js$/.test(path) && /\bawa
           : token === "=>" ? arrowParameters : /^(?:declaration|catch)?\)$/.test(token) ? closedParameters : undefined;
         arrowParameters = undefined;
         if (classBody || interfaceBody || signature) declarations.pop();
+        const asiBlock = newline && statementList && !inType && !classBody && previous !== ")"
+          && (previous === "return" || previous === "yield" || tokenEnd === typeArgumentsEnd
+            || tokenEnd !== prefixUpdateEnd && !expectsOperand(previous));
         // Las expresiones de función y los métodos tienen sentencias dentro,
         // pero el cierre de una expresión permite división.
         const endsStatement = classDeclaration || interfaceBody || signature?.endsStatement || token === "declaration)" || token === "catch)"
-          || startsStatement() || /^(?:else|do|try|finally)$/.test(token);
+          || startsStatement() || tokenEnd === statementColonEnd || asiBlock || /^(?:else|do|try|finally)$/.test(token);
         const typeOnly = interfaceBody || blocks.at(-1)?.typeOnly;
         const statements = !classBody && !typeOnly && (endsStatement || Boolean(signature) || token === ")" || token === "=>");
         const scope = parameters ? { ...parameters, end: source.length } : undefined;

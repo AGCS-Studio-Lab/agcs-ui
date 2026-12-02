@@ -649,6 +649,16 @@ const x = <details><select aria-expanded={true} /></details>;` });
       }
     }
 
+    for (const [member, line] of [
+      ['items: Array<number>\nasync 0() { return await <select />; }', 2],
+      ['@dec async 1() { return await <select />; }', 1],
+      ['@dec async *\n2() { yield await <select />; }', 2],
+    ]) {
+      const numeric = `class Numeric { ${member} }`;
+      transformSync(numeric, { loader: "tsx" });
+      assert.deepEqual(scan(numeric, "a.tsx"), [{ path: "a.tsx", line, rule: "native-select" }], numeric);
+    }
+
     const sync = [
       'class Numeric {',
       '  0(await) { return await<select && ready; }',
@@ -661,6 +671,31 @@ const x = <details><select aria-expanded={true} /></details>;` });
     ].join("\n");
     transformSync(sync, { loader: "tsx" });
     assert.deepEqual(scan(sync, "a.tsx"), [{ path: "a.tsx", line: 8, rule: "details-element" }]);
+  });
+  it("distinguishes async numeric methods in objects from statements in blocks", () => {
+    const block = "{ async * 1(0)\n{ const comparison = await <select> 0; } }";
+    const method = "async *1() { yield await <select />; }";
+    const object = `{ ${method} }`;
+    const cases = [
+      [`label: ${block}`, false],
+      [`first: second: \n${block}`, false],
+      [`switch (flag) { case flag ? 1 : 0: ${block} }`, false],
+      [`switch (flag) { default: ${block} }`, false],
+      [`const previous = 1\n${block}`, false],
+      [`flag++\n${block}`, false],
+      [`return\n${block}`, false],
+      [`const outer = { nested: ${object} };`, true],
+      [`return flag ? {} : \n${object};`, true],
+      [`outer: { const nested = ${object}; }`, true],
+      [`const comparison = flag <\n${object};`, true],
+      [`const update = ++\n{ value: 1, ${method} }.value;`, true],
+    ];
+    for (const [body, hasMethod] of cases) {
+      const source = `function demo(await, select, async, flag) { ${body} }\nconst after = <details />;`;
+      transformSync(source, { loader: "tsx" });
+      assert.deepEqual(scan(source, "a.tsx").map(({ rule }) => rule),
+        hasMethod ? ["native-select", "details-element"] : ["details-element"], source);
+    }
   });
   it("keeps regex bodies and ternary strings out of findings without hiding later imports", () => {
     const source = [
@@ -704,7 +739,10 @@ export { Command } from "cmdk"`;
       const source = `${declaration} /["'\x60{}] <select> aria-expanded=/.test(text);\nconst real = <select />;`;
       assert.deepEqual(scan(source, "a.jsx"), [{ path: "a.jsx", line: 2, rule: "native-select" }], declaration);
     }
-    for (const expression of ["const fn = function named() {}", "const fn = async function () {}", "const Class = class Named {}", "const fn = () => {}", "const fn =\nfunction () {}"])
+    for (const expression of [
+      "const fn = function named() {}", "const fn = async function () {}", "const Class = class Named {}",
+      "const fn = () => {}", "const fn =\nfunction () {}", "const fn = function ()\n{}", "const Class = class Named\n{}",
+    ])
       assert.deepEqual(scan(`${expression} / count;\nconst real = <select />;`, "a.jsx"),
         [{ path: "a.jsx", line: expression.split("\n").length + 1, rule: "native-select" }], expression);
     for (const declaration of [
