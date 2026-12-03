@@ -1107,6 +1107,37 @@ const x = <details><select aria-expanded={true} /></details>;` });
       [5, "details-element"], [5, "native-select"], [9, "details-element"],
     ]);
   });
+  it("preserves async scope for escaped function expression names", () => {
+    const source = [
+      String.raw`const load = async function \u0066oo() { return await <select />; };`,
+      String.raw`const loadCodePoint = async function \u{66}oo() { return await <select />; };`,
+      'function compare(await, select) {',
+      // El sufijo return forma parte del nombre escapado.
+      String.raw`  const loadTyped = async function /* name */ \u{66}return<T>(value: T): Promise<unknown> {`,
+      '    return await <select />;',
+      '  } / count;',
+      '  return await <select> 0 ? <details /> : null;',
+      '}',
+    ].join("\n");
+    transformSync(source, { loader: "tsx" });
+    assert.deepEqual(scan(source, "a.tsx").map(({ line, rule }) => [line, rule]), [
+      [1, "native-select"], [2, "native-select"], [5, "native-select"], [7, "details-element"],
+    ]);
+  });
+  it("keeps anonymous functions, literals and sync comparisons distinct from escaped async expressions", () => {
+    const source = [
+      'const anonymous = async function () { return await <select />; };',
+      String.raw`const text = "async function \u{66}oo() { return await <select />; }";`,
+      String.raw`const sync = function \u{66}oo(await, select) { return await <select> 0; };`,
+      String.raw`async function \u{66}oo() { return await <select />; }`,
+      '/["\'<select>]/.test(text);',
+      'const after = <details />;',
+    ].join("\n");
+    transformSync(source, { loader: "tsx" });
+    assert.deepEqual(scan(source, "a.tsx").map(({ line, rule }) => [line, rule]), [
+      [1, "native-select"], [4, "native-select"], [6, "details-element"],
+    ]);
+  });
   it("scopes await to async methods with computed, private, quoted and numeric names", () => {
     const source = [
       'class Actions {',

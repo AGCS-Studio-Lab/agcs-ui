@@ -25,11 +25,11 @@ const typeAliasPrefix = new RegExp(String.raw`^${typeTrivia}${typeIdentifier}${t
 const interfacePrefix = new RegExp(String.raw`^${typeTrivia}${typeIdentifier}${typeTrivia}(?:[<{]|extends(?!${typeIdentifierPart}))`, "u");
 const variableTypePrefix = new RegExp(String.raw`^${typeTrivia}${typeIdentifier}${typeTrivia}(?:!${typeTrivia})?:`, "u");
 const returnTypePrefix = new RegExp(`^${typeTrivia}:`);
-const functionPrefix = new RegExp(String.raw`^${typeTrivia}(?:[(*<]|${typeIdentifier})`, "u");
+const unicodeEscape = String.raw`\\u(?:[0-9a-fA-F]{4}|\{[0-9a-fA-F]+\})`;
+const escapedIdentifier = new RegExp(`^(?:${typeIdentifier})?${unicodeEscape}(?:${typeIdentifierPart}|${unicodeEscape})*`, "u");
+const functionPrefix = new RegExp(`^${typeTrivia}(?:[(*<]|${typeIdentifier}|${unicodeEscape})`, "u");
 const classPrefix = new RegExp(String.raw`^${typeTrivia}(?:\{|${typeIdentifier})`, "u");
 const bindingIdentifier = new RegExp(`^${typeIdentifier}`, "u");
-const unicodeEscape = String.raw`\\u(?:[0-9a-fA-F]{4}|\{[0-9a-fA-F]+\})`;
-const escapedMethodName = new RegExp(`^(?:${typeIdentifier})?${unicodeEscape}(?:${typeIdentifierPart}|${unicodeEscape})*`, "u");
 const staticImportPrefix = new RegExp(`^${typeTrivia}(?:["'{*]|${typeIdentifier})`, "u");
 const importMetaPrefix = new RegExp(String.raw`^${typeTrivia}\.${typeTrivia}meta(?!${typeIdentifierPart})`, "u");
 const exportPrefix = new RegExp(`^${typeTrivia}(?:[{*]|(?:default|const|let|var|function|class|async)(?!${typeIdentifierPart}))`, "u");
@@ -536,8 +536,9 @@ function executableSource(source, path, moduleMode, scriptReplacements) {
         && numericMethodName.exec(source.slice(i))?.[0];
       const numericSignature = typescript && memberLevel && numericName
         && parameterListPrefix.test(source.slice(i + numericName.length));
-      const asyncMemberName = afterAsyncMethodModifier
-        && (numericName || escapedMethodName.exec(source.slice(i))?.[0]);
+      const functionExpressionName = (previous === "function" || previous === "*") && atDeclaration("function-expression");
+      const escapedName = (afterAsyncMethodModifier || functionExpressionName) && escapedIdentifier.exec(source.slice(i))?.[0];
+      const asyncMemberName = afterAsyncMethodModifier && (numericName || escapedName);
       // Estos fragmentos comparten los límites de los grupos del lexer. Al
       // leer await en uno de ellos, < es puntuación de tipos aunque más
       // adelante aparezca un cierre JSX del mismo nombre.
@@ -701,14 +702,14 @@ function executableSource(source, path, moduleMode, scriptReplacements) {
         token = "=>";
         i += 2;
       }
-      else if (asyncMemberName || numericSignature) {
-        i += (asyncMemberName || numericName).length;
+      else if (asyncMemberName || escapedName || numericSignature) {
+        i += (asyncMemberName || escapedName || numericName).length;
         if (numericSignature) numericMemberEnd = i;
         if (asyncMemberName) {
           asyncNameEnd = i;
           if (previous === "*" && block?.statementList) ambiguousGeneratorEnd = i;
         }
-        token = asyncMemberName ? "value" : numericName;
+        token = asyncMemberName || escapedName ? "value" : numericName;
       } else if (word) {
         i += word.length;
         const member = token === "." || token === "#";
