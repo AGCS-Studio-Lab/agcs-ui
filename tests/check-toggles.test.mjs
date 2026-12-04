@@ -432,12 +432,13 @@ const x = <details><select aria-expanded={true} /></details>;` });
     } finally { f.close(); }
   });
   it("scans explicit HTML file roots alongside src and preserves ignore, allow and baseline", () => {
-    const roots = ["index.html", "src/a.html", "src", "./index.html", "ignored.html", "notes.txt"];
-    const ignore = ["ignored.html"];
+    const roots = ["index.html", "src/a.html", "src", "./index.html", "ignored.html", "src/vendor/subdir/a.html", "notes.txt"];
+    const ignore = ["ignored.html", "src/vendor"];
     const f = fixture({
       "index.html": "<details>\n<select>\n<select>",
       "adjacent.html": "<select>",
       "ignored.html": "<select>",
+      "src/vendor/subdir/a.html": "<select>",
       "notes.txt": "<select>",
       "src/a.html": "<button aria-expanded>",
     });
@@ -624,6 +625,7 @@ const x = <details><select aria-expanded={true} /></details>;` });
       [' type="text/javascript\u00a0"', false],
       [" type=text&sol;javascr&#105;pt", true],
       [" type=m&#111;dule", true],
+      [" =type=application/json", true],
     ];
     const source = cases.map(([attributes]) =>
       `<script${attributes}>const props = {"aria-expanded": true};</script>`).join("\n");

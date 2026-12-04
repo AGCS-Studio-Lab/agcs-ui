@@ -378,7 +378,8 @@ function executableSource(source, path, moduleMode, scriptReplacements) {
         if (html || closing) mask(start, i - 1);
         return { name: tagName, closing, selfClosing, scriptType: scriptAttributes && htmlScriptType(scriptAttributes) };
       } else if (opening || html) {
-        const attribute = (html ? /^[^\t\n\f\r =/>]+/ : /^[^\s"'{}=/>]+/).exec(source.slice(i))?.[0];
+        // En HTML, un "=" al empezar el nombre se conserva como parte del atributo.
+        const attribute = (html ? /^=?[^\t\n\f\r =/>]*/ : /^[^\s"'{}=/>]+/).exec(source.slice(i))?.[0];
         if (!attribute) { i++; continue; }
         const attrName = html ? attribute.toLowerCase() : attribute;
         if (opening && attrName === "aria-expanded") expanded.push(i);
@@ -1047,6 +1048,9 @@ export function run(args = process.argv.slice(2), cwd = process.cwd()) {
   const packageTypes = new Map();
   const seen = new Set();
   const findings = [];
+  function isIgnored(path, directory) {
+    return ignored.some((pattern) => pattern.test(path) || (directory && pattern.test(`${path}/_`)));
+  }
   function usesModulePackage(dir) {
     if (basename(dir) === "node_modules") return false;
     if (packageTypes.has(dir)) return packageTypes.get(dir);
@@ -1060,7 +1064,7 @@ export function run(args = process.argv.slice(2), cwd = process.cwd()) {
   }
   function visit(file, entry) {
     const path = relative(cwd, file).split(sep).join("/");
-    if (ignored.some((pattern) => pattern.test(path) || (entry.isDirectory() && pattern.test(`${path}/_`)))) return;
+    if (isIgnored(path, entry.isDirectory())) return;
     if (entry.isDirectory()) walk(file);
     else if (entry.isFile() && extensions.test(path) && !seen.has(path)) {
       seen.add(path);
@@ -1076,8 +1080,14 @@ export function run(args = process.argv.slice(2), cwd = process.cwd()) {
   for (const root of roots) {
     const file = resolve(cwd, root);
     const entry = statSync(file);
-    if (entry.isFile()) visit(file, entry);
-    else walk(file);
+    if (!entry.isFile()) {
+      walk(file);
+      continue;
+    }
+    // Un archivo explícito también respeta las exclusiones de sus directorios.
+    let parent = posix.dirname(relative(cwd, file).split(sep).join("/"));
+    while (parent !== "." && !isIgnored(parent, true)) parent = posix.dirname(parent);
+    if (parent === ".") visit(file, entry);
   }
   if (baseline) {
     const unique = new Map(findings.map(({ path, rule }) => [`${path}:${rule}`, { path, rule, reason: "baseline: migrar" }]));
