@@ -1084,9 +1084,9 @@ export function run(args = process.argv.slice(2), cwd = process.cwd()) {
       walk(file);
       continue;
     }
-    // Un archivo explícito también respeta las exclusiones de sus directorios.
+    // El archivo ya se compara con el glob completo. Aquí basta probar cada ancestro.
     let parent = posix.dirname(relative(cwd, file).split(sep).join("/"));
-    while (parent !== "." && !isIgnored(parent, true)) parent = posix.dirname(parent);
+    while (parent !== "." && !isIgnored(parent, false)) parent = posix.dirname(parent);
     if (parent === ".") visit(file, entry);
   }
   if (baseline) {

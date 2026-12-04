@@ -465,6 +465,16 @@ const x = <details><select aria-expanded={true} /></details>;` });
       assert.equal(f.run().status, 0);
     } finally { f.close(); }
   });
+  it("keeps explicit HTML file roots when ignore names a sibling file", () => {
+    const f = fixture({ "preview/_": "", "preview/index.html": "<select>" }, {
+      roots: ["preview/index.html"], ignore: ["preview/_"],
+    });
+    try {
+      const result = f.run();
+      assert.equal(result.status, 1);
+      assert.match(result.stderr, /preview\/index\.html:1 native-select/);
+    } finally { f.close(); }
+  });
   it("ignores string and template text while scanning executable interpolations at exact lines", () => {
     const source = [
       `const example = "<select> aria-expanded=true <details> import 'cmdk'";`,
