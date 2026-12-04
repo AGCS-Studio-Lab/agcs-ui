@@ -431,6 +431,39 @@ const x = <details><select aria-expanded={true} /></details>;` });
       assert.equal(result.stderr.trim().split("\n").length, 1);
     } finally { f.close(); }
   });
+  it("scans explicit HTML file roots alongside src and preserves ignore, allow and baseline", () => {
+    const roots = ["index.html", "src/a.html", "src", "./index.html", "ignored.html", "notes.txt"];
+    const ignore = ["ignored.html"];
+    const f = fixture({
+      "index.html": "<details>\n<select>\n<select>",
+      "adjacent.html": "<select>",
+      "ignored.html": "<select>",
+      "notes.txt": "<select>",
+      "src/a.html": "<button aria-expanded>",
+    });
+    const configPath = join(f.dir, "agcs-toggles.json");
+    try {
+      const report = () => {
+        const result = f.run();
+        assert.equal(result.status, 1);
+        return result.stderr.trim().replace(/: usa Select, Disclosure o Menu de agcs-ui$/gm, "").split("\n");
+      };
+      assert.deepEqual(report(), ["src/a.html:1 aria-expanded"]);
+
+      const allow = [{ path: "index.html", rule: "details-element", reason: "migrar" }];
+      writeFileSync(configPath, JSON.stringify({ roots, ignore, allow }));
+      assert.deepEqual(report(), ["index.html:2 native-select", "index.html:3 native-select", "src/a.html:1 aria-expanded"]);
+
+      const baseline = f.run("--write-baseline");
+      assert.equal(baseline.status, 0, baseline.stderr);
+      assert.deepEqual(JSON.parse(readFileSync(configPath, "utf8")), {
+        roots, ignore,
+        allow: [["index.html", "details-element"], ["index.html", "native-select"], ["src/a.html", "aria-expanded"]]
+          .map(([path, rule]) => ({ path, rule, reason: "baseline: migrar" })),
+      });
+      assert.equal(f.run().status, 0);
+    } finally { f.close(); }
+  });
   it("ignores string and template text while scanning executable interpolations at exact lines", () => {
     const source = [
       `const example = "<select> aria-expanded=true <details> import 'cmdk'";`,
@@ -545,6 +578,57 @@ const x = <details><select aria-expanded={true} /></details>;` });
     assert.deepEqual(scan(source, "a.html").map(({ line, rule }) => [line, rule]).sort(), [
       [3, "native-select"], [5, "cmdk-import"], [7, "details-element"], [7, "aria-expanded"],
     ].sort());
+  });
+  it("masks non-JavaScript script bodies in HTML and resumes at the matching end tag", () => {
+    const source = [
+      '<script type="application/json">{"aria-expanded": true, "tag": "<select>"}</script>',
+      `<script data-note='type="module"' TYPE=ImPoRtMaP>{"imports":{"aria-expanded": "/a.js"}}</script>`,
+      '<script type=speculationrules>{"aria-expanded": true}</script>',
+      '<ScRiPt type=text/plain>',
+      'import "cmdk"; <select> </script-extra> <details>',
+      '</script\u00a0> <select> </script:other> <details>',
+      "/* unterminated quote ' and comment",
+      '</sCrIpT\t data-note=">">',
+      '<details></details>',
+      '<script>import "cmdk";</script>',
+      '<script type=text/plain/> <select> </script/><select>',
+      '<script type=text/plain><!--<script>',
+      '</script><select aria-expanded>',
+      '--></script><details></details>',
+      '<script type=application/json>{"aria-expanded": true, "tag": "<select>"}',
+    ].join("\n");
+    assert.deepEqual(scan(source, "a.html").map(({ line, rule }) => [line, rule]).sort(), [
+      [9, "details-element"], [10, "cmdk-import"], [11, "native-select"], [14, "details-element"],
+    ].sort());
+  });
+  it("classifies HTML script type and legacy language attributes", () => {
+    const cases = [
+      ["", true],
+      [' LANGUAGE=""', true],
+      [" language=JavaScript1.5", true],
+      [" language=VBScript LANGUAGE=javascript", false],
+      [' language=" JavaScript"', false],
+      [' language="JavaScript "', false],
+      [" type language=vbscript", true],
+      [" type='' TYPE=application/json language=vbscript", true],
+      [" type=application/json TYPE='' language=javascript", false],
+      [" TYPE=MoDuLe", true],
+      [' type=" module "', false],
+      [' type=" \t"', false],
+      [" type='\t TeXT/x-JaVaScRiPt\f'", true],
+      [" type=application/ecmascript", true],
+      [" type=text/jscript", true],
+      [" type=text/livescript", true],
+      [" type=text/javascript1.6", false],
+      [' type="text/javascript; charset=utf-8"', false],
+      [' type="text/javascript\u00a0"', false],
+      [" type=text&sol;javascr&#105;pt", true],
+      [" type=m&#111;dule", true],
+    ];
+    const source = cases.map(([attributes]) =>
+      `<script${attributes}>const props = {"aria-expanded": true};</script>`).join("\n");
+    assert.deepEqual(scan(source, "a.html"), cases.map(([, executable], index) => executable
+      ? { path: "a.html", line: index + 1, rule: "aria-expanded" } : null).filter(Boolean));
   });
   it("scans JSX operands of throw and unary expressions", () => {
     const source = [
