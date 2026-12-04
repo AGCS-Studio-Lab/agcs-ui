@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Copia este archivo en cada app. Sin dependencias; rutas relativas al cwd.
-import { existsSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
+import { existsSync, readFileSync, readdirSync, statSync, writeFileSync } from "node:fs";
 import { basename, dirname, posix, resolve, relative, sep } from "node:path";
 import { pathToFileURL } from "node:url";
 import { Script } from "node:vm";
@@ -14,6 +14,14 @@ const radixControls = /^@radix-ui\/react-(?:select|popover|dropdown-menu|accordi
 const legacyControls = /(?:^|\/)components\/ui\/(?:select|popover|dropdown-menu|accordion|collapsible|command|combobox|toggle|toggle-group)(?:\.[cm]?[jt]sx?)?$/;
 const chevronExport = /Chevron/;
 const rawTextElements = new Set(["style", "title", "textarea", "iframe", "xmp", "noembed", "noframes"]);
+// https://mimesniff.spec.whatwg.org/#javascript-mime-type
+const javascriptMimeEssences = new Set([
+  "application/ecmascript", "application/javascript", "application/x-ecmascript", "application/x-javascript",
+  "text/ecmascript", "text/javascript", "text/javascript1.0", "text/javascript1.1", "text/javascript1.2",
+  "text/javascript1.3", "text/javascript1.4", "text/javascript1.5", "text/jscript", "text/livescript",
+  "text/x-ecmascript", "text/x-javascript",
+]);
+const scriptAttributeEntities = { Tab: "\t", NewLine: "\n", sol: "/", period: "." };
 const jsxOpening = /^<(?:[$_\p{ID_Start}]|>)/u;
 const jsxTagName = /^[$\u200c\u200d\p{ID_Continue}.:-]+/u;
 const typeTrivia = String.raw`(?:\s|\/\*[\s\S]*?\*\/|\/\/[^\r\n]*(?:\r?\n|$))*`;
@@ -256,6 +264,54 @@ function glob(pattern) {
   return new RegExp(`^${source}$`);
 }
 
+function decodeScriptAttribute(value) {
+  // Solo las referencias que pueden contribuir a un tipo JavaScript o su espaciado.
+  return value.replace(/&(?:#([xX][\da-fA-F]+|\d+);?|(Tab|NewLine|sol|period);)/g, (reference, number, name) => {
+    if (name) return scriptAttributeEntities[name];
+    const code = /^[xX]/.test(number) ? Number.parseInt(number.slice(1), 16) : Number(number);
+    return code < 128 ? String.fromCharCode(code) : reference;
+  });
+}
+
+function htmlScriptType({ type, language }) {
+  const value = (type === undefined && language ? `text/${language}` : type ?? "").toLowerCase();
+  if (value === "module") return "module";
+  // HTML solo quita espacios ASCII al comparar un atributo type con las esencias MIME.
+  const essence = type === undefined ? value : value.replace(/^[\t\n\f\r ]+|[\t\n\f\r ]+$/g, "");
+  return value === "" || javascriptMimeEssences.has(essence) ? "classic" : "non-javascript";
+}
+
+function htmlScriptDataEnd(source, start) {
+  const transition = /[<-]/g;
+  const scriptName = /(\/?)script(?=[\t\n\f\r />])/iy;
+  transition.lastIndex = start;
+  let state = "data";
+  for (let match; (match = transition.exec(source));) {
+    const at = match.index;
+    if (match[0] === "-") {
+      if (source.startsWith("-->", at)) {
+        state = "data";
+        transition.lastIndex = at + 3;
+      }
+      continue;
+    }
+    if (source.startsWith("<!--", at)) {
+      if (state === "data") state = "escaped";
+      transition.lastIndex = at + 2; // Los guiones también pueden iniciar el cierre en <!-->.
+      continue;
+    }
+    scriptName.lastIndex = at + 1;
+    const tag = scriptName.exec(source);
+    if (!tag) continue;
+    transition.lastIndex = scriptName.lastIndex;
+    if (tag[1] === "/") {
+      if (state !== "double-escaped") return at;
+      state = "escaped";
+    } else if (state === "escaped") state = "double-escaped";
+  }
+  return source.length;
+}
+
 /** Máscara léxica: conserva posiciones y código, no texto.
  * Las aperturas JSX/HTML y los literales JS se guardan aparte.
  * No analiza tipos ni resuelve imports construidos dinámicamente.
@@ -313,15 +369,16 @@ function executableSource(source, path, moduleMode, scriptReplacements) {
     const start = i;
     const closing = source[i + 1] === "/";
     i += closing ? 2 : 1;
-    const name = (html ? /^[^\s/>]+/ : jsxTagName).exec(source.slice(i))?.[0] ?? "";
+    const name = (html ? /^[^\t\n\f\r />]+/ : jsxTagName).exec(source.slice(i))?.[0] ?? "";
     const tagName = html ? name.toLowerCase() : name;
     const opening = !typeOnly && !closing;
     const expanded = [];
+    const scriptAttributes = html && opening && tagName === "script" ? {} : undefined;
     i += name.length;
     while (i < source.length) {
       if (typeOnly && source.startsWith("//", i)) comment("\n", 2);
       else if (typeOnly && source.startsWith("/*", i)) comment("*/", 2);
-      else if (source[i] === '"' || source[i] === "'") quoted(false);
+      else if ((!html || tagName.startsWith("!")) && (source[i] === '"' || source[i] === "'")) quoted(false);
       else if (!html && source[i] === "{") { i++; js(true, false, awaitAllowed); }
       else if (source[i] === ">") {
         // El cierre de comentario de una assertion TS no es un delimitador JSX />.
@@ -333,19 +390,32 @@ function executableSource(source, path, moduleMode, scriptReplacements) {
           for (const at of expanded) markup.push({ rule: "aria-expanded", start: at });
         }
         if (html || closing) mask(start, i - 1);
-        return { name: tagName, closing, selfClosing };
-      } else if (opening) {
-        const attribute = /^[^\s"'{}=/>]+/.exec(source.slice(i))?.[0];
+        return { name: tagName, closing, selfClosing, scriptType: scriptAttributes && htmlScriptType(scriptAttributes) };
+      } else if (opening || html) {
+        // En HTML, un "=" al empezar el nombre se conserva como parte del atributo.
+        const attribute = (html ? /^=?[^\t\n\f\r =/>]*/ : /^[^\s"'{}=/>]+/).exec(source.slice(i))?.[0];
         if (!attribute) { i++; continue; }
-        if ((html ? attribute.toLowerCase() : attribute) === "aria-expanded") expanded.push(i);
+        const attrName = html ? attribute.toLowerCase() : attribute;
+        if (opening && attrName === "aria-expanded") expanded.push(i);
         mask(i, i + attribute.length);
         i += attribute.length;
-        const assignment = /^\s*=\s*/.exec(source.slice(i));
-        if (!assignment) continue;
-        i += assignment[0].length;
-        if (html && source[i] !== '"' && source[i] !== "'") {
-          const value = /^[^\s>]+/.exec(source.slice(i))?.[0] ?? "";
-          i += value.length;
+        const assignment = (html ? /^[\t\n\f\r ]*=[\t\n\f\r ]*/ : /^\s*=\s*/).exec(source.slice(i));
+        let value = "";
+        if (assignment) {
+          i += assignment[0].length;
+          if (html) {
+            if (source[i] === '"' || source[i] === "'") {
+              const start = i;
+              quoted(false);
+              value = source.slice(start + 1, i - 1);
+            } else {
+              value = /^[^\t\n\f\r >]+/.exec(source.slice(i))?.[0] ?? "";
+              i += value.length;
+            }
+          }
+        }
+        if (scriptAttributes && (attrName === "type" || attrName === "language")) {
+          scriptAttributes[attrName] ??= decodeScriptAttribute(value);
         }
       } else i++;
     }
@@ -887,12 +957,27 @@ function executableSource(source, path, moduleMode, scriptReplacements) {
   }
   if (/\.html$/.test(path)) {
     while (i < source.length) {
-      if (source.startsWith("<!--", i)) comment("-->", 4);
-      else if (source[i] === "<" && /[a-zA-Z/!]/.test(source[i + 1] ?? "")) {
+      if (source.startsWith("<!--", i)) {
+        const start = i;
+        i += 4;
+        // > y -> solo cierran un comentario vacío justo después de la apertura.
+        if (source[i] === ">") i++;
+        else if (source.startsWith("->", i)) i += 2;
+        else {
+          const close = /--!?>/g;
+          close.lastIndex = i;
+          i = close.test(source) ? close.lastIndex : source.length;
+        }
+        mask(start, i);
+      } else if (source[i] === "<" && /[a-zA-Z/!]/.test(source[i + 1] ?? "")) {
         const opened = tag(false, true);
-        if (opened.name === "script" && !opened.closing) js(false, true);
-        else if (!opened.closing && (rawTextElements.has(opened.name) || opened.name === "plaintext")) {
-          const close = new RegExp(`</${opened.name}(?=[\\s/>])`, "ig");
+        if (opened.scriptType === "classic" || opened.scriptType === "module") js(false, true);
+        else if (opened.scriptType === "non-javascript") {
+          const end = htmlScriptDataEnd(source, i);
+          mask(i, end);
+          i = end;
+        } else if (!opened.closing && (rawTextElements.has(opened.name) || opened.name === "plaintext")) {
+          const close = new RegExp(`</${opened.name}(?=[\\t\\n\\f\\r />])`, "ig");
           close.lastIndex = i;
           const end = opened.name === "plaintext" ? source.length : close.exec(source)?.index ?? source.length;
           mask(i, end);
@@ -988,6 +1073,9 @@ export function run(args = process.argv.slice(2), cwd = process.cwd()) {
   const packageTypes = new Map();
   const seen = new Set();
   const findings = [];
+  function isIgnored(path, directory) {
+    return ignored.some((pattern) => pattern.test(path) || (directory && pattern.test(`${path}/_`)));
+  }
   function usesModulePackage(dir) {
     if (basename(dir) === "node_modules") return false;
     if (packageTypes.has(dir)) return packageTypes.get(dir);
@@ -999,20 +1087,33 @@ export function run(args = process.argv.slice(2), cwd = process.cwd()) {
     packageTypes.set(dir, module);
     return module;
   }
-  function walk(dir) {
-    for (const entry of readdirSync(dir, { withFileTypes: true }).sort((a, b) => a.name.localeCompare(b.name))) {
-      const file = resolve(dir, entry.name);
-      const path = relative(cwd, file).split(sep).join("/");
-      if (ignored.some((pattern) => pattern.test(path) || (entry.isDirectory() && pattern.test(`${path}/_`)))) continue;
-      if (entry.isDirectory()) walk(file);
-      else if (entry.isFile() && extensions.test(path) && !seen.has(path)) {
-        seen.add(path);
-        const moduleMode = path.endsWith(".js") && usesModulePackage(dir) ? "module" : undefined;
-        findings.push(...scan(readFileSync(file, "utf8"), path, moduleMode));
-      }
+  function visit(file, entry) {
+    const path = relative(cwd, file).split(sep).join("/");
+    if (isIgnored(path, entry.isDirectory())) return;
+    if (entry.isDirectory()) walk(file);
+    else if (entry.isFile() && extensions.test(path) && !seen.has(path)) {
+      seen.add(path);
+      const moduleMode = path.endsWith(".js") && usesModulePackage(dirname(file)) ? "module" : undefined;
+      findings.push(...scan(readFileSync(file, "utf8"), path, moduleMode));
     }
   }
-  for (const root of roots) walk(resolve(cwd, root));
+  function walk(dir) {
+    for (const entry of readdirSync(dir, { withFileTypes: true }).sort((a, b) => a.name.localeCompare(b.name))) {
+      visit(resolve(dir, entry.name), entry);
+    }
+  }
+  for (const root of roots) {
+    const file = resolve(cwd, root);
+    const entry = statSync(file);
+    if (!entry.isFile()) {
+      walk(file);
+      continue;
+    }
+    // El archivo ya se compara con el glob completo. Aquí basta probar cada ancestro.
+    let parent = posix.dirname(relative(cwd, file).split(sep).join("/"));
+    while (parent !== "." && !isIgnored(parent, false)) parent = posix.dirname(parent);
+    if (parent === ".") visit(file, entry);
+  }
   if (baseline) {
     const unique = new Map(findings.map(({ path, rule }) => [`${path}:${rule}`, { path, rule, reason: "baseline: migrar" }]));
     writeFileSync(target, `${JSON.stringify({ ...config, roots, ignore, allow: [...unique.values()] }, null, 2)}\n`);

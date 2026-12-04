@@ -247,15 +247,16 @@ posición absoluta y z-index 50; los recortes de ancestros afectan al fallback.
 
 ### Checker de toggles
 
-Ejecuta `node tools/check-toggles.mjs` en CI. Escanea `src` y detecta
+Ejecuta `node tools/check-toggles.mjs` en CI. Escanea `src` por defecto y detecta
 `aria-expanded`, `<details>`, `<select>`, imports de toggles Radix/shadcn,
 `cmdk` y chevrons de Lucide. Cada hallazgo indica archivo, línea, regla y
 cómo migrarlo. Ignora dependencias, la carpeta `agcs-ui` y tests/specs.
-Para otra ubicación vendorizada, añádela a `ignore`.
+Para otra ubicación vendorizada, añádela a `ignore`. En `roots` puedes listar
+directorios y archivos individuales, como `index.html`.
 
 ```json
 {
-  "roots": ["src"],
+  "roots": ["src", "index.html"],
   "ignore": ["src/vendor/agcs/**"],
   "allow": [
     {"path": "src/legacy.jsx", "rule": "native-select", "reason": "Migrar el formulario de alta"}
