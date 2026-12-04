@@ -449,7 +449,7 @@ const x = <details><select aria-expanded={true} /></details>;` });
         assert.equal(result.status, 1);
         return result.stderr.trim().replace(/: usa Select, Disclosure o Menu de agcs-ui$/gm, "").split("\n");
       };
-      assert.deepEqual(report(), ["src/a.html:1 aria-expanded"]);
+      assert.deepEqual(report(), ["src/a.html:1 aria-expanded", "src/vendor/subdir/a.html:1 native-select"]);
 
       const allow = [{ path: "index.html", rule: "details-element", reason: "migrar" }];
       writeFileSync(configPath, JSON.stringify({ roots, ignore, allow }));
