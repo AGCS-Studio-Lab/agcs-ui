@@ -282,16 +282,30 @@ function htmlScriptType({ type, language }) {
 }
 
 function htmlScriptDataEnd(source, start) {
-  const marker = /<!--|-->|<(\/?)script(?=[\t\n\f\r />])/ig;
-  marker.lastIndex = start;
+  const transition = /[<-]/g;
+  const scriptName = /(\/?)script(?=[\t\n\f\r />])/iy;
+  transition.lastIndex = start;
   let state = "data";
-  for (let match; (match = marker.exec(source));) {
-    if (match[0] === "<!--") {
+  for (let match; (match = transition.exec(source));) {
+    const at = match.index;
+    if (match[0] === "-") {
+      if (source.startsWith("-->", at)) {
+        state = "data";
+        transition.lastIndex = at + 3;
+      }
+      continue;
+    }
+    if (source.startsWith("<!--", at)) {
       if (state === "data") state = "escaped";
-      marker.lastIndex -= 2; // Los guiones también pueden iniciar el cierre en <!-->.
-    } else if (match[0] === "-->") state = "data";
-    else if (match[1] === "/") {
-      if (state !== "double-escaped") return match.index;
+      transition.lastIndex = at + 2; // Los guiones también pueden iniciar el cierre en <!-->.
+      continue;
+    }
+    scriptName.lastIndex = at + 1;
+    const tag = scriptName.exec(source);
+    if (!tag) continue;
+    transition.lastIndex = scriptName.lastIndex;
+    if (tag[1] === "/") {
+      if (state !== "double-escaped") return at;
       state = "escaped";
     } else if (state === "escaped") state = "double-escaped";
   }
@@ -943,8 +957,19 @@ function executableSource(source, path, moduleMode, scriptReplacements) {
   }
   if (/\.html$/.test(path)) {
     while (i < source.length) {
-      if (source.startsWith("<!--", i)) comment("-->", 4);
-      else if (source[i] === "<" && /[a-zA-Z/!]/.test(source[i + 1] ?? "")) {
+      if (source.startsWith("<!--", i)) {
+        const start = i;
+        i += 4;
+        // > y -> solo cierran un comentario vacío justo después de la apertura.
+        if (source[i] === ">") i++;
+        else if (source.startsWith("->", i)) i += 2;
+        else {
+          const close = /--!?>/g;
+          close.lastIndex = i;
+          i = close.test(source) ? close.lastIndex : source.length;
+        }
+        mask(start, i);
+      } else if (source[i] === "<" && /[a-zA-Z/!]/.test(source[i + 1] ?? "")) {
         const opened = tag(false, true);
         if (opened.scriptType === "classic" || opened.scriptType === "module") js(false, true);
         else if (opened.scriptType === "non-javascript") {

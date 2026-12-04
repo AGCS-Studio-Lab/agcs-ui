@@ -526,6 +526,20 @@ const x = <details><select aria-expanded={true} /></details>;` });
       [3, "details-element"], [4, "native-select"], [4, "aria-expanded"],
     ].sort());
   });
+  for (const comment of ["<!-- <details> -->", "<!-- <details> --!>", "<!-->", "<!--->"]) {
+    it(`resumes HTML scanning after ${comment}`, () => {
+      const source = `${comment}\n<select></select>`;
+      assert.deepEqual(scan(source, "a.html"), [{ path: "a.html", line: 2, rule: "native-select" }]);
+    });
+  }
+  it("keeps a bare > or -> inside an HTML comment and masks comments through EOF", () => {
+    const source = [
+      '<!-- text > <details> -> <details> -->',
+      '<select></select>',
+      '<!-- unfinished -> <details>',
+    ].join("\n");
+    assert.deepEqual(scan(source, "a.html"), [{ path: "a.html", line: 2, rule: "native-select" }]);
+  });
   it("uses HTML case rules and leaves controls after URLs and comment-like text visible", () => {
     const source = [
       '<p>https://example.test</p><SELECT></SELECT>',
@@ -611,6 +625,19 @@ const x = <details><select aria-expanded={true} /></details>;` });
     assert.deepEqual(scan(source, "a.html").map(({ line, rule }) => [line, rule]).sort(), [
       [9, "details-element"], [10, "cmdk-import"], [11, "native-select"], [14, "details-element"],
     ].sort());
+  });
+  it("keeps HTML script data escaped through --!> and exits the escape at -->", () => {
+    const source = [
+      '<script type=text/plain><!-- --!><ScRiPt>',
+      '--!></sCrIpT><select>',
+      '</script><details></details>',
+      '<script type=text/plain><!--<script>',
+      '--></script><select></select>',
+      '<script type=text/plain><!--><script></script><details></details>',
+    ].join("\n");
+    assert.deepEqual(scan(source, "a.html").map(({ line, rule }) => [line, rule]), [
+      [3, "details-element"], [5, "native-select"], [6, "details-element"],
+    ]);
   });
   it("classifies HTML script type and legacy language attributes", () => {
     const cases = [
