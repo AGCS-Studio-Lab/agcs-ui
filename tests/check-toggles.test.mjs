@@ -293,6 +293,365 @@ const x = <details><select aria-expanded={true} /></details>;` });
     ].join("\n");
     assert.deepEqual(scan(source, "a.tsx").map(({ line }) => line), [4, 5]);
   });
+  describe("Lucide loop-head shadowing", () => {
+    function check(lines, expected) {
+      const source = ['import * as Icons from "lucide-react";', ...lines].join("\n");
+      transformSync(source, { loader: "tsx" });
+      assert.deepEqual(scan(source, "a.tsx"), expected.map((line) => ({ path: "a.tsx", line, rule: "lucide-chevron" })), source);
+    }
+
+    it("scopes lexical bindings through the head and body of every for form", () => {
+      check([
+        'for (const Icons of localIcons) render(<Icons.ChevronDown />);',
+        'render(<Icons.ChevronDown />);',
+      ], [3]);
+      check([
+        'for (let initial = 0, Icons: Pair<First, Second> = local; Icons.ChevronDown; advance(Icons.ChevronDown)) {',
+        '  render(<Icons.ChevronDown />);',
+        '}',
+        'render(<Icons.ChevronDown />);',
+        'for (const Icons in localIcons) { render(<Icons.ChevronDown />); }',
+        'render(<Icons.ChevronDown />);',
+        'for await (const { options: [Icons] } of stream) render(<Icons.ChevronDown />);',
+        'render(<Icons.ChevronDown />);',
+        'for (let [Icons]: [Custom] = local; ready;) render(<Icons.ChevronDown />);',
+        'render(<Icons.ChevronDown />);',
+        'for (const { Icons: custom } of rows) render(<Icons.ChevronDown />);',
+        'for (let of of rows) render(<Icons.ChevronDown />);',
+        'for (const Icons of Icons.ChevronDown) {}',
+        'render(<Icons.ChevronDown />);',
+      ], [5, 7, 9, 11, 12, 13, 15]);
+    });
+
+    it("ends at the whole nested statement and preserves the enclosing scope", () => {
+      check([
+        'for (const Icons of rows)',
+        '  outer: if (first)',
+        '    if (second) render(<Icons.ChevronDown />);',
+        '    else while (ready) render(<Icons.ChevronDown />);',
+        '  else do { render(<Icons.ChevronDown />); } while (again)',
+        'render(<Icons.ChevronDown />);',
+        'for (const Icons of rows) for (const other of rows)',
+        '  try { render(<Icons.ChevronDown />); } catch { reload(); }',
+        '  finally { render(<Icons.ChevronDown />); }',
+        'render(<Icons.ChevronDown />);',
+        'for (const row of rows) {',
+        '  for (const Icons of row) if (ready) { render(<Icons.ChevronDown />); }',
+        '  render(<Icons.ChevronDown />);',
+        '}',
+        'for (const Icons of rows) switch (kind) { default: render(<Icons.ChevronDown />); }',
+        'if (ready) for (const Icons of rows) render(<Icons.ChevronDown />); else',
+        '  render(<Icons.ChevronDown />);',
+        'if (ready) for (const Icons of rows) {} else',
+        '  render(<Icons.ChevronDown />);',
+        'for (const Icons of rows) for await (const other of stream)',
+        '  render(<Icons.ChevronDown />);',
+        'render(<Icons.ChevronDown />);',
+      ], [7, 11, 14, 18, 20, 23]);
+    });
+
+    it("honors ASI and keeps continuations in an unbraced loop body", () => {
+      check([
+        'for (const Icons of rows) render',
+        '  (<Icons.ChevronDown />)',
+        '  [Icons.ChevronDown]',
+        '  ?.handle(Icons.ChevronDown)',
+        '  + render(<Icons.ChevronDown />)',
+        'render(<Icons.ChevronDown />);',
+        'for (const Icons of rows) render(<Icons.ChevronDown />)',
+        '/* newline',
+        '*/ !render(<Icons.ChevronDown />);',
+        'for (const Icons of rows) render(<Icons.ChevronDown />)',
+        '{ render(<Icons.ChevronDown />); }',
+        'for (const Icons of rows) if (ready) render(<Icons.ChevronDown />)',
+        'else render(<Icons.ChevronDown />)',
+        '++counter && render(<Icons.ChevronDown />);',
+        'function outer() {',
+        '  for (const Icons of rows) return',
+        '    (render(<Icons.ChevronDown />));',
+        '}',
+        'for (const Icons of rows) render(<Icons.ChevronDown />); render(<Icons.ChevronDown />);',
+      ], [7, 10, 12, 15, 18, 20]);
+    });
+
+    it("ends jumps and uninitialized var statements before a new expression", () => {
+      check([
+        'again: for (const Icons of rows) if (ready) continue again',
+        '  (render(<Icons.ChevronDown />));',
+        'for (const Icons of rows) debugger',
+        '  (render(<Icons.ChevronDown />));',
+        'for (const Icons of rows) var first, unused',
+        '  (render(<Icons.ChevronDown />));',
+        'for (const Icons of rows) var typed: () => void',
+        '  [render(<Icons.ChevronDown />)];',
+        'function* values() {',
+        '  for (const Icons of rows) yield',
+        '    (render(<Icons.ChevronDown />));',
+        '}',
+      ], [3, 5, 7, 9, 12]);
+    });
+
+    it("ends a bare var loop body before JSX after ASI", () => {
+      for (const binding of ["unused", "first, unused", "as", String.raw`\u0075nused`]) {
+        check([
+          `for (const Icons of rows) var ${binding}`,
+          '<Icons.ChevronDown />;',
+        ], [3]);
+      }
+      check([
+        'for (const Icons of rows) if (ready) render(<Icons.ChevronDown />); else var unused',
+        '<>',
+        '  Icons.ChevronDown',
+        '  <Icons.ChevronDown />',
+        '</>;',
+      ], [5]);
+    });
+
+    it("ends a loop body before an escaped identifier that starts a statement", () => {
+      for (const name of [String.raw`\u0072ender`, String.raw`in\u{73}pect`]) {
+        check([
+          'for (const Icons of rows) render(<Icons.ChevronDown />)',
+          `${name}(<Icons.ChevronDown />);`,
+        ], [3]);
+      }
+      check([
+        'for (const Icons of rows) value +',
+        String.raw`  \u0072ender(<Icons.ChevronDown />);`,
+        'for (const Icons of rows) render?.',
+        String.raw`  \u0063all(null, <Icons.ChevronDown />);`,
+        'render(<Icons.ChevronDown />);',
+      ], [6]);
+    });
+
+    it("uses escaped statement labels for bare vars, typed declarations and nested statements", () => {
+      check([
+        String.raw`for (const Icons of []) \u006cabel: var unused`,
+        '<Icons.ChevronDown />;',
+      ], [3]);
+      check([
+        String.raw`for (const Icons of rows) l\u0061bel: \u0069nner: var unused!: Box<typeof Icons.ChevronDown>`,
+        '<Icons.ChevronDown />;',
+        String.raw`for (const Icons of rows) if (ready) render(<Icons.ChevronDown />); else \u{6c}abel: var unused`,
+        '<Icons.ChevronDown />;',
+        String.raw`for (const Icons of rows) \u006cabel: if (ready)`,
+        '  render(<Icons.ChevronDown />);',
+        'else render(<Icons.ChevronDown />);',
+        'render(<Icons.ChevronDown />);',
+        String.raw`for (const Icons of rows) do \u006cabel: if (ready) render(<Icons.ChevronDown />); else render(<Icons.ChevronDown />);`,
+        'while (render(<Icons.ChevronDown />))',
+        'render(<Icons.ChevronDown />);',
+      ], [3, 5, 9, 12]);
+    });
+
+    it("reads escaped break and continue targets only on the same line", () => {
+      for (const jump of ["break", "continue"]) {
+        check([
+          String.raw`a\u{67}ain: for (const Icons of rows) if (ready) ${jump} \u0061gain;`,
+          'else render(<Icons.ChevronDown />);',
+          'render(<Icons.ChevronDown />);',
+        ], [4]);
+        check([
+          `for (const Icons of rows) ${jump} /* newline`,
+          String.raw`*/ \u006cabel: render(<Icons.ChevronDown />);`,
+        ], [3]);
+      }
+    });
+
+    it("preserves async escaped methods and arrows in labeled blocks", () => {
+      check([
+        'function host(await) {',
+        String.raw`  \u006cabel: {`,
+        String.raw`    const handlers = { async \u0066oo<T>(): Promise<unknown> { return await <div>Icons.ChevronDown</div>; } };`,
+        String.raw`    const make = async \u0078 => await <div>Icons.ChevronDown</div>;`,
+        String.raw`    const different = async Icons\u0041 => await <Icons.ChevronDown />;`,
+        String.raw`    const shadowed = async Ic\u{6f}ns => await <Icons.ChevronDown />;`,
+        '  }',
+        '  render(<Icons.ChevronDown />);',
+        '}',
+      ], [6, 9]);
+    });
+
+    it("ends a loop body after contextual identifiers used as operands", () => {
+      for (const name of ["as", "satisfies"]) {
+        check([
+          `for (const Icons of rows) void ${name}`,
+          'render(<Icons.ChevronDown />);',
+        ], [3]);
+      }
+      check([
+        'for (const Icons of rows) value as',
+        '  Box<typeof Icons.ChevronDown>;',
+        'for (const Icons of rows) (Icons) => void as',
+        'render(<Icons.ChevronDown />);',
+      ], [5]);
+    });
+
+    it("ends prefix updates of contextual identifiers before a separate statement", () => {
+      for (const [operator, name] of [["++", "as"], ["--", "satisfies"]]) {
+        for (const operand of [name, `${name}!`]) {
+          check([
+            `let ${name} = 0;`,
+            `for (const Icons of []) ${operator}${operand}`,
+            'console.log(<Icons.ChevronDown />);',
+          ], [4]);
+        }
+      }
+    });
+
+    it("keeps a prefix update with its operand across newlines", () => {
+      check([
+        'let as = 0;',
+        'for (const Icons of rows) ++ /* newline',
+        '*/ as + render(<Icons.ChevronDown />)',
+        'render(<Icons.ChevronDown />);',
+        'for (const Icons of rows) --',
+        '  { count: render(<Icons.ChevronDown />) }.count',
+        'render(<Icons.ChevronDown />);',
+        '++ /Icons.ChevronDown/.source.length;',
+        '-- <Widget>Icons.ChevronDown</Widget>.count;',
+        'render(<Icons.ChevronDown />);',
+      ], [5, 8, 11]);
+    });
+
+    it("keeps real assertions and expression continuations after updates", () => {
+      check([
+        'let as = 0;',
+        'for (const Icons of rows) ++as as',
+        '  Box<typeof Icons.ChevronDown>',
+        '(render(<Icons.ChevronDown />));',
+        'for (const Icons of rows) count++ as Box<typeof Icons.ChevronDown>',
+        '[render(<Icons.ChevronDown />)];',
+        'for (const Icons of rows) as!-- as',
+        '  Box<typeof Icons.ChevronDown>',
+        '(render(<Icons.ChevronDown />));',
+        'for (const Icons of rows) count++ + render(<Icons.ChevronDown />)',
+        'for (const Icons of rows) count--',
+        '  + render(<Icons.ChevronDown />);',
+        'for (const Icons of rows) count++',
+        '  as + render(<Icons.ChevronDown />);',
+        String.raw`for (const Icons of rows) count++ as Types.\u0042ox<typeof Icons.ChevronDown>`,
+        '[render(<Icons.ChevronDown />)];',
+      ], [5, 7, 10, 15, 17]);
+    });
+
+    it("ends a loop body after generic assertion types at an ASI boundary", () => {
+      for (const assertion of [
+        'count++ as Box<T>',
+        String.raw`count++ as Types.\u0042ox<T>`,
+        String.raw`count++ as \u0042ox<T>`,
+        String.raw`count-- satisfies B\u{6f}x<T>`,
+      ]) {
+        check([
+          `for (const Icons of rows) ${assertion}`,
+          'render(<Icons.ChevronDown />);',
+          `for (const Icons of rows) ${assertion} &&`,
+          '  render(<Icons.ChevronDown />)',
+          'render(<Icons.ChevronDown />);',
+        ], [3, 6]);
+      }
+    });
+
+    it("keeps a comparison after the intrinsic undefined type inside the loop", () => {
+      check([
+        'for (const Icons of rows) count++ as undefined < limit && render(<Icons.ChevronDown />)',
+        'render(<Icons.ChevronDown />);',
+      ], [3]);
+    });
+
+    it("keeps a multiline comparison or type continuation inside the loop", () => {
+      check([
+        'for (const Icons of rows) var comparison',
+        '  = low',
+        '  < high && render(<Icons.ChevronDown />);',
+        'for (const Icons of rows) var typed:',
+        '  <T extends typeof Icons.ChevronDown>() => T;',
+        'for (const Icons of rows) var other: Box<',
+        '  typeof Icons.ChevronDown>;',
+        'render(<Icons.ChevronDown />);',
+      ], [9]);
+    });
+
+    it("distinguishes TS expression endings from multiline continuations", () => {
+      check([
+        'for (const Icons of rows) render(<Icons.ChevronDown />) as void',
+        '  render(<Icons.ChevronDown />);',
+        'for (const Icons of rows) render(<Icons.ChevronDown />) as const',
+        '  [render(<Icons.ChevronDown />)];',
+        'for (const Icons of rows) render(<Icons.ChevronDown />) as as',
+        '  "value" && render(<Icons.ChevronDown />);',
+        'for (const Icons of rows) factory<number>',
+        '  ++count && render(<Icons.ChevronDown />);',
+        'for (const Icons of rows) factory<number>',
+        '  instanceof getType(Icons.ChevronDown);',
+        'for (const Icons of rows) value as "on" |',
+        '  "off" && render(<Icons.ChevronDown />);',
+        'for (const Icons of rows) value!',
+        '  in render(<Icons.ChevronDown />);',
+        'render(<Icons.ChevronDown />);',
+        'for (const Icons of rows) value as A extends B ? C : D',
+        '  (render(<Icons.ChevronDown />));',
+        'for (const Icons of rows) value as T',
+        '  `literal` && render(<Icons.ChevronDown />);',
+        'for (const Icons of rows) factory<number>',
+        '  1 && render(<Icons.ChevronDown />);',
+      ], [3, 5, 7, 9, 16, 18, 20, 22]);
+    });
+
+    it.todo("distinguishes TSX comparisons from type arguments at a loop body boundary", () => {
+      check([
+        'for (const Icons of rows) low < (ready ? first : second) >',
+        '  getLimit(Icons.ChevronDown);',
+        'render(<Icons.ChevronDown />);',
+      ], [4]);
+    });
+
+    it("uses the containing function for var loop bindings", () => {
+      check([
+        'async function local(make = () => <Icons.ChevronDown />) {',
+        '  render(<Icons.ChevronDown />);',
+        '  items: { for (const row of rows) { for (var [{ Icons }] of row) render(<Icons.ChevronDown />); } }',
+        '  render(<Icons.ChevronDown />);',
+        '}',
+        'function sibling() {',
+        '  function nested() { for (var Icons in rows) render(<Icons.ChevronDown />); }',
+        '  render(<Icons.ChevronDown />);',
+        '}',
+        'const other = async () => {',
+        '  for await (var Icons of stream) render(<Icons.ChevronDown />);',
+        '  render(<Icons.ChevronDown />);',
+        '};',
+        'render(<Icons.ChevronDown />);',
+        'const methods = {',
+        '  for() {',
+        '    render(<Icons.ChevronDown />);',
+        '    for (var Icons of rows) render(<Icons.ChevronDown />);',
+        '    render(<Icons.ChevronDown />);',
+        '  },',
+        '};',
+        'render(<Icons.ChevronDown />);',
+      ], [2, 9, 15, 23]);
+    });
+
+    it("uses lexer boundaries for JSX, literals, comments and types in loop bodies", () => {
+      check([
+        'for /* (let Other of bogus) */ (const Icons of [() => <Widget />])',
+        '  <Widget label="; } Icons.ChevronDown" child={<Icons.ChevronDown />}>',
+        '    for (const Other of rows) ; Icons.ChevronDown',
+        '  </Widget>',
+        'render(<Icons.ChevronDown />);',
+        'for (let Icons: Box<{ key: typeof custom.ChevronDown }> = custom; ready;)',
+        '  render<Box<{ key: string; }>>(/;|}/, <Icons.ChevronDown />)',
+        'render(<Icons.ChevronDown />);',
+        'for (const Icons of rows) tag',
+        '  `for (const Fake of rows) ; Icons.ChevronDown ${render(<Icons.ChevronDown />)}`',
+        'render(<Icons.ChevronDown />);',
+        'import * as Other from "lucide-react";',
+        'for (const Icons of <Widget text="Other.ChevronDown">Other.ChevronDown</Widget>)',
+        '  render(<Icons.ChevronDown />);',
+        'render(<Other.ChevronDown />);',
+      ], [6, 9, 12, 16]);
+    });
+  });
   it("reads type annotations on destructured declarators without hiding executable JSX", () => {
     for (const prefix of ["", "export {};"]) {
       const source = [
