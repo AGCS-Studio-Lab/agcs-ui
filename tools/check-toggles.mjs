@@ -28,13 +28,14 @@ const typeTrivia = String.raw`(?:\s|\/\*[\s\S]*?\*\/|\/\/[^\r\n]*(?:\r?\n|$))*`;
 const leadingTypeTrivia = new RegExp(`^${typeTrivia}`);
 const typeIdentifierPart = String.raw`[$\u200c\u200d\p{ID_Continue}]`;
 const typeIdentifier = String.raw`[$_\p{ID_Start}]${typeIdentifierPart}*`;
+const unicodeEscape = String.raw`\\u(?:[0-9a-fA-F]{4}|\{[0-9a-fA-F]+\})`;
+const sourceIdentifier = String.raw`(?:[$_\p{ID_Start}]|${unicodeEscape})(?:${typeIdentifierPart}|${unicodeEscape})*`;
+const identifierToken = new RegExp(`^${sourceIdentifier}`, "u");
 const typeParameterPrefix = new RegExp(String.raw`^<${typeTrivia}(?:const(?!${typeIdentifierPart})${typeTrivia}(?!extends(?!${typeIdentifierPart})))?${typeIdentifier}${typeTrivia}(?:,|=|extends(?!${typeIdentifierPart})${typeTrivia}(?:[^\s=>/:-]|-${typeTrivia}(?:\d|\.\d)))`, "u");
 const typeAliasPrefix = new RegExp(String.raw`^${typeTrivia}${typeIdentifier}${typeTrivia}[<=]`, "u");
 const interfacePrefix = new RegExp(String.raw`^${typeTrivia}${typeIdentifier}${typeTrivia}(?:[<{]|extends(?!${typeIdentifierPart}))`, "u");
-const variableTypePrefix = new RegExp(String.raw`^${typeTrivia}${typeIdentifier}${typeTrivia}(?:!${typeTrivia})?:`, "u");
+const variableTypePrefix = new RegExp(String.raw`^${typeTrivia}${sourceIdentifier}${typeTrivia}(?:!${typeTrivia})?:`, "u");
 const returnTypePrefix = new RegExp(`^${typeTrivia}:`);
-const unicodeEscape = String.raw`\\u(?:[0-9a-fA-F]{4}|\{[0-9a-fA-F]+\})`;
-const escapedIdentifier = new RegExp(`^(?:${typeIdentifier})?${unicodeEscape}(?:${typeIdentifierPart}|${unicodeEscape})*`, "u");
 const functionPrefix = new RegExp(`^${typeTrivia}(?:[(*<]|${typeIdentifier}|${unicodeEscape})`, "u");
 const classPrefix = new RegExp(String.raw`^${typeTrivia}(?:\{|${typeIdentifier})`, "u");
 const bindingIdentifier = new RegExp(`^${typeIdentifier}`, "u");
@@ -286,18 +287,14 @@ function closeLoopScopes(parts, loops, end) {
       const end = at + (hasLabel ? 2 : 1);
       return parts[end]?.token === ";" ? end + 1 : end;
     }
-    let bareVar = first === "var";
     let previous;
     let next = at + 1;
     for (let cursor = at; cursor < parts.length; cursor = next) {
       const part = parts[cursor];
       if (part.token === ";") return cursor + 1;
       if (/^(?:}|\]|\)|block}|control\)|case|default|else)$/.test(part.token)) return cursor;
-      const afterBareVar = bareVar && !part.inType && previous && previous !== "var"
-        && bindingIdentifier.test(previous) && part.expressionStart;
-      if (cursor > at && (part.asi || part.newline && (afterBareVar || previous === "yield"
+      if (cursor > at && (part.asi || part.newline && (previous === "yield"
         || first === "return" && cursor === at + 1))) return cursor;
-      if (first === "var" && !part.inType && /^(?:=|,)$/.test(part.token)) bareVar = part.token === ",";
       previous = part.token;
       next = part.after ?? cursor + 1;
     }
@@ -557,7 +554,7 @@ function executableSource(source, path, moduleMode, scriptReplacements) {
     const startsStatement = (before = token) => (before === "" && !braced) || before === "block}" || before === "control)"
       || (before === ";" && parens.length === (blocks.at(-1)?.parenDepth ?? 0))
       || (before === "{" && blocks.at(-1)?.statements);
-    const expectsOperand = (before) => startsExpression(before) || before === "<" || binaryWord.test(before)
+    const expectsOperand = (before) => startsExpression(before) || before === "<" || before === "." || binaryWord.test(before)
       || tokenEnd === assertionOperatorEnd;
     const endVariableType = () => {
       if (scriptReplacements && tokenEnd >= variableType.start) {
@@ -588,7 +585,9 @@ function executableSource(source, path, moduleMode, scriptReplacements) {
       const expressionStatementStart = literalStart || unaryStart;
       let previous = token;
       const newline = lineBreak.test(source.slice(tokenEnd, i));
-      const word = bindingIdentifier.exec(source.slice(i))?.[0];
+      const identifier = identifierToken.exec(source.slice(i))?.[0];
+      const escapedName = identifier?.includes("\\") ? identifier : undefined;
+      const word = escapedName ? undefined : identifier;
       const pair = parens.at(-1);
       const loopHead = sameExpression(pair?.loopHead) ? pair.loopHead : undefined;
       const block = blocks.at(-1);
@@ -600,7 +599,7 @@ function executableSource(source, path, moduleMode, scriptReplacements) {
       const memberStart = memberLevel && (previous === "{" || previous === "," || block.classBody
         && (afterField || /^(?:;|}|block}|static|public|protected|private|override)$/.test(previous)));
       const typeContinues = typeOperandExpected.test(previous) || /^(?:extends|is)$/.test(word);
-      const typeASI = !loopHead && newline && (word || "{([".includes(ch)) && !typeContinues;
+      const typeASI = !loopHead && newline && (identifier || "{([".includes(ch)) && !typeContinues;
       let afterTypeAlias = false;
       let afterVariableType = false;
       if (sameExpression(typeAlias) || sameExpression(variableType)) {
@@ -644,9 +643,9 @@ function executableSource(source, path, moduleMode, scriptReplacements) {
           const groupedStatement = "([<".includes(ch) && !expectsTypeOperand && !parameters;
           // Solo en asserts el is del predicado puede ir en otra línea.
           const isStatement = word === "is" && !expectsTypeOperand && tokenEnd !== variableType.assertionSubjectEnd;
-          const wordStatement = isStatement || word && namedType && !/^(?:extends|is)$/.test(word);
+          const wordStatement = isStatement || identifier && namedType && !/^(?:extends|is)$/.test(word);
           const typeDelimiter = /^[,);}]$/.test(ch) || ch === "=" && source[i + 1] !== ">";
-          const typeBeforeStatement = !loopHead && newline && !signedNumber && (word || literal || "{+-!~/".includes(ch))
+          const typeBeforeStatement = !loopHead && newline && !signedNumber && (identifier || literal || "{+-!~/".includes(ch))
             && (!typeContinues || previous === "as" || previous === "satisfies" || namedTypeBeforeLiteral);
           if (!loopHead && tsx && start >= variableType.start && newline && !variableType.angles && (groupedStatement || wordStatement)) {
             endVariableType();
@@ -676,8 +675,6 @@ function executableSource(source, path, moduleMode, scriptReplacements) {
         && numericMethodName.exec(source.slice(i))?.[0];
       const numericSignature = typescript && memberLevel && numericName
         && parameterListPrefix.test(source.slice(i + numericName.length));
-      const functionExpressionName = (previous === "function" || previous === "*") && atDeclaration("function-expression");
-      const escapedName = (afterAsyncMethodModifier || functionExpressionName) && escapedIdentifier.exec(source.slice(i))?.[0];
       const asyncMemberName = afterAsyncMethodModifier && (numericName || escapedName);
       // Estos fragmentos comparten los límites de los grupos del lexer. Al
       // leer await en uno de ellos, < es puntuación de tipos aunque más
@@ -718,7 +715,7 @@ function executableSource(source, path, moduleMode, scriptReplacements) {
               || !typeOperandExpected.test(previous) && previous !== "-");
           assertionBeforeExpression = completeAssertion && expressionStatementStart && sameExpression(arrow) && !arrow.conditionals;
           assertionASI = loops.length && completeAssertion && !parameters
-            && (expressionStatementStart || "{([`".includes(ch) || (word && !/^(?:extends|is|in|instanceof)$/.test(word)));
+            && (expressionStatementStart || "{([`".includes(ch) || (identifier && !/^(?:extends|is|in|instanceof)$/.test(word)));
           if (!parameters && (typeASI || assertionBeforeBlock || assertionBeforeExpression || assertionASI || endsAssertion
             || ",;)]}>".includes(ch) || ch === "=" && source[i + 1] !== ">")) {
             if (endsAssertion && ch === "/") token = "value";
@@ -733,6 +730,15 @@ function executableSource(source, path, moduleMode, scriptReplacements) {
       let variable = variables.at(-1);
       if (!sameExpression(variable)) variable = undefined;
       else if (";)}]".includes(ch)) { variables.pop(); variable = undefined; }
+      // Tras un var sin tipo ni inicializador, < puede empezar JSX por ASI.
+      // Reconocer ese límite antes de sondear argumentos de tipo o comparaciones.
+      const afterBareVar = newline && tokenEnd === variable?.bareBindingEnd && !"=,:".includes(ch);
+      if (afterBareVar) {
+        variables.pop();
+        variable = undefined;
+        token = previous = ";";
+      }
+      const bindingStart = variable?.declaratorStart;
       const iteration = variable?.loopHead && variable.parts?.length === 1 && /^(?:in|of)$/.test(word);
       if (iteration) {
         variable.iterationBindingEnd = start;
@@ -742,7 +748,7 @@ function executableSource(source, path, moduleMode, scriptReplacements) {
       const bindingColon = ch === ":" && variable?.bindingClose === previous;
       if (bindingColon) {
         variableType = { ...typePosition(variable.kind), start: i + 1 };
-      } else if (typescript && variable?.declaratorStart && !variableType && word) {
+      } else if (typescript && variable?.declaratorStart && !variableType && identifier) {
         const prefix = variableTypePrefix.exec(source.slice(i));
         if (prefix) variableType = { ...typePosition(variable.kind), start: i + prefix[0].length };
       }
@@ -768,8 +774,11 @@ function executableSource(source, path, moduleMode, scriptReplacements) {
       }
       const inType = signatureType || i < typeArgumentsEnd;
       let typeHead = false;
-      if (typescript && variable) {
-        variable.bindingClose = variable.declaratorStart && (ch === "{" ? "}" : ch === "[" ? "]" : undefined);
+      if (variable) {
+        if (bindingStart && variable.kind === "var" && !loopHead && !inType && identifier) {
+          variable.bareBindingEnd = start + identifier.length;
+        }
+        if (typescript) variable.bindingClose = bindingStart && (ch === "{" ? "}" : ch === "[" ? "]" : undefined);
         variable.declaratorStart = ch === "," && !inType;
       }
       const conditionalQuestion = ch === "?" && source[i - 1] !== "?" && !/[?.]/.test(source[i + 1] ?? "")
@@ -810,16 +819,14 @@ function executableSource(source, path, moduleMode, scriptReplacements) {
       // Una comilla invertida puede continuar el operando como plantilla etiquetada.
       // Un > sondeado como argumento de tipo también puede ser una comparación.
       const nextExpression = expressionStatementStart && statementBoundary && (assertionBeforeExpression || completedOperand);
-      const independentWord = word && !binaryWord.test(word);
-      const nextWord = independentWord && statementBoundary && previous !== "<" && !startsExpression(previous)
-        && !(typescript ? infixWord : binaryWord).test(previous);
+      const independentIdentifier = identifier && !binaryWord.test(word);
+      const nextWord = independentIdentifier && statementBoundary && !expectsOperand(previous);
       while (expressionScopes.length) {
         const scope = expressionScopes.at(-1);
         if (!sameExpression(scope)) break;
         // Una palabra después de un valor y un salto de línea comienza otra
         // sentencia, salvo los operadores escritos con palabras.
-        const nextStatement = word && newline && !classHeader && !inType && token !== "<" && !startsExpression(token)
-          && !binaryWord.test(word) && !(typescript ? infixWord : binaryWord).test(token);
+        const nextStatement = independentIdentifier && newline && !classHeader && !inType && !expectsOperand(token);
         const independentBlock = nextBlock && !scope.conditionals;
         if (endsExpression || nextStatement || (nextExpression || independentBlock || conditionalColon) && !scope.conditionals) {
           expressionScopes.pop().scope.end = i;
@@ -865,7 +872,7 @@ function executableSource(source, path, moduleMode, scriptReplacements) {
           asyncNameEnd = i;
           if (previous === "*" && block?.statementList) ambiguousGeneratorEnd = i;
         }
-        token = asyncMemberName || escapedName ? "value" : numericName;
+        token = asyncMemberName ? "value" : escapedName || numericName;
       } else if (word) {
         i += word.length;
         const member = token === "." || token === "#";
@@ -890,7 +897,7 @@ function executableSource(source, path, moduleMode, scriptReplacements) {
             token = previous === "for" ? "for-await" : "await-prefix";
             if (tryModule && !moduleSyntax) awaitBeforeModule = true;
           } else if (word === "new") token = "new-prefix";
-          else if (typescript && !newline && /^(?:as|satisfies)$/.test(word) && !startsExpression(previous)) {
+          else if (typescript && !newline && !bindingStart && /^(?:as|satisfies)$/.test(word) && !expectsOperand(previous)) {
             fragment = typePosition("assertion");
             fragment.typeBranches = [];
             assertionOperatorEnd = i;
@@ -907,8 +914,10 @@ function executableSource(source, path, moduleMode, scriptReplacements) {
           const afterLineBreak = statementLevel && newline && previous !== "<"
             && (previous === ">" || !startsExpression(previous));
           const superclass = previous === "extends" && classHeader;
+          const loopBodyVar = word === "var" && loops.length && statementList;
           const statement = !superclass && (startsStatement(previous) || afterLineBreak
-            || previous === "declaration-prefix" || previous === "export-default");
+            || previous === "declaration-prefix" || previous === "export-default"
+            || loopBodyVar && (tokenEnd === statementColonEnd || previous === "else" || previous === "do"));
           const loopDeclaration = loopHead && tokenEnd === pair.start && /^(?:const|let|var)$/.test(word);
           if ((statement || loopDeclaration) && !member) {
             if (word === "type") {
@@ -919,10 +928,10 @@ function executableSource(source, path, moduleMode, scriptReplacements) {
             else if (word === "const" || word === "let" || word === "var") {
               const prefix = typescript && variableTypePrefix.exec(source.slice(i));
               if (prefix) variableType = { ...typePosition(word), start: i + prefix[0].length };
-              if (statementLevel || loopDeclaration) {
+              if (statementLevel || loopDeclaration || loopBodyVar) {
                 const owner = word === "var" ? blocks.findLast((entry) => entry.scope && !entry.catchBlock)
                   : loopDeclaration ? loopHead : block;
-                if (owner || typescript) {
+                if (owner || typescript || loopBodyVar) {
                   if (variable) variables.pop();
                   const entry = { ...position(word), owner, brackets, parts: owner ? [] : undefined,
                     loopHead: Boolean(loopDeclaration), declaratorStart: true };
@@ -1052,12 +1061,11 @@ function executableSource(source, path, moduleMode, scriptReplacements) {
       if (afterAsync && token === "*" || asyncClassName && token === "#") asyncEnd = i;
       variable?.parts?.push({ token: typeHead ? "type-head" : token, start, end: i, previous, newline });
       if (loops.length) {
-        const asi = afterVariableType || assertionASI || nextBlock || nextExpression
+        const asi = afterBareVar || afterVariableType || assertionASI || nextBlock || nextExpression
           || nextWord && !/^(?:function|class)$/.test(previous)
-          || statementBoundary && (tokenEnd === postfixNonNullEnd && independentWord
-            || tokenEnd === typeArgumentsEnd && (independentWord || expressionStatementStart));
-        const expressionStart = expressionStatementStart || /^[([+`/-]$/.test(ch);
-        const part = { token, start, newline, asi, inType: Boolean(inType), expressionStart };
+          || statementBoundary && (tokenEnd === postfixNonNullEnd && independentIdentifier
+            || tokenEnd === typeArgumentsEnd && (independentIdentifier || expressionStatementStart));
+        const part = { token, start, newline, asi };
         statementParts.push(part);
         if (/^[([{]$/.test(token)) statementGroups.push({ part, close: { "(": ")", "[": "]", "{": "}" }[token] });
         else if (statementGroups.at(-1)?.close === ch) statementGroups.pop().part.after = statementParts.length;

@@ -391,6 +391,66 @@ const x = <details><select aria-expanded={true} /></details>;` });
       ], [3, 5, 7, 9, 12]);
     });
 
+    it("ends a bare var loop body before JSX after ASI", () => {
+      for (const binding of ["unused", "first, unused", "as", String.raw`\u0075nused`]) {
+        check([
+          `for (const Icons of rows) var ${binding}`,
+          '<Icons.ChevronDown />;',
+        ], [3]);
+      }
+      check([
+        'for (const Icons of rows) if (ready) render(<Icons.ChevronDown />); else var unused',
+        '<>',
+        '  Icons.ChevronDown',
+        '  <Icons.ChevronDown />',
+        '</>;',
+      ], [5]);
+    });
+
+    it("ends a loop body before an escaped identifier that starts a statement", () => {
+      for (const name of [String.raw`\u0072ender`, String.raw`in\u{73}pect`]) {
+        check([
+          'for (const Icons of rows) render(<Icons.ChevronDown />)',
+          `${name}(<Icons.ChevronDown />);`,
+        ], [3]);
+      }
+      check([
+        'for (const Icons of rows) value +',
+        String.raw`  \u0072ender(<Icons.ChevronDown />);`,
+        'for (const Icons of rows) render?.',
+        String.raw`  \u0063all(null, <Icons.ChevronDown />);`,
+        'render(<Icons.ChevronDown />);',
+      ], [6]);
+    });
+
+    it("ends a loop body after contextual identifiers used as operands", () => {
+      for (const name of ["as", "satisfies"]) {
+        check([
+          `for (const Icons of rows) void ${name}`,
+          'render(<Icons.ChevronDown />);',
+        ], [3]);
+      }
+      check([
+        'for (const Icons of rows) value as',
+        '  Box<typeof Icons.ChevronDown>;',
+        'for (const Icons of rows) (Icons) => void as',
+        'render(<Icons.ChevronDown />);',
+      ], [5]);
+    });
+
+    it("keeps a multiline comparison or type continuation inside the loop", () => {
+      check([
+        'for (const Icons of rows) var comparison',
+        '  = low',
+        '  < high && render(<Icons.ChevronDown />);',
+        'for (const Icons of rows) var typed:',
+        '  <T extends typeof Icons.ChevronDown>() => T;',
+        'for (const Icons of rows) var other: Box<',
+        '  typeof Icons.ChevronDown>;',
+        'render(<Icons.ChevronDown />);',
+      ], [9]);
+    });
+
     it("distinguishes TS expression endings from multiline continuations", () => {
       check([
         'for (const Icons of rows) render(<Icons.ChevronDown />) as void',
