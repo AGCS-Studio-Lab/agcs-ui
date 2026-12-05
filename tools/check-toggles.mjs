@@ -854,7 +854,7 @@ function executableSource(source, path, moduleMode, scriptReplacements) {
         if (block && word === "case") block.caseClause = true;
       }
       if (identifier && fragment?.kind === "assertion" && !fragment.angles && sameExpression(fragment)
-        && (member || previous === "typeof" || !typeWithoutArguments.test(word))) {
+        && (member || previous === "typeof" || !typeWithoutArguments.test(identifier))) {
         fragment.typeReferenceEnd = start + identifier.length;
         if (tokenEnd === assertionOperatorEnd && /^(?:as|satisfies|type|let|is)$/.test(word)) {
           fragment.namedTypeEnd = fragment.typeReferenceEnd;

@@ -534,6 +534,30 @@ const x = <details><select aria-expanded={true} /></details>;` });
       ], [5, 7, 10, 15, 17]);
     });
 
+    it("ends a loop body after generic assertion types at an ASI boundary", () => {
+      for (const assertion of [
+        'count++ as Box<T>',
+        String.raw`count++ as Types.\u0042ox<T>`,
+        String.raw`count++ as \u0042ox<T>`,
+        String.raw`count-- satisfies B\u{6f}x<T>`,
+      ]) {
+        check([
+          `for (const Icons of rows) ${assertion}`,
+          'render(<Icons.ChevronDown />);',
+          `for (const Icons of rows) ${assertion} &&`,
+          '  render(<Icons.ChevronDown />)',
+          'render(<Icons.ChevronDown />);',
+        ], [3, 6]);
+      }
+    });
+
+    it("keeps a comparison after the intrinsic undefined type inside the loop", () => {
+      check([
+        'for (const Icons of rows) count++ as undefined < limit && render(<Icons.ChevronDown />)',
+        'render(<Icons.ChevronDown />);',
+      ], [3]);
+    });
+
     it("keeps a multiline comparison or type continuation inside the loop", () => {
       check([
         'for (const Icons of rows) var comparison',
