@@ -423,6 +423,54 @@ const x = <details><select aria-expanded={true} /></details>;` });
       ], [6]);
     });
 
+    it("uses escaped statement labels for bare vars, typed declarations and nested statements", () => {
+      check([
+        String.raw`for (const Icons of []) \u006cabel: var unused`,
+        '<Icons.ChevronDown />;',
+      ], [3]);
+      check([
+        String.raw`for (const Icons of rows) l\u0061bel: \u0069nner: var unused!: Box<typeof Icons.ChevronDown>`,
+        '<Icons.ChevronDown />;',
+        String.raw`for (const Icons of rows) if (ready) render(<Icons.ChevronDown />); else \u{6c}abel: var unused`,
+        '<Icons.ChevronDown />;',
+        String.raw`for (const Icons of rows) \u006cabel: if (ready)`,
+        '  render(<Icons.ChevronDown />);',
+        'else render(<Icons.ChevronDown />);',
+        'render(<Icons.ChevronDown />);',
+        String.raw`for (const Icons of rows) do \u006cabel: if (ready) render(<Icons.ChevronDown />); else render(<Icons.ChevronDown />);`,
+        'while (render(<Icons.ChevronDown />))',
+        'render(<Icons.ChevronDown />);',
+      ], [3, 5, 9, 12]);
+    });
+
+    it("reads escaped break and continue targets only on the same line", () => {
+      for (const jump of ["break", "continue"]) {
+        check([
+          String.raw`a\u{67}ain: for (const Icons of rows) if (ready) ${jump} \u0061gain;`,
+          'else render(<Icons.ChevronDown />);',
+          'render(<Icons.ChevronDown />);',
+        ], [4]);
+        check([
+          `for (const Icons of rows) ${jump} /* newline`,
+          String.raw`*/ \u006cabel: render(<Icons.ChevronDown />);`,
+        ], [3]);
+      }
+    });
+
+    it("preserves async escaped methods and arrows in labeled blocks", () => {
+      check([
+        'function host(await) {',
+        String.raw`  \u006cabel: {`,
+        String.raw`    const handlers = { async \u0066oo<T>(): Promise<unknown> { return await <div>Icons.ChevronDown</div>; } };`,
+        String.raw`    const make = async \u0078 => await <div>Icons.ChevronDown</div>;`,
+        String.raw`    const different = async Icons\u0041 => await <Icons.ChevronDown />;`,
+        String.raw`    const shadowed = async Ic\u{6f}ns => await <Icons.ChevronDown />;`,
+        '  }',
+        '  render(<Icons.ChevronDown />);',
+        '}',
+      ], [6, 9]);
+    });
+
     it("ends a loop body after contextual identifiers used as operands", () => {
       for (const name of ["as", "satisfies"]) {
         check([
@@ -436,6 +484,54 @@ const x = <details><select aria-expanded={true} /></details>;` });
         'for (const Icons of rows) (Icons) => void as',
         'render(<Icons.ChevronDown />);',
       ], [5]);
+    });
+
+    it("ends prefix updates of contextual identifiers before a separate statement", () => {
+      for (const [operator, name] of [["++", "as"], ["--", "satisfies"]]) {
+        for (const operand of [name, `${name}!`]) {
+          check([
+            `let ${name} = 0;`,
+            `for (const Icons of []) ${operator}${operand}`,
+            'console.log(<Icons.ChevronDown />);',
+          ], [4]);
+        }
+      }
+    });
+
+    it("keeps a prefix update with its operand across newlines", () => {
+      check([
+        'let as = 0;',
+        'for (const Icons of rows) ++ /* newline',
+        '*/ as + render(<Icons.ChevronDown />)',
+        'render(<Icons.ChevronDown />);',
+        'for (const Icons of rows) --',
+        '  { count: render(<Icons.ChevronDown />) }.count',
+        'render(<Icons.ChevronDown />);',
+        '++ /Icons.ChevronDown/.source.length;',
+        '-- <Widget>Icons.ChevronDown</Widget>.count;',
+        'render(<Icons.ChevronDown />);',
+      ], [5, 8, 11]);
+    });
+
+    it("keeps real assertions and expression continuations after updates", () => {
+      check([
+        'let as = 0;',
+        'for (const Icons of rows) ++as as',
+        '  Box<typeof Icons.ChevronDown>',
+        '(render(<Icons.ChevronDown />));',
+        'for (const Icons of rows) count++ as Box<typeof Icons.ChevronDown>',
+        '[render(<Icons.ChevronDown />)];',
+        'for (const Icons of rows) as!-- as',
+        '  Box<typeof Icons.ChevronDown>',
+        '(render(<Icons.ChevronDown />));',
+        'for (const Icons of rows) count++ + render(<Icons.ChevronDown />)',
+        'for (const Icons of rows) count--',
+        '  + render(<Icons.ChevronDown />);',
+        'for (const Icons of rows) count++',
+        '  as + render(<Icons.ChevronDown />);',
+        String.raw`for (const Icons of rows) count++ as Types.\u0042ox<typeof Icons.ChevronDown>`,
+        '[render(<Icons.ChevronDown />)];',
+      ], [5, 7, 10, 15, 17]);
     });
 
     it("keeps a multiline comparison or type continuation inside the loop", () => {
