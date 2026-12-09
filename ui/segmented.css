@@ -1,0 +1,68 @@
+/* AGCS UI — Selector de vista (segmentado) v0.1. Importa después de
+   tokens/colors.css. La opción elegida en tinta con texto en superficie; en
+   hover, las otras toman fondo gris 100 (--grid). 44 px, cambio en 160 ms.
+   Decisión de Max del 09.12.2026 (DRIs #957). */
+.agcs-segmented {
+  display: inline-flex;
+  max-width: 100%;
+  overflow-x: auto;
+  box-sizing: border-box;
+  background: var(--surface);
+  border: 1px solid var(--rule);
+  border-radius: 0;
+}
+.agcs-segmented__option {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 16px;
+  margin: 0;
+  box-sizing: border-box;
+  font: inherit;
+  color: var(--ink);
+  text-decoration: none;
+  background: transparent;
+  border: 0;
+  border-right: 1px solid var(--rule);
+  border-radius: 0;
+  box-shadow: none;
+  cursor: pointer;
+  transition: background-color 160ms cubic-bezier(0.2, 0, 0, 1), color 160ms cubic-bezier(0.2, 0, 0, 1);
+}
+.agcs-segmented__option:last-child {
+  border-right: 0;
+}
+.agcs-segmented__option[aria-selected="true"],
+.agcs-segmented__option[aria-pressed="true"],
+.agcs-segmented__option[aria-current="page"] {
+  color: var(--surface);
+  background: var(--ink);
+  cursor: default;
+}
+/* Hacia adentro, para que el borde del grupo no lo corte. */
+.agcs-segmented__option:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: -3px;
+}
+.agcs-segmented__option[aria-selected="true"]:focus-visible,
+.agcs-segmented__option[aria-pressed="true"]:focus-visible,
+.agcs-segmented__option[aria-current="page"]:focus-visible {
+  outline-color: var(--surface);
+}
+.agcs-segmented__option:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+@media (hover: hover) and (pointer: fine) {
+  .agcs-segmented__option:not([aria-selected="true"]):not([aria-pressed="true"]):not([aria-current="page"]):not(:disabled):hover {
+    background: var(--grid);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .agcs-segmented__option {
+    transition: none;
+  }
+}

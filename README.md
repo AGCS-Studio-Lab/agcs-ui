@@ -28,7 +28,7 @@ y reglas de UX. Donde algo de aquí choque con la marca, se corrige aquí.
 | `src/grid-chart.js` | Geometría de un gráfico de barras alineado con el grid. |
 | `src/color-math.js` | Distancia entre colores, simulación de daltonismo, contraste WCAG y APCA. |
 | `tools/check-palette.mjs` | Prueba toda la paleta. Ningún color cambia sin pasarla. |
-| `tests/` | Pruebas del menú y el disclosure con React 18 y 19, de las reglas de `ui/disclosure.css` y `ui/link.css`, y del tema BPMN (`ui/bpmn/`) (`npm test`). |
+| `tests/` | Pruebas del menú y el disclosure con React 18 y 19, de las reglas de `ui/disclosure.css` y `ui/link.css`, del interruptor y el selector de vista (`ui/switch.css`, `ui/segmented.css`), y del tema BPMN (`ui/bpmn/`) (`npm test`). |
 | `.github/workflows/pruebas.yml` | Corre `npm test` y `npm run check` en cada PR a `main` y en cada push a `main`. |
 | `docs/color.md` | Las reglas de color y las decisiones del 24 de septiembre de 2026. |
 | `docs/grid.md` | Dónde va el grid en una app y las condiciones para ponerlo detrás de un gráfico. |
@@ -36,7 +36,7 @@ y reglas de UX. Donde algo de aquí choque con la marca, se corrige aquí.
 | `SKILL.md` | Instrucciones para agentes: reglas duras y archivos clave. |
 | `preview/` | Tarjetas del panel del design system en Claude Design. |
 | `fonts/` | Las cinco caras que usan las apps, copiadas de agcs-design-system. |
-| `ui/` | Primitivos de marca para copiar en cada app: chevron, footer, stamp de Lab, ícono, el menú y disclosure (`disclosure.jsx` con `disclosure.css`), Select (`select.jsx` con `select.css`), el campo de fecha (`date-field.jsx` con `date-field.css`), los enlaces (`link.css`) y el tema BPMN (`bpmn/`). |
+| `ui/` | Primitivos de marca para copiar en cada app: chevron, footer, stamp de Lab, ícono, el menú y disclosure (`disclosure.jsx` con `disclosure.css`), Select (`select.jsx` con `select.css`), el campo de fecha (`date-field.jsx` con `date-field.css`), el interruptor (`switch.jsx` con `switch.css`), el selector de vista (`segmented.css`), los enlaces (`link.css`) y el tema BPMN (`bpmn/`). |
 | `reference/paleta-dashboards.html` | La página con la que se decidió la paleta: dashboard de muestra, simulación de daltonismo y pruebas. Se abre en el navegador. |
 | `reference/grid-apps.html` | La página con la que se decidió el grid: los cuatro lugares, tres densidades y el gráfico alineado. |
 | `reference/menu-disclosure.html` | La página con la que se decidió el menú y el disclosure: cuándo es cada uno, sus estados y el móvil. |
@@ -301,6 +301,39 @@ import { DateField } from "@/agcs-ui/ui/date-field"; // DRIs: "@agcs-ui/ui/date-
 - El ref llega al campo de texto. `className` va en el contenedor e
   `inputClassName` en el campo.
 
+## Interruptor y selector de vista
+
+Un ajuste que se activa o desactiva usa `Switch`: pista de 52 × 28 px con borde
+de tinta y un cuadrado de 20 px. Activado, la pista va en tinta y el cuadrado a
+la derecha. Sin lime. Lleva escrito su estado, «Activado» o «Desactivado», y el
+cuadrado se mueve en 160 ms. Copia `ui/switch.jsx` y `ui/switch.css`.
+
+```jsx
+import { Switch } from "@/agcs-ui/ui/switch"; // DRIs: "@agcs-ui/ui/switch"
+
+<Switch checked={semanal} onChange={setSemanal} aria-label="Correo semanal de Pulse" />
+```
+
+- Es controlado: `checked` y `onChange(next)`. El nombre va en `aria-label` o
+  `aria-labelledby`; el texto del estado está oculto para el lector de
+  pantalla, que ya lee `aria-checked`.
+- `disabled` lo deja a 0.4. `pending` lo deja sin responder mientras se guarda
+  el cambio anterior. `onLabel` y `offLabel` cambian los textos.
+
+Para elegir una vista entre dos y cinco usa el selector de vista de
+`ui/segmented.css`. La opción elegida va en tinta con texto en superficie; en
+hover, las otras toman fondo gris 100 (`--grid`). Mide 44 px de alto y el
+cambio dura 160 ms. Marca la elegida con `aria-selected="true"` (pestañas),
+`aria-pressed="true"` (botones) o `aria-current="page"` (enlaces que cambian la
+ruta).
+
+```html
+<div class="agcs-segmented" role="tablist" aria-label="Vista">
+  <button class="agcs-segmented__option" role="tab" aria-selected="true">Labs</button>
+  <button class="agcs-segmented__option" role="tab" aria-selected="false">Arquetipos</button>
+</div>
+```
+
 ## Enlaces
 
 Un enlace va en tinta y siempre subrayado. En hover y con el foco usa el lime
@@ -373,5 +406,7 @@ Revisa también el grid. Si algo falla, el cambio no entra.
   Volver, Anterior y Siguiente, botones de ícono (#957 de DRIs).
 - **v0.9 (9 dic 2026):** `DateField`, un solo campo de fecha con calendario
   para todas las apps (#957 de DRIs).
+- **v0.10 (9 dic 2026):** `Switch`, el interruptor en tinta con su estado
+  escrito, y el selector de vista con gris 100 en hover (#957 de DRIs).
 - **Pendiente:** tipografía de pantalla, espaciado, el resto de los componentes
   y pantallas base.
