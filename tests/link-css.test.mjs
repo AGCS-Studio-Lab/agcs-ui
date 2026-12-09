@@ -1,6 +1,6 @@
-// Reglas de los enlaces (D14, 15.10.2026): en tinta y subrayados, nunca
-// azules; en hover y foco, el lime. Revisa ui/link.css y sus roles en
-// tokens/colors.css.
+// Reglas de los enlaces (D14, 15.10.2026; hover del 09.12.2026): en tinta y
+// subrayados, nunca azules; en hover y foco, fondo invertido sin lime y un
+// cambio de 160 ms. Revisa ui/link.css y sus roles en tokens/colors.css.
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { describe, it } from "node:test";
@@ -36,14 +36,20 @@ describe("roles de enlace en tokens/colors.css", () => {
     }
   });
 
-  it("uses a lime band with ink text on light", () => {
-    assert.equal(role("light", "link-hover-bg"), "var(--agcs-lime)");
-    assert.equal(role("light", "link-hover-ink"), "var(--agcs-obsidian)");
+  it("inverts to ink with white text on light", () => {
+    assert.equal(role("light", "link-hover-bg"), "var(--agcs-carbon)");
+    assert.equal(role("light", "link-hover-ink"), "var(--agcs-paper)");
   });
 
-  it("turns the text lime on dark, without a band", () => {
-    assert.equal(role("dark", "link-hover-bg"), "transparent");
-    assert.equal(role("dark", "link-hover-ink"), "var(--agcs-lime)");
+  it("inverts to white with black text on dark", () => {
+    assert.equal(role("dark", "link-hover-bg"), "var(--agcs-paper)");
+    assert.equal(role("dark", "link-hover-ink"), "var(--agcs-obsidian)");
+  });
+
+  it("never uses lime", () => {
+    for (const [, value] of colors.matchAll(/--link-hover-(?:bg|ink):\s*([^;]+);/g)) {
+      assert.doesNotMatch(value, /lime/, `el hover del enlace no lleva lime: ${value}`);
+    }
   });
 });
 
@@ -85,7 +91,16 @@ describe("ui/link.css", () => {
   });
 
   it("never rounds, shadows or fades on hover", () => {
-    assert.doesNotMatch(css, /border-radius|box-shadow|transition/);
+    assert.doesNotMatch(css, /border-radius|box-shadow/);
     assert.doesNotMatch(block(css, ".agcs-link:hover"), /opacity/);
+  });
+
+  it("changes in 160 ms, and instantly with reduced motion", () => {
+    const rest = block(css, ".agcs-link");
+    assert.match(rest, /background-size 160ms cubic-bezier\(0\.2, 0, 0, 1\)/);
+    assert.match(rest, /color 160ms cubic-bezier\(0\.2, 0, 0, 1\)/);
+    const reduced = css.indexOf("@media (prefers-reduced-motion: reduce)");
+    assert.notEqual(reduced, -1);
+    assert.match(css.slice(reduced), /\.agcs-link \{\s*transition: none;/);
   });
 });
