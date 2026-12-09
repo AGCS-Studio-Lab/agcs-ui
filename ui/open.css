@@ -1,0 +1,145 @@
+/* AGCS UI — Fila o tarjeta que abre algo v0.1. Importa después de
+   tokens/colors.css.
+
+   `.agcs-open` en el <a>, el Link del router o el <button> que ocupa toda la
+   fila o la tarjeta. En hover y foco se invierte entera, como el ítem del menú
+   lateral (`.agcs-menu__item`): fondo de tinta y texto en superficie. En modo
+   oscuro, fondo Paper y texto Carbon. Decisión de Max del 09.12.2026 (DRIs
+   #957, ux-rules.md §6).
+
+   La inversión cambia los roles dentro del elemento, así que lo de adentro que
+   use roles (`text-ink-2`, `border-rule`, `--chart-rest`, enlaces) se lee sobre
+   el fondo nuevo sin clases extra. Los estados (`--state-*`) y el lime
+   (`--highlight`) conservan su color. Lo que use un gris fijo (`gray-*`) no
+   cambia: dentro de una fila que abre algo, usa roles.
+
+   Es instantánea, como el menú: si el fondo se animara, el texto de adentro
+   cambiaría antes y quedaría un momento sin contraste. El chevron, si lo hay,
+   queda quieto a la derecha.
+
+   Sobre fondo de tinta valen los roles del modo oscuro, con dos cambios:
+   la superficie es Carbon (la tinta del modo claro) y la línea es gris 700,
+   porque gris 800 no se ve sobre Carbon. Sobre Paper, en modo oscuro, valen
+   los roles del modo claro. tests/open-css.test.mjs los compara con
+   tokens/colors.css. */
+.agcs-open {
+  cursor: pointer;
+}
+
+.agcs-open:focus-visible {
+  --surface:    var(--agcs-carbon);
+  --surface-2:  var(--agcs-obsidian);
+  --ink:        var(--agcs-paper);
+  --ink-2:      var(--agcs-gray-300);
+  --ink-3:      var(--agcs-gray-500);
+  --rule:       var(--agcs-gray-700);
+  --grid:       var(--agcs-obsidian);
+  --baseline:   var(--agcs-gray-500);
+  --highlight-edge: var(--agcs-lime);
+  --field-edge:     var(--agcs-gray-500);
+  --chart-rest:     var(--agcs-gray-600);
+  --text-error:     var(--agcs-risk);
+  --text-info:      var(--agcs-data);
+  --text-link:      var(--agcs-paper);
+  --link-hover-bg:  transparent;
+  --link-hover-ink: var(--agcs-lime);
+  --series-1: var(--agcs-series-1-dark);
+  --series-2: var(--agcs-series-2-dark);
+  --series-3: var(--agcs-series-3-dark);
+  --series-4: var(--agcs-series-4-dark);
+  --series-5: var(--agcs-series-5-dark);
+  --series-6: var(--agcs-series-6-dark);
+  --series-7: var(--agcs-series-7-dark);
+  --series-other: var(--agcs-series-other-dark);
+  color: var(--ink);
+  background-color: var(--surface);
+  outline: 2px solid var(--ink);
+  outline-offset: -4px;
+}
+
+.dark .agcs-open:focus-visible,
+[data-mode="dark"] .agcs-open:focus-visible {
+  --surface:    var(--agcs-paper);
+  --surface-2:  var(--agcs-gray-50);
+  --ink:        var(--agcs-carbon);
+  --ink-2:      var(--agcs-gray-700);
+  --ink-3:      var(--agcs-gray-600);
+  --rule:       var(--agcs-mist);
+  --grid:       var(--agcs-gray-100);
+  --baseline:   var(--agcs-carbon);
+  --highlight-edge: var(--agcs-obsidian);
+  --field-edge:     var(--agcs-gray-600);
+  --chart-rest:     var(--agcs-carbon);
+  --text-error:     var(--agcs-red-text);
+  --text-info:      var(--agcs-blue-text);
+  --text-link:      var(--agcs-carbon);
+  --link-hover-bg:  var(--agcs-lime);
+  --link-hover-ink: var(--agcs-obsidian);
+  --series-1: var(--agcs-series-1-light);
+  --series-2: var(--agcs-series-2-light);
+  --series-3: var(--agcs-series-3-light);
+  --series-4: var(--agcs-series-4-light);
+  --series-5: var(--agcs-series-5-light);
+  --series-6: var(--agcs-series-6-light);
+  --series-7: var(--agcs-series-7-light);
+  --series-other: var(--agcs-series-other-light);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .agcs-open:hover {
+    --surface:    var(--agcs-carbon);
+    --surface-2:  var(--agcs-obsidian);
+    --ink:        var(--agcs-paper);
+    --ink-2:      var(--agcs-gray-300);
+    --ink-3:      var(--agcs-gray-500);
+    --rule:       var(--agcs-gray-700);
+    --grid:       var(--agcs-obsidian);
+    --baseline:   var(--agcs-gray-500);
+    --highlight-edge: var(--agcs-lime);
+    --field-edge:     var(--agcs-gray-500);
+    --chart-rest:     var(--agcs-gray-600);
+    --text-error:     var(--agcs-risk);
+    --text-info:      var(--agcs-data);
+    --text-link:      var(--agcs-paper);
+    --link-hover-bg:  transparent;
+    --link-hover-ink: var(--agcs-lime);
+    --series-1: var(--agcs-series-1-dark);
+    --series-2: var(--agcs-series-2-dark);
+    --series-3: var(--agcs-series-3-dark);
+    --series-4: var(--agcs-series-4-dark);
+    --series-5: var(--agcs-series-5-dark);
+    --series-6: var(--agcs-series-6-dark);
+    --series-7: var(--agcs-series-7-dark);
+    --series-other: var(--agcs-series-other-dark);
+    color: var(--ink);
+    background-color: var(--surface);
+  }
+
+  .dark .agcs-open:hover,
+  [data-mode="dark"] .agcs-open:hover {
+    --surface:    var(--agcs-paper);
+    --surface-2:  var(--agcs-gray-50);
+    --ink:        var(--agcs-carbon);
+    --ink-2:      var(--agcs-gray-700);
+    --ink-3:      var(--agcs-gray-600);
+    --rule:       var(--agcs-mist);
+    --grid:       var(--agcs-gray-100);
+    --baseline:   var(--agcs-carbon);
+    --highlight-edge: var(--agcs-obsidian);
+    --field-edge:     var(--agcs-gray-600);
+    --chart-rest:     var(--agcs-carbon);
+    --text-error:     var(--agcs-red-text);
+    --text-info:      var(--agcs-blue-text);
+    --text-link:      var(--agcs-carbon);
+    --link-hover-bg:  var(--agcs-lime);
+    --link-hover-ink: var(--agcs-obsidian);
+    --series-1: var(--agcs-series-1-light);
+    --series-2: var(--agcs-series-2-light);
+    --series-3: var(--agcs-series-3-light);
+    --series-4: var(--agcs-series-4-light);
+    --series-5: var(--agcs-series-5-light);
+    --series-6: var(--agcs-series-6-light);
+    --series-7: var(--agcs-series-7-light);
+    --series-other: var(--agcs-series-other-light);
+  }
+}

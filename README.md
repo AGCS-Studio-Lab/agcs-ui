@@ -28,7 +28,7 @@ y reglas de UX. Donde algo de aquí choque con la marca, se corrige aquí.
 | `src/grid-chart.js` | Geometría de un gráfico de barras alineado con el grid. |
 | `src/color-math.js` | Distancia entre colores, simulación de daltonismo, contraste WCAG y APCA. |
 | `tools/check-palette.mjs` | Prueba toda la paleta. Ningún color cambia sin pasarla. |
-| `tests/` | Pruebas del menú y el disclosure con React 18 y 19, de las reglas de `ui/disclosure.css` y `ui/link.css`, del interruptor y el selector de vista (`ui/switch.css`, `ui/segmented.css`), y del tema BPMN (`ui/bpmn/`) (`npm test`). |
+| `tests/` | Pruebas del menú y el disclosure con React 18 y 19, de las reglas de `ui/disclosure.css` y `ui/link.css`, del interruptor y el selector de vista (`ui/switch.css`, `ui/segmented.css`), de la fila que abre algo (`ui/open.css`), y del tema BPMN (`ui/bpmn/`) (`npm test`). |
 | `.github/workflows/pruebas.yml` | Corre `npm test` y `npm run check` en cada PR a `main` y en cada push a `main`. |
 | `docs/color.md` | Las reglas de color y las decisiones del 24 de septiembre de 2026. |
 | `docs/grid.md` | Dónde va el grid en una app y las condiciones para ponerlo detrás de un gráfico. |
@@ -36,7 +36,7 @@ y reglas de UX. Donde algo de aquí choque con la marca, se corrige aquí.
 | `SKILL.md` | Instrucciones para agentes: reglas duras y archivos clave. |
 | `preview/` | Tarjetas del panel del design system en Claude Design. |
 | `fonts/` | Las cinco caras que usan las apps, copiadas de agcs-design-system. |
-| `ui/` | Primitivos de marca para copiar en cada app: chevron, footer, stamp de Lab, ícono, el menú y disclosure (`disclosure.jsx` con `disclosure.css`), Select (`select.jsx` con `select.css`), el campo de fecha (`date-field.jsx` con `date-field.css`), el interruptor (`switch.jsx` con `switch.css`), el selector de vista (`segmented.css`), los enlaces (`link.css`) y el tema BPMN (`bpmn/`). |
+| `ui/` | Primitivos de marca para copiar en cada app: chevron, footer, stamp de Lab, ícono, el menú y disclosure (`disclosure.jsx` con `disclosure.css`), Select (`select.jsx` con `select.css`), el campo de fecha (`date-field.jsx` con `date-field.css`), el interruptor (`switch.jsx` con `switch.css`), el selector de vista (`segmented.css`), la fila o tarjeta que abre algo (`open.css`), los enlaces (`link.css`) y el tema BPMN (`bpmn/`). |
 | `reference/paleta-dashboards.html` | La página con la que se decidió la paleta: dashboard de muestra, simulación de daltonismo y pruebas. Se abre en el navegador. |
 | `reference/grid-apps.html` | La página con la que se decidió el grid: los cuatro lugares, tres densidades y el gráfico alineado. |
 | `reference/menu-disclosure.html` | La página con la que se decidió el menú y el disclosure: cuándo es cada uno, sus estados y el móvil. |
@@ -334,6 +334,28 @@ ruta).
 </div>
 ```
 
+## Fila o tarjeta que abre algo
+
+Una fila de lista o una tarjeta que lleva a otra página lleva `.agcs-open` de
+`ui/open.css` en el `<a>`, el Link del router o el `<button>` que la ocupa
+entera. En hover y con el foco se invierte entera, como el ítem del menú
+lateral: fondo de tinta y texto en superficie (en modo oscuro, fondo Paper y
+texto Carbon). El chevron queda quieto a la derecha.
+
+```jsx
+<Link to={url} className="agcs-open grid gap-2 px-2 py-3">…</Link>
+```
+
+- La inversión cambia los roles dentro del elemento: lo que use `text-ink-2`,
+  `border-rule`, `--chart-rest` o un enlace se lee sobre el fondo nuevo sin
+  clases extra. Lo que use un gris fijo (`gray-*`) no cambia, así que adentro
+  van roles.
+- Los estados (On-track, En riesgo) y el lime conservan su color.
+- Es instantánea, como el menú: si el fondo se animara, el texto cambiaría antes
+  y quedaría un momento sin contraste.
+- Deja padding dentro para que el texto no toque el borde invertido. En una
+  lista sin padding lateral, `-mx-2 px-2` mantiene el texto alineado.
+
 ## Enlaces
 
 Un enlace va en tinta y siempre subrayado. En hover y con el foco usa el lime
@@ -408,5 +430,7 @@ Revisa también el grid. Si algo falla, el cambio no entra.
   para todas las apps (#957 de DRIs).
 - **v0.10 (9 dic 2026):** `Switch`, el interruptor en tinta con su estado
   escrito, y el selector de vista con gris 100 en hover (#957 de DRIs).
+- **v0.11 (9 dic 2026):** `.agcs-open`, la fila o tarjeta que abre algo, que
+  se invierte entera en hover y foco (#957 de DRIs).
 - **Pendiente:** tipografía de pantalla, espaciado, el resto de los componentes
   y pantallas base.
