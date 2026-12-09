@@ -232,7 +232,7 @@ export const DateField = forwardRef(
         : panelRef.current?.querySelector('.agcs-date__day[tabindex="0"]');
       if (target instanceof HTMLElement) target.focus();
       // Un mes sin días elegibles deja el foco en el título.
-      else panelRef.current?.querySelector(".agcs-date__title")?.focus();
+      else /** @type {HTMLElement | null} */ (panelRef.current?.querySelector(".agcs-date__title"))?.focus();
     });
 
     // La capa superior (popover) evita que un diálogo o un overflow recorte el calendario.
