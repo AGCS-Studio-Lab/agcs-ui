@@ -89,6 +89,11 @@ describe("check-motion: lectura del código", () => {
   it("plantillas anidadas dentro de ${}", () => {
     assert.deepEqual(rules("const c = `a ${`b ${x} hover:y`} duration-75`;"), [[1, "hover-class"], [1, "duration-class"]]);
   });
+  it("en HTML, un cierre de script con espacios o atributos no oculta el resto", () => {
+    const html = '<script type="module">const a = 1;</script\t\n bar>\n<a class="hover:x">\n<!-- x --!>\n<b class="duration-75">';
+    assert.deepEqual(rules(html, "index.html"), [[3, "hover-class"], [5, "duration-class"]]);
+    assert.deepEqual(rules('<script>const s = "</scripts hover:x";</script>', "index.html"), [[1, "hover-class"]]);
+  });
   it("en HTML revisa class y scripts, no comentarios", () => {
     const html = '<!-- <a class="hover:x"> -->\n<a class="hover:opacity-70 transition">\n<script>const s = "duration-200";</script>';
     assert.deepEqual(rules(html, "index.html"), [[2, "hover-class"], [2, "transition-class"], [3, "duration-class"]]);

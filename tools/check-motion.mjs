@@ -141,12 +141,49 @@ function scanScript(source, offset, add) {
   }
 }
 
+/** Fin de una etiqueta: el primer > después de `from`, o el final del texto. */
+function tagEnd(source, from) {
+  const end = source.indexOf(">", from);
+  return end < 0 ? source.length : end + 1;
+}
+
+/**
+ * Recorre el HTML sin expresiones regulares sobre etiquetas: los comentarios
+ * terminan en el primer --> (o --!>), un script en el primer </script
+ * seguido de espacio, / o >, como en el tokenizador de HTML.
+ */
 function scanHtml(source, add) {
-  for (const match of source.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script\s*>/gi)) {
-    scanScript(match[1], match.index + match[0].indexOf(">") + 1, add);
+  const lower = source.toLowerCase();
+  const blank = (text, from, to) => text.slice(0, from) + " ".repeat(to - from) + text.slice(to);
+  let markup = source;
+  let i = 0;
+  while (i < source.length) {
+    const comment = lower.indexOf("<!--", i);
+    const script = lower.indexOf("<script", i);
+    if (comment < 0 && script < 0) break;
+    if (comment >= 0 && (script < 0 || comment < script)) {
+      const ends = [lower.indexOf("-->", comment + 4), lower.indexOf("--!>", comment + 4)].filter((at) => at >= 0);
+      const end = ends.length ? Math.min(...ends) + (lower[Math.min(...ends) + 2] === "!" ? 4 : 3) : source.length;
+      markup = blank(markup, comment, end);
+      i = end;
+      continue;
+    }
+    if (!/[\s/>]/.test(lower[script + 7] ?? ">")) { i = script + 7; continue; }
+    const body = tagEnd(lower, script);
+    let close = body;
+    for (;;) {
+      close = lower.indexOf("</script", close);
+      if (close < 0 || /[\s/>]/.test(lower[close + 8] ?? ">")) break;
+      close += 8;
+    }
+    const stop = close < 0 ? source.length : close;
+    scanScript(source.slice(body, stop), body, add);
+    const end = close < 0 ? source.length : tagEnd(lower, close);
+    markup = blank(markup, script, end);
+    i = end;
   }
-  const markup = source.replace(/<script\b[^>]*>[\s\S]*?<\/script\s*>|<!--[\s\S]*?-->/gi, (m) => " ".repeat(m.length));
-  for (const match of markup.matchAll(/\sclass\s*=\s*(?:"([^"]*)"|'([^']*)')/gi)) {
+  const attribute = /\sclass\s*=\s*(?:"([^"]*)"|'([^']*)')/gi;
+  for (const match of markup.matchAll(attribute)) {
     const value = match[1] ?? match[2];
     checkText(value, match.index + match[0].length - value.length - 1, add);
   }
