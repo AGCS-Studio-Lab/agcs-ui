@@ -243,7 +243,8 @@ export const DateField = forwardRef(
       panel.setAttribute("popover", "manual");
       panel.dataset.layer = "top";
       panel.showPopover();
-      const reposition = (/** @type {Event | undefined} */ event) => {
+      /** @param {Event} [event] */
+      const reposition = (event) => {
         // Desplazarse dentro del calendario no lo mueve.
         if (event?.target instanceof Node && panel.contains(event.target)) return;
         const rect = field.getBoundingClientRect();
