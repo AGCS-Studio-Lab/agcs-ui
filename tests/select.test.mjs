@@ -738,6 +738,65 @@ for (const version of REACT_VERSIONS) {
         assert.equal(shown, hidden); assert.equal(panel.hasAttribute("popover"), false);
       } finally { view.unmount(); delete proto.showPopover; delete proto.hidePopover; }
     });
+    it("multiple: marks several options, keeps the list open and summarizes the field", () => {
+      const choices = [{ value: "a", label: "Ana" }, { value: "b", label: "Beto", disabled: true },
+        { value: "c", label: "Carla" }, { value: "d", label: "Dani" }, { value: "e", label: "Eva" }];
+      const calls = [];
+      const view = mount(lib, lib.createElement("form", null, lib.createElement(lib.Select,
+        { options: choices, multiple: true, name: "gente", defaultValue: ["c"], "aria-label": "Participantes",
+          onChange: (...args) => calls.push(args) })));
+      const input = view.$('[role="combobox"]');
+      const rows = () => [...document.querySelectorAll('[role="option"]')];
+      assert.equal(input.value, "Carla");
+      assert.deepEqual(new window.FormData(view.$("form")).getAll("gente"), ["c"]);
+      view.act(() => input.click());
+      const panel = view.$('[role="listbox"]');
+      assert.equal(panel.getAttribute("aria-multiselectable"), "true");
+      assert.equal(document.querySelectorAll('[role="option"] .agcs-select__check').length, 5);
+      // Clic en Ana: se marca y la lista sigue abierta.
+      view.act(() => rows()[0].click());
+      assert.equal(input.getAttribute("aria-expanded"), "true");
+      assert.deepEqual(calls.at(-1)[0], ["a", "c"]);
+      assert.deepEqual(calls.at(-1)[1].map((option) => option.label), ["Ana", "Carla"]);
+      // Una opción deshabilitada no cambia nada; Enter marca la fila activa.
+      view.act(() => rows()[1].click());
+      assert.equal(calls.length, 1);
+      view.act(() => keyDown(input, "End"));
+      view.act(() => keyDown(input, "Enter"));
+      assert.deepEqual(calls.at(-1)[0], ["a", "c", "e"]);
+      assert.deepEqual(rows().map((row) => row.getAttribute("aria-selected")),
+        ["true", "false", "true", "false", "true"]);
+      // Volver a marcar quita la opción.
+      view.act(() => rows()[2].click());
+      assert.deepEqual(calls.at(-1)[0], ["a", "e"]);
+      view.act(() => keyDown(input, "Escape"));
+      assert.equal(input.getAttribute("aria-expanded"), "false");
+      assert.equal(input.value, "Ana, Eva");
+      assert.deepEqual(new window.FormData(view.$("form")).getAll("gente"), ["a", "e"]);
+      view.unmount();
+    });
+    it("multiple: controlled value, summary of more than two and values outside the options", () => {
+      const choices = [{ value: 1, label: "Ana" }, { value: 2, label: "Beto" }, { value: 3, label: "Carla" }];
+      const calls = [];
+      const view = render({ options: choices, multiple: true, value: [3, 1, 2, 9], onChange: (...args) => calls.push(args) });
+      const input = view.$('[role="combobox"]');
+      assert.equal(input.value, "Carla, Ana y 2 más");
+      view.act(() => input.click());
+      view.act(() => document.querySelectorAll('[role="option"]')[1].click());
+      // El orden sigue la lista; el valor que ya no está en ella queda al final.
+      assert.deepEqual(calls[0][0], ["1", "3", "9"]);
+      assert.equal(calls[0][1][2], null);
+      assert.equal(input.getAttribute("aria-expanded"), "true");
+      view.unmount();
+      const custom = render({ options: choices, multiple: true, value: [], placeholder: "Sin participantes",
+        summary: (chosen) => `${chosen.length} personas` });
+      assert.equal(custom.$("input").value, "0 personas");
+      custom.unmount();
+      const empty = render({ options: choices, multiple: true, value: null, placeholder: "Sin participantes" });
+      assert.equal(empty.$("input").value, "");
+      assert.equal(empty.$("input").placeholder, "Sin participantes");
+      empty.unmount();
+    });
     it("falls back without Popover API and emits no React warnings", () => {
       const warnings = [];
       const original = console.error;

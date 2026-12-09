@@ -224,7 +224,14 @@ import { Select } from "@/agcs-ui/ui/select"; // DRIs: "@agcs-ui/ui/select"
   `name` genera un input oculto para `FormData`; disabled no se envía.
 - Cada opción lleva `value`, `label` de texto y, si hace falta, `disabled` y
   `hint`. Para migrar `SearchSelect`, convierte `description` en `hint`.
-  No hay grupos ni selección múltiple: el inventario de las apps no los usa.
+  No hay grupos.
+- `multiple` elige varias opciones (Participantes de un Proyecto en DRIs,
+  #957): `value` es una lista y `onChange(values, options)` llega en cada
+  marca, en el orden de la lista. La lista queda abierta para marcar la
+  siguiente; cada opción lleva una casilla de 16 px que, marcada, va en tinta.
+  El campo resume lo elegido («Ana, Beto y 2 más»); `summary(chosen, values)`
+  cambia ese texto. `name` envía un input oculto por valor. Sin `emptyLabel`
+  ni `freeText`. Guardar al marcar o con un botón lo decide la app.
 - `onCreate(text)` ofrece `Crear «texto»` cuando no existe esa etiqueta;
   `createLabel(text)` cambia el texto. La app guarda la entidad y actualiza
   `options` y `value`. Para CTG, convierte `{id,name}` a `{value:id,label:name}`;
