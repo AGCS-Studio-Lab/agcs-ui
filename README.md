@@ -344,7 +344,6 @@ Una acción es un botón, no un enlace. Las clases están en `ui/button.css`:
 | `.agcs-button--primary` | Principal, en tinta con texto en superficie. Uno por grupo, nunca en lime. |
 | `.agcs-button--icon` | Botón de ícono de 44 × 44. Anterior, Siguiente, y Editar o Quitar en una fila que se repite. |
 | `.agcs-button--ghost` | Sin borde, para un ícono dentro de una fila. |
-| `.agcs-button--sm` | 36 px de alto en una barra densa. El ícono sigue en 44. |
 
 ```html
 <button class="agcs-button agcs-button--primary" type="submit">Guardar</button>
@@ -353,6 +352,7 @@ Una acción es un botón, no un enlace. Las clases están en `ui/button.css`:
 <a class="agcs-button" href="/labs">← Incubation Labs</a>
 ```
 
+- Todos miden 44 px de alto; no hay tamaño chico.
 - Hover: opacidad 0.7 en 160 ms, solo con puntero fino. Deshabilitado
   (`disabled` o `aria-disabled="true"`): 0.4.
 - El botón de ícono lleva `aria-label`. Con `data-tip` (el mismo texto) muestra

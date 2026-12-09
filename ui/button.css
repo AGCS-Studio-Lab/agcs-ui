@@ -13,7 +13,8 @@
      nombre corto del destino («← Incubation Labs»).
 
    `.agcs-button--ghost` quita el borde (botón de ícono dentro de una fila que
-   se repite). `.agcs-button--sm` baja a 36 px de alto; el ícono sigue en 44.
+   se repite). Todos los botones miden 44 px de alto: no hay tamaño chico
+   (Max, 09.12.2026).
 
    Hover: opacidad 0.7 en 160 ms, solo con puntero fino; el tooltip se atenúa
    con el botón. Deshabilitado (`disabled` o `aria-disabled="true"`): 0.4 y
@@ -50,10 +51,6 @@
 .agcs-button--ghost {
   background: transparent;
   border-color: transparent;
-}
-.agcs-button--sm {
-  min-height: 36px;
-  padding: 0 12px;
 }
 .agcs-button--icon {
   width: 44px;

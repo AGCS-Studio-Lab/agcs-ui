@@ -30,10 +30,13 @@ describe("ui/button.css", () => {
     const primary = block(".agcs-button--primary");
     assert.match(primary, /color: var\(--surface\);[\s\S]*background: var\(--ink\);[\s\S]*border-color: var\(--ink\);/);
   });
-  it("botón de ícono de 44 × 44, también en tamaño chico", () => {
+  it("botón de ícono de 44 × 44", () => {
     const icon = block(".agcs-button--icon");
     assert.match(icon, /width: 44px;[\s\S]*min-height: 44px;[\s\S]*padding: 0;/);
-    assert.ok(css.indexOf(".agcs-button--icon {") > css.indexOf(".agcs-button--sm {"), "el ícono gana al tamaño chico");
+  });
+  it("un solo alto: sin tamaño chico ni min-height distinto de 44 px", () => {
+    assert.doesNotMatch(css, /--sm/);
+    for (const [, value] of css.matchAll(/min-height:\s*([^;]+);/g)) assert.equal(value, "44px");
   });
   it("hover a 0.7 en 160 ms solo con puntero fino; deshabilitado a 0.4", () => {
     assert.match(block(".agcs-button"), /transition: opacity 160ms cubic-bezier\(0\.2, 0, 0, 1\);/);
