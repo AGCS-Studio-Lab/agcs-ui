@@ -36,6 +36,7 @@ export async function loadWith(version) {
       contents: [
         `export * from ${JSON.stringify(join(root, "ui/disclosure.jsx"))};`,
         `export * from ${JSON.stringify(join(root, "ui/select.jsx"))};`,
+        `export * from ${JSON.stringify(join(root, "ui/date-field.jsx"))};`,
         `export { createElement, act, useState } from "react";`,
         `export { createRoot } from "react-dom/client";`,
       ].join("\n"),

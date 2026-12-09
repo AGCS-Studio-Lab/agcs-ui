@@ -36,7 +36,7 @@ y reglas de UX. Donde algo de aquí choque con la marca, se corrige aquí.
 | `SKILL.md` | Instrucciones para agentes: reglas duras y archivos clave. |
 | `preview/` | Tarjetas del panel del design system en Claude Design. |
 | `fonts/` | Las cinco caras que usan las apps, copiadas de agcs-design-system. |
-| `ui/` | Primitivos de marca para copiar en cada app: chevron, footer, stamp de Lab, ícono, el menú y disclosure (`disclosure.jsx` con `disclosure.css`), Select (`select.jsx` con `select.css`), los enlaces (`link.css`) y el tema BPMN (`bpmn/`). |
+| `ui/` | Primitivos de marca para copiar en cada app: chevron, footer, stamp de Lab, ícono, el menú y disclosure (`disclosure.jsx` con `disclosure.css`), Select (`select.jsx` con `select.css`), el campo de fecha (`date-field.jsx` con `date-field.css`), los enlaces (`link.css`) y el tema BPMN (`bpmn/`). |
 | `reference/paleta-dashboards.html` | La página con la que se decidió la paleta: dashboard de muestra, simulación de daltonismo y pruebas. Se abre en el navegador. |
 | `reference/grid-apps.html` | La página con la que se decidió el grid: los cuatro lugares, tres densidades y el gráfico alineado. |
 | `reference/menu-disclosure.html` | La página con la que se decidió el menú y el disclosure: cuándo es cada uno, sus estados y el móvil. |
@@ -275,6 +275,32 @@ no sustituye la revisión de wrappers ni de imports construidos dinámicamente.
 El [mapa de migración](docs/select-migration.md) enumera cada uso de los
 checkouts de DRIs y Forward y las adaptaciones que conserva cada app.
 
+## Fecha
+
+Usa `DateField` para todas las fechas. Se escribe dd/mm/aaaa o se elige en el
+calendario: en español, semana desde el lunes, día elegido en tinta y hoy con
+borde de tinta. El nombre del mes abre la vista de meses y las flechas cambian
+de mes o de año; abajo, «Borrar» y «Hoy». Nunca `<input type="date">` ni el
+calendario del navegador. Copia `ui/date-field.jsx` y `ui/date-field.css`;
+importa el CSS después de `tokens/colors.css`.
+
+```jsx
+import { DateField } from "@/agcs-ui/ui/date-field"; // DRIs: "@agcs-ui/ui/date-field"
+
+<DateField id="plazo" name="plazo" value={plazo} onChange={setPlazo} min="2026-01-01" required />
+```
+
+- El valor es `aaaa-mm-dd`, como el input nativo: `value` y `onChange(value)`, o
+  `defaultValue` con `name` para un formulario. Una fecha incompleta o que no
+  existe vale `""` y deja el campo inválido con su mensaje.
+- `min` y `max` deshabilitan los días de fuera y avisan si se escriben.
+- El calendario abre en la capa superior, como la lista de Select. Teclado: las
+  flechas mueven el día, Re Pág y Av Pág el mes (con Mayús, el año), Inicio y
+  Fin la semana, Escape cierra y devuelve el foco al campo. Alt + flecha abajo
+  abre desde el campo.
+- El ref llega al campo de texto. `className` va en el contenedor e
+  `inputClassName` en el campo.
+
 ## Enlaces
 
 Un enlace va en tinta y siempre subrayado. En hover y con el foco usa el lime
@@ -345,5 +371,7 @@ Revisa también el grid. Si algo falla, el cambio no entra.
 - **v0.8 (9 dic 2026):** la banda lime de los enlaces entra en 160 ms. Solo
   un texto que lleva a otra página es un enlace: las acciones son botones y
   Volver, Anterior y Siguiente, botones de ícono (#957 de DRIs).
+- **v0.9 (9 dic 2026):** `DateField`, un solo campo de fecha con calendario
+  para todas las apps (#957 de DRIs).
 - **Pendiente:** tipografía de pantalla, espaciado, el resto de los componentes
   y pantallas base.
