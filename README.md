@@ -28,7 +28,7 @@ y reglas de UX. Donde algo de aquí choque con la marca, se corrige aquí.
 | `src/grid-chart.js` | Geometría de un gráfico de barras alineado con el grid. |
 | `src/color-math.js` | Distancia entre colores, simulación de daltonismo, contraste WCAG y APCA. |
 | `tools/check-palette.mjs` | Prueba toda la paleta. Ningún color cambia sin pasarla. |
-| `tests/` | Pruebas del menú y el disclosure con React 18 y 19, de las reglas de `ui/disclosure.css` y `ui/link.css`, del interruptor y el selector de vista (`ui/switch.css`, `ui/segmented.css`), de la fila que abre algo (`ui/open.css`), y del tema BPMN (`ui/bpmn/`) (`npm test`). |
+| `tests/` | Pruebas del menú y el disclosure con React 18 y 19, de las reglas de `ui/disclosure.css` y `ui/link.css`, del interruptor y el selector de vista (`ui/switch.css`, `ui/segmented.css`), de la fila que abre algo (`ui/open.css`), de los botones (`ui/button.css`), y del tema BPMN (`ui/bpmn/`) (`npm test`). |
 | `.github/workflows/pruebas.yml` | Corre `npm test` y `npm run check` en cada PR a `main` y en cada push a `main`. |
 | `docs/color.md` | Las reglas de color y las decisiones del 24 de septiembre de 2026. |
 | `docs/grid.md` | Dónde va el grid en una app y las condiciones para ponerlo detrás de un gráfico. |
@@ -36,7 +36,7 @@ y reglas de UX. Donde algo de aquí choque con la marca, se corrige aquí.
 | `SKILL.md` | Instrucciones para agentes: reglas duras y archivos clave. |
 | `preview/` | Tarjetas del panel del design system en Claude Design. |
 | `fonts/` | Las cinco caras que usan las apps, copiadas de agcs-design-system. |
-| `ui/` | Primitivos de marca para copiar en cada app: chevron, footer, stamp de Lab, ícono, el menú y disclosure (`disclosure.jsx` con `disclosure.css`), Select (`select.jsx` con `select.css`), el campo de fecha (`date-field.jsx` con `date-field.css`), el interruptor (`switch.jsx` con `switch.css`), el selector de vista (`segmented.css`), la fila o tarjeta que abre algo (`open.css`), los enlaces (`link.css`) y el tema BPMN (`bpmn/`). |
+| `ui/` | Primitivos de marca para copiar en cada app: chevron, footer, stamp de Lab, ícono, el menú y disclosure (`disclosure.jsx` con `disclosure.css`), Select (`select.jsx` con `select.css`), el campo de fecha (`date-field.jsx` con `date-field.css`), el interruptor (`switch.jsx` con `switch.css`), el selector de vista (`segmented.css`), la fila o tarjeta que abre algo (`open.css`), los botones (`button.css`), los enlaces (`link.css`) y el tema BPMN (`bpmn/`). |
 | `reference/paleta-dashboards.html` | La página con la que se decidió la paleta: dashboard de muestra, simulación de daltonismo y pruebas. Se abre en el navegador. |
 | `reference/grid-apps.html` | La página con la que se decidió el grid: los cuatro lugares, tres densidades y el gráfico alineado. |
 | `reference/menu-disclosure.html` | La página con la que se decidió el menú y el disclosure: cuándo es cada uno, sus estados y el móvil. |
@@ -334,6 +334,34 @@ ruta).
 </div>
 ```
 
+## Botones
+
+Una acción es un botón, no un enlace. Las clases están en `ui/button.css`:
+
+| Clase | Para qué |
+|---|---|
+| `.agcs-button` | Secundario: superficie, texto en tinta y borde de campo. Reintentar, Cancelar, Editar, Cambiar. |
+| `.agcs-button--primary` | Principal, en tinta con texto en superficie. Uno por grupo, nunca en lime. |
+| `.agcs-button--icon` | Botón de ícono de 44 × 44. Anterior, Siguiente, y Editar o Quitar en una fila que se repite. |
+| `.agcs-button--ghost` | Sin borde, para un ícono dentro de una fila. |
+| `.agcs-button--sm` | 36 px de alto en una barra densa. El ícono sigue en 44. |
+
+```html
+<button class="agcs-button agcs-button--primary" type="submit">Guardar</button>
+<button class="agcs-button" type="button">Cancelar</button>
+<button class="agcs-button agcs-button--icon" type="button" aria-label="Página siguiente" data-tip="Página siguiente">›</button>
+<a class="agcs-button" href="/labs">← Incubation Labs</a>
+```
+
+- Hover: opacidad 0.7 en 160 ms, solo con puntero fino. Deshabilitado
+  (`disabled` o `aria-disabled="true"`): 0.4.
+- El botón de ícono lleva `aria-label`. Con `data-tip` (el mismo texto) muestra
+  un tooltip en hover y con el foco; `data-tip-align="start"` o `"end"` lo
+  alinea al borde cuando el botón está en un extremo.
+- Volver lleva la flecha y el nombre corto del destino, porque una flecha sola
+  no dice a dónde vuelve. Puede ser un `<a>` con la clase: navega como enlace y
+  se ve como botón.
+
 ## Fila o tarjeta que abre algo
 
 Una fila de lista o una tarjeta que lleva a otra página lleva `.agcs-open` de
@@ -432,5 +460,7 @@ Revisa también el grid. Si algo falla, el cambio no entra.
   escrito, y el selector de vista con gris 100 en hover (#957 de DRIs).
 - **v0.11 (9 dic 2026):** `.agcs-open`, la fila o tarjeta que abre algo, que
   se invierte entera en hover y foco (#957 de DRIs).
+- **v0.12 (9 dic 2026):** `ui/button.css`, el botón principal, el secundario y
+  el de ícono con tooltip (#957 de DRIs).
 - **Pendiente:** tipografía de pantalla, espaciado, el resto de los componentes
   y pantallas base.
