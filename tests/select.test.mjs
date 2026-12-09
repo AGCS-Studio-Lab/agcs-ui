@@ -780,7 +780,8 @@ for (const version of REACT_VERSIONS) {
       const calls = [];
       const view = render({ options: choices, multiple: true, value: [3, 1, 2, 9], onChange: (...args) => calls.push(args) });
       const input = view.$('[role="combobox"]');
-      assert.equal(input.value, "Carla, Ana y 2 más");
+      // El campo sigue el orden de la lista, no el del valor.
+      assert.equal(input.value, "Ana, Beto y 2 más");
       view.act(() => input.click());
       view.act(() => document.querySelectorAll('[role="option"]')[1].click());
       // El orden sigue la lista; el valor que ya no está en ella queda al final.
@@ -796,6 +797,25 @@ for (const version of REACT_VERSIONS) {
       assert.equal(empty.$("input").value, "");
       assert.equal(empty.$("input").placeholder, "Sin participantes");
       empty.unmount();
+    });
+    it("multiple: clears the search after marking, keeping the marked option active", () => {
+      const choices = [{ value: "a", label: "Ana" }, { value: "b", label: "Beto" }, { value: "c", label: "Carla" }];
+      function Controlled() {
+        const [value, setValue] = lib.useState(["c"]);
+        return lib.createElement(lib.Select, { options: choices, multiple: true, value, onChange: setValue });
+      }
+      const view = mount(lib, lib.createElement(Controlled));
+      const input = view.$('[role="combobox"]');
+      view.act(() => input.click());
+      type(view, "bet");
+      assert.equal(document.querySelectorAll('[role="option"]').length, 1);
+      view.act(() => keyDown(input, "Enter"));
+      assert.equal(input.value, "");
+      assert.equal(document.querySelectorAll('[role="option"]').length, 3);
+      assert.equal(document.getElementById(input.getAttribute("aria-activedescendant")).textContent.includes("Beto"), true);
+      view.act(() => keyDown(input, "Escape"));
+      assert.equal(input.value, "Beto, Carla");
+      view.unmount();
     });
     it("falls back without Popover API and emits no React warnings", () => {
       const warnings = [];

@@ -60,9 +60,16 @@ export const Select = forwardRef(
     const selected = options.find((option) => String(option.value) === selectedValue);
     // El mismo valor puede ser texto escrito o una sugerencia elegida.
     const [textValue, setTextValue] = useState(/** @type {string | null} */ (null));
+    // El orden de la lista manda; los valores que ya no están en ella quedan al final.
+    const inOrder = (/** @type {Iterable<string>} */ list) => {
+      const chosen = new Set(list);
+      return [...options.map((item) => String(item.value)).filter((item) => chosen.has(item)),
+        ...[...chosen].filter((item) => !options.some((row) => String(row.value) === item))];
+    };
+    const shownValues = multiple ? inOrder(selectedValues) : [];
     const label = multiple
-      ? summary(selectedValues.map((item) => options.find((option) => String(option.value) === item)
-        ?? { value: item, label: item }), selectedValues)
+      ? summary(shownValues.map((item) => options.find((option) => String(option.value) === item)
+        ?? { value: item, label: item }), shownValues)
       : freeText && textValue === selectedValue ? selectedValue
         : selected?.label ?? (freeText ? selectedValue : "");
     const [open, setOpen] = useState(false);
@@ -106,12 +113,14 @@ export const Select = forwardRef(
     /** @param {SelectOption} option */
     function toggleValue(option) {
       const key = String(option.value);
-      const chosen = new Set(selectedValues.includes(key)
+      const next = inOrder(selectedValues.includes(key)
         ? selectedValues.filter((item) => item !== key) : [...selectedValues, key]);
-      // El orden de la lista manda; los valores que ya no están en ella quedan al final.
-      const next = [...options.map((item) => String(item.value)).filter((item) => chosen.has(item)),
-        ...[...chosen].filter((item) => !options.some((row) => String(row.value) === item))];
       if (value === undefined) setOwnValue(next);
+      // La búsqueda se limpia para buscar a la siguiente; la marca queda en la opción tocada.
+      if (query) {
+        setQuery("");
+        setActive(Math.max(0, allRows.filter((row) => !row.disabled).findIndex((row) => String(row.value) === key)));
+      }
       onChange?.(next, next.map((item) => options.find((row) => String(row.value) === item) ?? null));
     }
     /** @param {string} next @param {SelectOption | null} option */
@@ -279,7 +288,7 @@ export const Select = forwardRef(
       <div ref={rootRef} className={`agcs-select ${className}`} data-state={expanded ? "open" : "closed"}
         onClick={(event) => { if (event.target !== inputRef.current) event.preventDefault(); }}>
         {name && !multiple && <input type="hidden" name={name} value={selectedValue} disabled={disabled} form={form} />}
-        {name && multiple && selectedValues.map((item) => <input key={item} type="hidden" name={name} value={item} disabled={disabled} form={form} />)}
+        {name && multiple && shownValues.map((item) => <input key={item} type="hidden" name={name} value={item} disabled={disabled} form={form} />)}
         <div className="agcs-select__field" data-disabled={disabled || undefined}
           onMouseDown={(event) => { if (event.target === event.currentTarget) event.preventDefault(); }}
           onClick={(event) => { if (event.target === event.currentTarget) toggle(); }}>
