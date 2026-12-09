@@ -81,6 +81,7 @@ La marca prohíbe sombra y radio: la jerarquía se construye **solo con espacio,
 - **Selector de vista** (segmentado, Max, 09.12.2026): la opción elegida en tinta con texto en superficie; en hover, las otras toman fondo gris 100. 44 px de alto, cambio en 160 ms. Es `.agcs-segmented` en `ui/segmented.css`.
 - **Calendario** (Max, 09.12.2026): uno solo para todas las fechas. Campo que se escribe (dd/mm/aaaa) con el ícono de calendario. En español, semana desde el lunes, día elegido en tinta y hoy con borde de tinta. El nombre del mes abre la vista de meses del año; las flechas cambian de mes o de año. Abajo, «Borrar» y «Hoy» como botones secundarios. Nunca el calendario del navegador. Es `DateField` en `ui/date-field.jsx`.
 - **Microinteracciones** cortas (160 o 240 ms), solo si comunican. Sin decoración.
+- **El movimiento vive en los componentes** (Max, 09.12.2026): hover, transición y duración los dan `Button`, `.agcs-open`, `.agcs-link`, `Switch` y el selector segmentado. Una pantalla no escribe `hover:`, `transition` ni `duration-` sueltos; `tools/check-motion.mjs` los marca en CI.
 - **Sin dark patterns**.
 - **Voz**: declarativa, conclusión primero, tercera persona, sentence case; ALL CAPS solo en labels mono cortos. Sin emoji en UI.
 - **Iconografía**: sin icon set en material de marca (slides). En producto, Lucide a 1.5px en color tinta es la sustitución aceptada — documentada, nunca de color de acento.

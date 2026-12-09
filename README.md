@@ -28,6 +28,7 @@ y reglas de UX. Donde algo de aquí choque con la marca, se corrige aquí.
 | `src/grid-chart.js` | Geometría de un gráfico de barras alineado con el grid. |
 | `src/color-math.js` | Distancia entre colores, simulación de daltonismo, contraste WCAG y APCA. |
 | `tools/check-palette.mjs` | Prueba toda la paleta. Ningún color cambia sin pasarla. |
+| `tools/check-motion.mjs` | Marca hover, transición y duración hechos a mano fuera de los componentes. Cada app lo copia para su CI. |
 | `tests/` | Pruebas del menú y el disclosure con React 18 y 19, de las reglas de `ui/disclosure.css` y `ui/link.css`, del interruptor y el selector de vista (`ui/switch.css`, `ui/segmented.css`), de la fila que abre algo (`ui/open.css`), de los botones (`ui/button.css`), y del tema BPMN (`ui/bpmn/`) (`npm test`). |
 | `.github/workflows/pruebas.yml` | Corre `npm test` y `npm run check` en cada PR a `main` y en cada push a `main`. |
 | `docs/color.md` | Las reglas de color y las decisiones del 24 de septiembre de 2026. |
@@ -275,6 +276,41 @@ no sustituye la revisión de wrappers ni de imports construidos dinámicamente.
 El [mapa de migración](docs/select-migration.md) enumera cada uso de los
 checkouts de DRIs y Forward y las adaptaciones que conserva cada app.
 
+### Checker de movimiento
+
+El hover, la transición y la duración viven en los componentes de agcs-ui
+(`Button`, `.agcs-open`, `.agcs-link`, `Switch`, el selector segmentado) y en
+los pocos componentes únicos de cada app. Copia `tools/check-motion.mjs` a
+`tools/` y ejecútalo en CI con `node tools/check-motion.mjs`. Revisa las
+clases de Tailwind en cadenas, plantillas y `class` de HTML, fuera de
+comentarios, regex y texto JSX, con tres reglas:
+
+| Regla | Marca |
+|---|---|
+| `hover-class` | Cualquier clase con la variante `hover:`, `group-hover:` o `peer-hover:`. |
+| `transition-class` | `transition`, `transition-*` y `[transition:…]`. |
+| `duration-class` | `duration-*`, `ease-*`, `delay-*` y sus formas arbitrarias. |
+
+```json
+{
+  "roots": ["src", "index.html"],
+  "components": ["src/components/ui/button.jsx", "src/components/shell/NavItem.jsx"],
+  "allow": [
+    {"path": "src/pages/Ajustes.jsx", "rule": "hover-class", "max": 3, "reason": "Migrar en 1b"}
+  ]
+}
+```
+
+- `components` lista los archivos de los componentes únicos: ahí el
+  movimiento está permitido.
+- Cada excepción de `allow` lleva `path`, una `rule`, `max` y `reason`. `max`
+  es el número de usos que quedan en ese archivo: uno más hace fallar CI, y uno
+  menos también, para que bajes `max` al migrar. Con cero usos, borra la entrada.
+- `--write-baseline` escribe `allow` con el conteo actual por archivo y regla.
+- Una palabra suelta en una cadena («transition», «ease-out») no cuenta: suele
+  ser texto o un valor de CSS. Los estilos en línea (`style={{ transition }}`)
+  y los archivos `.css` quedan fuera; se revisan en el PR.
+
 ## Fecha
 
 Usa `DateField` para todas las fechas. Se escribe dd/mm/aaaa o se elige en el
@@ -462,5 +498,7 @@ Revisa también el grid. Si algo falla, el cambio no entra.
   se invierte entera en hover y foco (#957 de DRIs).
 - **v0.12 (9 dic 2026):** `ui/button.css`, el botón principal, el secundario y
   el de ícono con tooltip (#957 de DRIs).
+- **v0.13 (9 dic 2026):** `tools/check-motion.mjs`, el checker que marca
+  hover, transición y duración hechos a mano fuera de los componentes (#957 de DRIs).
 - **Pendiente:** tipografía de pantalla, espaciado, el resto de los componentes
   y pantallas base.
