@@ -243,11 +243,13 @@ export const DateField = forwardRef(
       panel.setAttribute("popover", "manual");
       panel.dataset.layer = "top";
       panel.showPopover();
-      const reposition = () => {
+      const reposition = (/** @type {Event | undefined} */ event) => {
+        // Desplazarse dentro del calendario no lo mueve.
+        if (event?.target instanceof Node && panel.contains(event.target)) return;
         const rect = field.getBoundingClientRect();
         const width = panel.offsetWidth;
-        panel.style.maxHeight = "";
-        const height = panel.offsetHeight;
+        // Alto natural sin quitar el límite: así no se pierde el desplazamiento interno.
+        const height = panel.scrollHeight + panel.offsetHeight - panel.clientHeight;
         const below = window.innerHeight - rect.bottom - 8;
         const above = rect.top - 8;
         const flip = below < height && above > below;

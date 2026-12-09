@@ -224,7 +224,10 @@ for (const version of REACT_VERSIONS) {
       let top = 300;
       field.getBoundingClientRect = () => ({ top, bottom: top + 44, left: 20, right: 360, width: 340 });
       const panel = view.$('[role="dialog"]');
-      Object.defineProperty(panel, "offsetHeight", { configurable: true, value: 460 });
+      // Alto natural 460: 458 de contenido y 2 de borde, aunque el límite lo recorte.
+      Object.defineProperty(panel, "scrollHeight", { configurable: true, value: 458 });
+      Object.defineProperty(panel, "offsetHeight", { configurable: true, value: 290 });
+      Object.defineProperty(panel, "clientHeight", { configurable: true, value: 288 });
       Object.defineProperty(panel, "offsetWidth", { configurable: true, value: 340 });
       const height = window.innerHeight;
       try {
@@ -233,9 +236,19 @@ for (const version of REACT_VERSIONS) {
         // 256 px abajo y 292 px arriba: se abre hacia arriba y se desplaza por dentro.
         assert.equal(panel.style.bottom, "304px");
         assert.equal(panel.style.maxHeight, "292px");
+        const styles = new window.MutationObserver(() => {});
+        styles.observe(panel, { attributes: true, attributeFilter: ["style"], attributeOldValue: true });
         top = 20; view.act(() => window.dispatchEvent(new window.Event("resize")));
         assert.equal(panel.style.top, "68px");
         assert.equal(panel.style.maxHeight, "528px");
+        // Al medir no se quita el límite de alto, que reiniciaría el desplazamiento interno.
+        assert.ok(styles.takeRecords().every((record) => record.oldValue.includes("max-height")));
+        // Desplazarse dentro del panel no lo recoloca.
+        top = 200; view.act(() => view.$(".agcs-date__grid").dispatchEvent(new window.Event("scroll")));
+        assert.equal(panel.style.top, "68px");
+        top = 200; view.act(() => window.dispatchEvent(new window.Event("scroll")));
+        assert.equal(panel.style.top, "248px");
+        styles.disconnect();
       } finally { view.unmount(); window.innerHeight = height; delete proto.showPopover; delete proto.hidePopover; }
     });
 
