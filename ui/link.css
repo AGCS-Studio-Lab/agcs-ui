@@ -1,22 +1,27 @@
 /* ============================================================
-   AGCS UI -- enlaces de texto   v0.1 (2026-10-15)
+   AGCS UI -- enlaces de texto   v0.2 (2026-12-09)
    ============================================================
    Un enlace va en tinta y subrayado. Al pasar el mouse o al
-   recibir el foco usa el lime de AGCS, sin transicion (D14 del
-   plan del 15.10):
+   recibir el foco usa el lime de AGCS (D14 del plan del 15.10):
      - modo claro: banda lime detras del texto, texto en tinta.
        El lime como color de texto no se lee sobre blanco (1.2:1).
      - modo oscuro: el texto y el subrayado pasan a lime (17.8:1).
-   El foco suma el outline de 2 px de las apps.
+   La banda entra en 160 ms, la duracion corta de las apps (#957
+   de DRIs, 09.12.2026), y es instantanea con
+   prefers-reduced-motion. El foco suma el outline de 2 px.
+
+   Solo para enlaces: un texto que lleva a otra pagina u objeto.
+   Una accion (Reintentar, Cancelar, Editar) es un boton, y
+   Volver, Anterior y Siguiente son botones de icono: ninguno
+   usa esta clase (ux-rules.md §6).
 
    CSS plano con los roles de tokens/colors.css: no depende de
    Tailwind. Cada app lo copia sin editarlo y usa la clase
-   `agcs-link` en <a>, en el Link de su router o en un boton que
-   se ve como enlace, en linea o inline-flex.
+   `agcs-link` en <a> o en el Link de su router, en linea o
+   inline-flex.
 
    No toca la tipografia ni el espaciado: el tamano, el peso y el
-   padding vienen de la app. Los botones ya llegan sin fondo, borde
-   ni padding por el preflight de Tailwind de cada app.
+   padding vienen de la app.
    ============================================================ */
 
 .agcs-link {
@@ -37,6 +42,15 @@
   -webkit-box-decoration-break: clone;
   box-decoration-break: clone;
   cursor: pointer;
+  transition:
+    background-size 160ms cubic-bezier(0.2, 0, 0, 1),
+    color 160ms cubic-bezier(0.2, 0, 0, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .agcs-link {
+    transition: none;
+  }
 }
 
 /* Hover solo con puntero fino: en pantallas tactiles el hover se

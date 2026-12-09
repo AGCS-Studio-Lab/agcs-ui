@@ -88,7 +88,8 @@ enlaces también van en tinta: ver «Enlaces», abajo.
 ### Enlaces
 
 Decidido por Max el 15 de octubre de 2026 sobre `reference/links.html`
-(D14, U7.3 del plan del 15.10). Hasta esa fecha los enlaces eran azules.
+(D14, U7.3 del plan del 15.10). Hasta esa fecha los enlaces eran azules. Desde el
+9 de diciembre de 2026 la banda entra en 160 ms (#957 de DRIs).
 
 - **En reposo, tinta y subrayado.** Como el enlace tiene el color del texto,
   el subrayado es lo que lo distingue (WCAG 1.4.1) y nunca se quita.
@@ -98,15 +99,18 @@ Decidido por Max el 15 de octubre de 2026 sobre `reference/links.html`
   sobre blanco da 1.2:1, por eso va de fondo.
 - **Hover y foco en modo oscuro:** el texto y el subrayado pasan a lime, sin
   banda (17.8:1 sobre negro, 14.7:1 sobre Carbon).
+- **La banda entra en 160 ms**, la duración corta de las apps, y es
+  instantánea con `prefers-reduced-motion`.
 - **Foco:** el mismo cambio más el outline de 2 px en tinta.
-- **Un botón que se ve como enlace** (Reintentar, Cancelar, Deshacer) usa el
-  mismo estilo.
+- **Solo para enlaces.** Una acción (Reintentar, Cancelar, Editar) es un
+  botón, y Volver, Anterior y Siguiente son botones de ícono
+  (`ux-rules.md` §6). Ninguno usa `agcs-link`.
 
 Lo hace la clase `agcs-link` de `ui/link.css`, con los roles `--text-link`,
 `--link-hover-bg` y `--link-hover-ink`. Cumple la regla del lime: en reposo
 ningún enlace es lime, así que no hay lime repetido por fila, y el hover
-pinta un solo enlace a la vez. En claro lleva su marca negra: el texto y el
-subrayado.
+pinta un solo enlace a la vez. Como solo los textos que llevan a otra página
+son enlaces, la banda aparece poco.
 
 ## 5 · Gráficos
 

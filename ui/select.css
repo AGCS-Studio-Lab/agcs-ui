@@ -1,4 +1,4 @@
-/* AGCS UI — Select v0.6. Importa después de tokens/colors.css.
+/* AGCS UI — Select v0.7. Importa después de tokens/colors.css.
    Los roles se heredan del campo, también en la capa superior y en oscuro. */
 .agcs-select {
   position: relative;
@@ -129,6 +129,50 @@
   width: 4px;
   content: "";
   background: var(--ink);
+}
+/* Varias opciones: casilla de 16 px a la izquierda; marcada, en tinta con su
+   marca en superficie. La fila activa invierte también la casilla. */
+.agcs-select__panel[aria-multiselectable="true"] > .agcs-select__option {
+  display: grid;
+  grid-template-columns: 16px minmax(0, 1fr);
+  align-content: center;
+  column-gap: 12px;
+}
+.agcs-select__panel[aria-multiselectable="true"] > .agcs-select__option > :not(.agcs-select__check) {
+  grid-column: 2;
+}
+.agcs-select__panel[aria-multiselectable="true"] > .agcs-select__option[aria-selected="true"]::before {
+  content: none;
+}
+.agcs-select__check {
+  grid-row: 1 / span 2;
+  align-self: center;
+  width: 16px;
+  height: 16px;
+  box-sizing: border-box;
+  position: relative;
+  border: 1px solid currentColor;
+}
+.agcs-select__option[aria-selected="true"] > .agcs-select__check {
+  background: currentColor;
+}
+/* La marca toma el color del fondo de la fila: superficie en reposo, tinta
+   cuando la fila se invierte. */
+.agcs-select__option[aria-selected="true"] > .agcs-select__check::after {
+  position: absolute;
+  top: 2px;
+  left: 4.5px;
+  width: 5px;
+  height: 9px;
+  box-sizing: border-box;
+  content: "";
+  border: solid var(--surface);
+  border-width: 0 1.5px 1.5px 0;
+  transform: rotate(45deg);
+}
+.agcs-select__option[data-active="true"] > .agcs-select__check::after,
+.agcs-select__option:not([aria-disabled="true"]):hover > .agcs-select__check::after {
+  border-color: var(--ink);
 }
 .agcs-select__hint {
   font-size: 0.85em;

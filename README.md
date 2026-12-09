@@ -28,7 +28,8 @@ y reglas de UX. Donde algo de aquí choque con la marca, se corrige aquí.
 | `src/grid-chart.js` | Geometría de un gráfico de barras alineado con el grid. |
 | `src/color-math.js` | Distancia entre colores, simulación de daltonismo, contraste WCAG y APCA. |
 | `tools/check-palette.mjs` | Prueba toda la paleta. Ningún color cambia sin pasarla. |
-| `tests/` | Pruebas del menú y el disclosure con React 18 y 19, de las reglas de `ui/disclosure.css` y `ui/link.css`, y del tema BPMN (`ui/bpmn/`) (`npm test`). |
+| `tools/check-motion.mjs` | Marca hover, transición y duración hechos a mano fuera de los componentes. Cada app lo copia para su CI. |
+| `tests/` | Pruebas del menú y el disclosure con React 18 y 19, de las reglas de `ui/disclosure.css` y `ui/link.css`, del interruptor y el selector de vista (`ui/switch.css`, `ui/segmented.css`), de la fila que abre algo (`ui/open.css`), de los botones (`ui/button.css`), y del tema BPMN (`ui/bpmn/`) (`npm test`). |
 | `.github/workflows/pruebas.yml` | Corre `npm test` y `npm run check` en cada PR a `main` y en cada push a `main`. |
 | `docs/color.md` | Las reglas de color y las decisiones del 24 de septiembre de 2026. |
 | `docs/grid.md` | Dónde va el grid en una app y las condiciones para ponerlo detrás de un gráfico. |
@@ -36,7 +37,7 @@ y reglas de UX. Donde algo de aquí choque con la marca, se corrige aquí.
 | `SKILL.md` | Instrucciones para agentes: reglas duras y archivos clave. |
 | `preview/` | Tarjetas del panel del design system en Claude Design. |
 | `fonts/` | Las cinco caras que usan las apps, copiadas de agcs-design-system. |
-| `ui/` | Primitivos de marca para copiar en cada app: chevron, footer, stamp de Lab, ícono, el menú y disclosure (`disclosure.jsx` con `disclosure.css`), Select (`select.jsx` con `select.css`), los enlaces (`link.css`) y el tema BPMN (`bpmn/`). |
+| `ui/` | Primitivos de marca para copiar en cada app: chevron, footer, stamp de Lab, ícono, el menú y disclosure (`disclosure.jsx` con `disclosure.css`), Select (`select.jsx` con `select.css`), el campo de fecha (`date-field.jsx` con `date-field.css`), el interruptor (`switch.jsx` con `switch.css`), el selector de vista (`segmented.css`), la fila o tarjeta que abre algo (`open.css`), los botones (`button.css`), los enlaces (`link.css`) y el tema BPMN (`bpmn/`). |
 | `reference/paleta-dashboards.html` | La página con la que se decidió la paleta: dashboard de muestra, simulación de daltonismo y pruebas. Se abre en el navegador. |
 | `reference/grid-apps.html` | La página con la que se decidió el grid: los cuatro lugares, tres densidades y el gráfico alineado. |
 | `reference/menu-disclosure.html` | La página con la que se decidió el menú y el disclosure: cuándo es cada uno, sus estados y el móvil. |
@@ -223,7 +224,15 @@ import { Select } from "@/agcs-ui/ui/select"; // DRIs: "@agcs-ui/ui/select"
   `name` genera un input oculto para `FormData`; disabled no se envía.
 - Cada opción lleva `value`, `label` de texto y, si hace falta, `disabled` y
   `hint`. Para migrar `SearchSelect`, convierte `description` en `hint`.
-  No hay grupos ni selección múltiple: el inventario de las apps no los usa.
+  No hay grupos.
+- `multiple` elige varias opciones (Participantes de un Proyecto en DRIs,
+  #957): `value` es una lista y `onChange(values, options)` llega en cada
+  marca, en el orden de la lista. La lista queda abierta para marcar la
+  siguiente, y una búsqueda escrita se limpia después de marcar. Cada opción
+  lleva una casilla de 16 px que, marcada, va en tinta. El campo resume lo
+  elegido en el orden de la lista («Ana, Beto y 2 más»); `summary(chosen, values)`
+  cambia ese texto. `name` envía un input oculto por valor. Sin `emptyLabel`
+  ni `freeText`. Guardar al marcar o con un botón lo decide la app.
 - `onCreate(text)` ofrece `Crear «texto»` cuando no existe esa etiqueta;
   `createLabel(text)` cambia el texto. La app guarda la entidad y actualiza
   `options` y `value`. Para CTG, convierte `{id,name}` a `{value:id,label:name}`;
@@ -275,13 +284,161 @@ no sustituye la revisión de wrappers ni de imports construidos dinámicamente.
 El [mapa de migración](docs/select-migration.md) enumera cada uso de los
 checkouts de DRIs y Forward y las adaptaciones que conserva cada app.
 
+### Checker de movimiento
+
+El hover, la transición y la duración viven en los componentes de agcs-ui
+(`Button`, `.agcs-open`, `.agcs-link`, `Switch`, el selector segmentado) y en
+los pocos componentes únicos de cada app. Copia `tools/check-motion.mjs` a
+`tools/` y ejecútalo en CI con `node tools/check-motion.mjs`. Revisa las
+clases de Tailwind en cadenas, plantillas y `class` de HTML, fuera de
+comentarios, regex y texto JSX, con tres reglas:
+
+| Regla | Marca |
+|---|---|
+| `hover-class` | Cualquier clase con la variante `hover:`, `group-hover:` o `peer-hover:`. |
+| `transition-class` | `transition`, `transition-*` y `[transition:…]`. |
+| `duration-class` | `duration-*`, `ease-*`, `delay-*` y sus formas arbitrarias. |
+
+```json
+{
+  "roots": ["src", "index.html"],
+  "components": ["src/components/ui/button.jsx", "src/components/shell/NavItem.jsx"],
+  "allow": [
+    {"path": "src/pages/Ajustes.jsx", "rule": "hover-class", "max": 3, "reason": "Migrar en 1b"}
+  ]
+}
+```
+
+- `components` lista los archivos de los componentes únicos: ahí el
+  movimiento está permitido.
+- Cada excepción de `allow` lleva `path`, una `rule`, `max` y `reason`. `max`
+  es el número de usos que quedan en ese archivo: uno más hace fallar CI, y uno
+  menos también, para que bajes `max` al migrar. Con cero usos, borra la entrada.
+- `--write-baseline` escribe `allow` con el conteo actual por archivo y regla.
+- Una palabra suelta en una cadena («transition», «ease-out») no cuenta: suele
+  ser texto o un valor de CSS. Los estilos en línea (`style={{ transition }}`)
+  y los archivos `.css` quedan fuera; se revisan en el PR.
+
+## Fecha
+
+Usa `DateField` para todas las fechas. Se escribe dd/mm/aaaa o se elige en el
+calendario: en español, semana desde el lunes, día elegido en tinta y hoy con
+borde de tinta. El nombre del mes abre la vista de meses y las flechas cambian
+de mes o de año; abajo, «Borrar» y «Hoy». Nunca `<input type="date">` ni el
+calendario del navegador. Copia `ui/date-field.jsx` y `ui/date-field.css`;
+importa el CSS después de `tokens/colors.css`.
+
+```jsx
+import { DateField } from "@/agcs-ui/ui/date-field"; // DRIs: "@agcs-ui/ui/date-field"
+
+<DateField id="plazo" name="plazo" value={plazo} onChange={setPlazo} min="2026-01-01" required />
+```
+
+- El valor es `aaaa-mm-dd`, como el input nativo: `value` y `onChange(value)`, o
+  `defaultValue` con `name` para un formulario. Una fecha incompleta o que no
+  existe vale `""` y deja el campo inválido con su mensaje.
+- `min` y `max` deshabilitan los días de fuera y avisan si se escriben.
+- El calendario abre en la capa superior, como la lista de Select. Teclado: las
+  flechas mueven el día, Re Pág y Av Pág el mes (con Mayús, el año), Inicio y
+  Fin la semana, Escape cierra y devuelve el foco al campo. Alt + flecha abajo
+  abre desde el campo.
+- El ref llega al campo de texto. `className` va en el contenedor e
+  `inputClassName` en el campo.
+
+## Interruptor y selector de vista
+
+Un ajuste que se activa o desactiva usa `Switch`: pista de 52 × 28 px con borde
+de tinta y un cuadrado de 20 px. Activado, la pista va en tinta y el cuadrado a
+la derecha. Sin lime. Lleva escrito su estado, «Activado» o «Desactivado», y el
+cuadrado se mueve en 160 ms. Copia `ui/switch.jsx` y `ui/switch.css`.
+
+```jsx
+import { Switch } from "@/agcs-ui/ui/switch"; // DRIs: "@agcs-ui/ui/switch"
+
+<Switch checked={semanal} onChange={setSemanal} aria-label="Correo semanal de Pulse" />
+```
+
+- Es controlado: `checked` y `onChange(next)`. El nombre va en `aria-label` o
+  `aria-labelledby`; el texto del estado está oculto para el lector de
+  pantalla, que ya lee `aria-checked`.
+- `disabled` lo deja a 0.4. `pending` lo deja sin responder mientras se guarda
+  el cambio anterior. `onLabel` y `offLabel` cambian los textos.
+
+Para elegir una vista entre dos y cinco usa el selector de vista de
+`ui/segmented.css`. La opción elegida va en tinta con texto en superficie; en
+hover, las otras toman fondo gris 100 (`--grid`). Mide 44 px de alto y el
+cambio dura 160 ms. Marca la elegida con `aria-selected="true"` (pestañas),
+`aria-pressed="true"` (botones) o `aria-current="page"` (enlaces que cambian la
+ruta).
+
+```html
+<div class="agcs-segmented" role="tablist" aria-label="Vista">
+  <button class="agcs-segmented__option" role="tab" aria-selected="true">Labs</button>
+  <button class="agcs-segmented__option" role="tab" aria-selected="false">Arquetipos</button>
+</div>
+```
+
+## Botones
+
+Una acción es un botón, no un enlace. Las clases están en `ui/button.css`:
+
+| Clase | Para qué |
+|---|---|
+| `.agcs-button` | Secundario: superficie, texto en tinta y borde de campo. Reintentar, Cancelar, Editar, Cambiar. |
+| `.agcs-button--primary` | Principal, en tinta con texto en superficie. Uno por grupo, nunca en lime. |
+| `.agcs-button--icon` | Botón de ícono de 44 × 44. Anterior, Siguiente, y Editar o Quitar en una fila que se repite. |
+| `.agcs-button--ghost` | Sin borde, para un ícono dentro de una fila. |
+
+```html
+<button class="agcs-button agcs-button--primary" type="submit">Guardar</button>
+<button class="agcs-button" type="button">Cancelar</button>
+<button class="agcs-button agcs-button--icon" type="button" aria-label="Página siguiente" data-tip="Página siguiente">›</button>
+<a class="agcs-button" href="/labs">← Incubation Labs</a>
+```
+
+- Todos miden 44 px de alto; no hay tamaño chico.
+- Hover: opacidad 0.7 en 160 ms, solo con puntero fino. Deshabilitado
+  (`disabled` o `aria-disabled="true"`): 0.4.
+- El botón de ícono lleva `aria-label`. Con `data-tip` (el mismo texto) muestra
+  un tooltip en hover y con el foco; `data-tip-align="start"` o `"end"` lo
+  alinea al borde cuando el botón está en un extremo.
+- Volver lleva la flecha y el nombre corto del destino, porque una flecha sola
+  no dice a dónde vuelve. Puede ser un `<a>` con la clase: navega como enlace y
+  se ve como botón.
+
+## Fila o tarjeta que abre algo
+
+Una fila de lista o una tarjeta que lleva a otra página lleva `.agcs-open` de
+`ui/open.css` en el `<a>`, el Link del router o el `<button>` que la ocupa
+entera. En hover y con el foco se invierte entera, como el ítem del menú
+lateral: fondo de tinta y texto en superficie (en modo oscuro, fondo Paper y
+texto Carbon). El chevron queda quieto a la derecha.
+
+```jsx
+<Link to={url} className="agcs-open grid gap-2 px-2 py-3">…</Link>
+```
+
+- La inversión cambia los roles dentro del elemento: lo que use `text-ink-2`,
+  `border-rule`, `--chart-rest` o un enlace se lee sobre el fondo nuevo sin
+  clases extra. Lo que use un gris fijo (`gray-*`) no cambia, así que adentro
+  van roles.
+- Los estados (On-track, En riesgo) y el lime conservan su color.
+- Es instantánea, como el menú: si el fondo se animara, el texto cambiaría antes
+  y quedaría un momento sin contraste.
+- Deja padding dentro para que el texto no toque el borde invertido. En una
+  lista sin padding lateral, `-mx-2 px-2` mantiene el texto alineado.
+
 ## Enlaces
 
 Un enlace va en tinta y siempre subrayado. En hover y con el foco usa el lime
 de AGCS: en modo claro, una banda lime detrás de la línea del texto con el
-texto en negro; en modo oscuro, el texto y el subrayado en lime. El foco suma
-el outline de 2 px. Nunca es azul. Las reglas y el contraste están en
-`docs/color.md` §4.
+texto en negro; en modo oscuro, el texto y el subrayado en lime. La banda entra
+en 160 ms. El foco suma el outline de 2 px. Nunca es azul. Las
+reglas y el contraste están en `docs/color.md` §4.
+
+Solo un texto que lleva a otra página u objeto es un enlace. Una acción
+(Reintentar, Cancelar, Editar) es un botón, y Volver, Anterior y Siguiente son
+botones de ícono (`ux-rules.md` §6).
 
 Cada app copia `ui/link.css` sin editarlo y lo importa en el CSS global,
 después de los tokens:
@@ -290,8 +447,8 @@ después de los tokens:
 @import "../agcs-ui/ui/link.css";
 ```
 
-La clase `agcs-link` va en el `<a>`, en el `Link` de Next o de react-router, o
-en un botón que se ve como enlace. Reemplaza a `text-link underline` y a
+La clase `agcs-link` va en el `<a>` o en el `Link` de Next o de react-router.
+Reemplaza a `text-link underline` y a
 `hover:opacity-70`: no se combina con ellos ni con utilidades de color. El
 tamaño, el peso y el espaciado sí van con las utilidades de la app: `link.css`
 no los toca.
@@ -299,7 +456,6 @@ no los toca.
 ```jsx
 <Link href="/login" className="agcs-link">Iniciar sesión</Link>
 <a className="agcs-link inline-flex min-h-11 items-center" href={url}>Abrir fuente</a>
-<button type="button" className="agcs-link min-h-11" onClick={retry}>Reintentar</button>
 ```
 
 - La banda pinta la línea del texto, no la caja: un enlace de 44 px de alto
@@ -339,5 +495,18 @@ Revisa también el grid. Si algo falla, el cambio no entra.
 - **v0.7 (18 nov 2026):** tema BPMN para bpmn-js 18.31.1 en `ui/bpmn/`:
   roles, esquinas rectas, trazo de 1,5 px, un solo lime por diagrama y el
   logo de bpmn.io visible (agcs-ui#10).
+- **v0.8 (9 dic 2026):** la banda lime de los enlaces entra en 160 ms. Solo
+  un texto que lleva a otra página es un enlace: las acciones son botones y
+  Volver, Anterior y Siguiente, botones de ícono (#957 de DRIs).
+- **v0.9 (9 dic 2026):** `DateField`, un solo campo de fecha con calendario
+  para todas las apps (#957 de DRIs).
+- **v0.10 (9 dic 2026):** `Switch`, el interruptor en tinta con su estado
+  escrito, y el selector de vista con gris 100 en hover (#957 de DRIs).
+- **v0.11 (9 dic 2026):** `.agcs-open`, la fila o tarjeta que abre algo, que
+  se invierte entera en hover y foco (#957 de DRIs).
+- **v0.12 (9 dic 2026):** `ui/button.css`, el botón principal, el secundario y
+  el de ícono con tooltip (#957 de DRIs).
+- **v0.13 (9 dic 2026):** `tools/check-motion.mjs`, el checker que marca
+  hover, transición y duración hechos a mano fuera de los componentes (#957 de DRIs).
 - **Pendiente:** tipografía de pantalla, espaciado, el resto de los componentes
   y pantallas base.

@@ -1,6 +1,8 @@
 "use client";
 /**
- * Campo compartido con búsqueda, creación opcional y texto libre.
+ * Campo compartido con búsqueda, creación opcional y texto libre. Con
+ * `multiple`, elige varias opciones: la lista queda abierta, cada opción se
+ * marca con su casilla y el campo resume lo elegido.
  * Copia también disclosure.jsx y select.css; importa el CSS después de los tokens.
  * Sin portal: la capa superior conserva el parentesco del diálogo y sus roles.
  */
@@ -10,9 +12,11 @@ import { ToggleIcon } from "./disclosure.jsx";
 /**
  * @typedef {{ value: string | number, label: string, disabled?: boolean, hint?: string }} SelectOption
  * @typedef {object} SelectOwnProps
- * @property {string | number | null} [value] Valor controlado; null equivale a vacío.
- * @property {string | number | null} [defaultValue] Valor inicial sin controlar.
- * @property {(value: string, option: SelectOption | null) => void} [onChange] Vacío y texto libre llevan option=null.
+ * @property {string | number | null | Array<string | number>} [value] Valor controlado; null equivale a vacío. Con `multiple`, una lista.
+ * @property {string | number | null | Array<string | number>} [defaultValue] Valor inicial sin controlar.
+ * @property {(value: any, option: any) => void} [onChange] Una opción: (valor, opción); vacío y texto libre llevan option=null. Con `multiple`: (valores, opciones elegidas).
+ * @property {boolean} [multiple] Elige varias opciones; sin `emptyLabel` ni `freeText`.
+ * @property {(chosen: SelectOption[], values: string[]) => string} [summary] Texto del campo con `multiple`.
  * @property {SelectOption[]} [options]
  * @property {string} [emptyLabel] Añade una opción que devuelve "".
  * @property {string} [noResultsLabel]
@@ -26,27 +30,48 @@ import { ToggleIcon } from "./disclosure.jsx";
 
 /** @param {string} text */
 const fold = (text) => text.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim();
+/** @param {unknown} list @returns {string[]} */
+const toList = (list) => Array.isArray(list) ? [...new Set(list.map(String))] : [];
+/** Resume lo elegido: dos nombres y cuántos más. @param {SelectOption[]} chosen */
+export const summarize = (chosen) => chosen.length <= 2 ? chosen.map((option) => option.label).join(", ")
+  : `${chosen[0].label}, ${chosen[1].label} y ${chosen.length - 2} más`;
 const useClientLayoutEffect = typeof window === "undefined" ? useEffect : useLayoutEffect;
 
 export const Select = forwardRef(
   /** @param {SelectProps} props @param {import("react").ForwardedRef<HTMLInputElement>} ref */
   function Select({ value, defaultValue = "", onChange, options = [], placeholder = "Seleccionar",
     emptyLabel, noResultsLabel = "Sin resultados", onCreate, createLabel = (text) => `Crear «${text}»`,
-    freeText = false, onOpenChange, disabled = false, required = false, name, id, className = "",
-    onClick, onKeyDown, onBlur, form, ...inputProps }, ref) {
+    freeText: freeTextProp = false, onOpenChange, disabled = false, required = false, name, id, className = "",
+    onClick, onKeyDown, onBlur, form, multiple = false, summary = summarize, ...inputProps }, ref) {
+    const freeText = freeTextProp && !multiple;
     const uid = useId();
     const listId = `${uid}-list`;
     const rootRef = useRef(/** @type {HTMLDivElement | null} */ (null));
     const inputRef = useRef(/** @type {HTMLInputElement | null} */ (null));
     const panelRef = useRef(/** @type {HTMLDivElement | null} */ (null));
     useImperativeHandle(ref, () => /** @type {HTMLInputElement} */ (inputRef.current));
-    const [ownValue, setOwnValue] = useState(defaultValue);
-    const selectedValue = String((value !== undefined ? value : ownValue) ?? "");
+    const [ownValue, setOwnValue] = useState(() => multiple ? toList(defaultValue) : defaultValue);
+    const current = value !== undefined ? value : ownValue;
+    /** @type {string[]} */
+    const selectedValues = multiple ? toList(current) : [];
+    const selectedValue = multiple ? (selectedValues[0] ?? "") : String(current ?? "");
+    const isSelected = (/** @type {SelectOption} */ option) => multiple
+      ? selectedValues.includes(String(option.value)) : String(option.value) === selectedValue;
     const selected = options.find((option) => String(option.value) === selectedValue);
     // El mismo valor puede ser texto escrito o una sugerencia elegida.
     const [textValue, setTextValue] = useState(/** @type {string | null} */ (null));
-    const label = freeText && textValue === selectedValue ? selectedValue
-      : selected?.label ?? (freeText ? selectedValue : "");
+    // El orden de la lista manda; los valores que ya no están en ella quedan al final.
+    const inOrder = (/** @type {Iterable<string>} */ list) => {
+      const chosen = new Set(list);
+      return [...options.map((item) => String(item.value)).filter((item) => chosen.has(item)),
+        ...[...chosen].filter((item) => !options.some((row) => String(row.value) === item))];
+    };
+    const shownValues = multiple ? inOrder(selectedValues) : [];
+    const label = multiple
+      ? summary(shownValues.map((item) => options.find((option) => String(option.value) === item)
+        ?? { value: item, label: item }), shownValues)
+      : freeText && textValue === selectedValue ? selectedValue
+        : selected?.label ?? (freeText ? selectedValue : "");
     const [open, setOpen] = useState(false);
     const [query, setQuery] = useState("");
     const [edited, setEdited] = useState(false);
@@ -55,7 +80,7 @@ export const Select = forwardRef(
     // El texto libre se conserva al abrir, pero solo filtra tras una edición.
     const term = fold(freeText && !edited ? "" : query);
     const allRows = [
-      ...(emptyLabel ? [{ value: "", label: emptyLabel }] : []),
+      ...(emptyLabel && !multiple ? [{ value: "", label: emptyLabel }] : []),
       ...options,
     ];
     const rows = allRows.filter((option) => fold(`${option.label} ${option.hint ?? ""}`).includes(term));
@@ -85,6 +110,19 @@ export const Select = forwardRef(
       setActive(selectedActive === -1 ? initialActive : selectedActive);
       changeOpen(true);
     }
+    /** @param {SelectOption} option */
+    function toggleValue(option) {
+      const key = String(option.value);
+      const next = inOrder(selectedValues.includes(key)
+        ? selectedValues.filter((item) => item !== key) : [...selectedValues, key]);
+      if (value === undefined) setOwnValue(next);
+      // La búsqueda se limpia para buscar a la siguiente; la marca queda en la opción tocada.
+      if (query) {
+        setQuery("");
+        setActive(Math.max(0, allRows.filter((row) => !row.disabled).findIndex((row) => String(row.value) === key)));
+      }
+      onChange?.(next, next.map((item) => options.find((row) => String(row.value) === item) ?? null));
+    }
     /** @param {string} next @param {SelectOption | null} option */
     function commit(next, option) {
       if (value === undefined) setOwnValue(next);
@@ -98,6 +136,8 @@ export const Select = forwardRef(
       else {
         const option = rows[index];
         if (!option || option.disabled) return;
+        // Con varias opciones, la lista sigue abierta para marcar la siguiente.
+        if (multiple) { toggleValue(option); inputRef.current?.focus(); return; }
         commit(String(option.value), option.value === "" ? null : option);
       }
       close();
@@ -247,7 +287,8 @@ export const Select = forwardRef(
     return (
       <div ref={rootRef} className={`agcs-select ${className}`} data-state={expanded ? "open" : "closed"}
         onClick={(event) => { if (event.target !== inputRef.current) event.preventDefault(); }}>
-        {name && <input type="hidden" name={name} value={selectedValue} disabled={disabled} form={form} />}
+        {name && !multiple && <input type="hidden" name={name} value={selectedValue} disabled={disabled} form={form} />}
+        {name && multiple && shownValues.map((item) => <input key={item} type="hidden" name={name} value={item} disabled={disabled} form={form} />)}
         <div className="agcs-select__field" data-disabled={disabled || undefined}
           onMouseDown={(event) => { if (event.target === event.currentTarget) event.preventDefault(); }}
           onClick={(event) => { if (event.target === event.currentTarget) toggle(); }}>
@@ -256,7 +297,7 @@ export const Select = forwardRef(
             required={required && !selectedValue} aria-required={required || undefined}
             aria-expanded={expanded} aria-controls={listId} aria-autocomplete="list" aria-haspopup="listbox"
             aria-activedescendant={expanded && activeRow !== undefined ? optionId(activeRow) : undefined}
-            placeholder={expanded && !freeText && !query ? (selected?.label ?? placeholder) : placeholder}
+            placeholder={expanded && !freeText && !query ? ((multiple ? label : selected?.label) || placeholder) : placeholder}
             value={expanded ? query : label}
             onClick={(event) => { onClick?.(event); if (!event.defaultPrevented && !expanded) toggle(); }}
             onChange={(event) => {
@@ -284,15 +325,17 @@ export const Select = forwardRef(
             onMouseDown={(event) => event.preventDefault()} onClick={toggle}><ToggleIcon /></span>
         </div>
         <div id={listId} ref={panelRef} role="listbox" className="agcs-select__panel" hidden={!expanded}
+          aria-multiselectable={multiple || undefined}
           aria-label={inputProps["aria-label"] ?? (typeof placeholder === "string" ? placeholder : "Opciones")}
           aria-labelledby={inputProps["aria-labelledby"]}
           onPointerDown={(event) => event.preventDefault()} onMouseDown={(event) => event.preventDefault()}>
           {rows.map((option, index) => (
             <div key={`${option.value}-${index}`} id={optionId(index)} role="option"
-              className="agcs-select__option" aria-selected={String(option.value) === selectedValue}
+              className="agcs-select__option" aria-selected={isSelected(option)}
               aria-disabled={option.disabled || undefined} data-active={index === activeRow || undefined}
               onPointerMove={() => { if (!option.disabled) setActive(enabled.indexOf(index)); }}
               onClick={() => choose(index)}>
+              {multiple && <span className="agcs-select__check" aria-hidden="true" />}
               <span>{option.label}</span>{option.hint && <small className="agcs-select__hint">{option.hint}</small>}
             </div>
           ))}

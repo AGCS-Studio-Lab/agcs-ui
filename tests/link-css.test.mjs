@@ -1,6 +1,5 @@
 // Reglas de los enlaces (D14, 15.10.2026): en tinta y subrayados, nunca
-// azules; en hover y foco, el lime. Revisa ui/link.css y sus roles en
-// tokens/colors.css.
+// azules; en hover y foco, el lime, que entra en 160 ms (09.12.2026). Revisa ui/link.css y sus roles en tokens/colors.css.
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { describe, it } from "node:test";
@@ -85,7 +84,16 @@ describe("ui/link.css", () => {
   });
 
   it("never rounds, shadows or fades on hover", () => {
-    assert.doesNotMatch(css, /border-radius|box-shadow|transition/);
+    assert.doesNotMatch(css, /border-radius|box-shadow/);
     assert.doesNotMatch(block(css, ".agcs-link:hover"), /opacity/);
+  });
+
+  it("changes in 160 ms, and instantly with reduced motion", () => {
+    const rest = block(css, ".agcs-link");
+    assert.match(rest, /background-size 160ms cubic-bezier\(0\.2, 0, 0, 1\)/);
+    assert.match(rest, /color 160ms cubic-bezier\(0\.2, 0, 0, 1\)/);
+    const reduced = css.indexOf("@media (prefers-reduced-motion: reduce)");
+    assert.notEqual(reduced, -1);
+    assert.match(css.slice(reduced), /\.agcs-link \{\s*transition: none;/);
   });
 });

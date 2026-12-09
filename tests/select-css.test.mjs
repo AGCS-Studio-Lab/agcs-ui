@@ -21,6 +21,15 @@ describe("ui/select.css", () => {
     assert.match(block(".agcs-select__chevron > .agcs-toggle__icon"), /color: var\(--ink\)/);
     assert.match(block(".agcs-select__chevron > .agcs-toggle__icon"), /opacity: 1/);
   });
+  it("multiple: 16 px square box, filled in the row's ink with a mark in its background", () => {
+    const box = block(".agcs-select__check");
+    assert.match(box, /width: 16px/); assert.match(box, /height: 16px/);
+    assert.match(box, /border: 1px solid currentColor/);
+    assert.match(block('.agcs-select__option[aria-selected="true"] > .agcs-select__check'), /background: currentColor/);
+    assert.match(block('.agcs-select__option[aria-selected="true"] > .agcs-select__check::after'), /border: solid var\(--surface\)/);
+    assert.match(css, /:hover > \.agcs-select__check::after \{\s*border-color: var\(--ink\)/);
+    assert.match(block('.agcs-select__panel[aria-multiselectable="true"] > .agcs-select__option[aria-selected="true"]::before'), /content: none/);
+  });
   it("rotates 180 degrees in 160ms with reduced motion support", () => {
     assert.match(css, /transform: rotate\(180deg\)/);
     assert.match(css, /transition: transform 160ms cubic-bezier\(0\.2, 0, 0, 1\)/);
