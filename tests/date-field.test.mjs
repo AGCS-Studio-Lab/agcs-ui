@@ -168,5 +168,95 @@ for (const version of REACT_VERSIONS) {
         assert.equal(view.$(".agcs-date__input").value, "");
       } finally { view.unmount(); }
     });
+
+    it("controlado: si el padre rechaza la fecha elegida o escrita, el campo vuelve a su valor", () => {
+      const seen = [];
+      function Host() {
+        const [value] = lib.useState("2026-12-18");
+        return lib.createElement(lib.DateField, { value, onChange: (next) => seen.push(next), today: TODAY, "aria-label": "Plazo" });
+      }
+      const view = mount(lib, lib.createElement(Host));
+      try {
+        click(view, view.$(".agcs-date__toggle"));
+        click(view, day(view, "martes 22 de diciembre de 2026"));
+        assert.deepEqual(seen, ["2026-12-22"]);
+        assert.equal(view.$(".agcs-date__input").value, "18/12/2026");
+        type(view, "0101");
+        assert.equal(view.$(".agcs-date__input").value, "01/01");
+        type(view, "01012027");
+        assert.equal(view.$(".agcs-date__input").value, "18/12/2026");
+        click(view, view.$(".agcs-date__toggle"));
+        click(view, day(view, "martes 22 de diciembre de 2026"));
+        assert.equal(seen.at(-1), "2026-12-22");
+      } finally { view.unmount(); }
+    });
+
+    it("con min y max abre en un día elegible y no lleva el foco fuera del rango", () => {
+      const view = render({ min: "2027-02-10", max: "2027-02-20" });
+      try {
+        click(view, view.$(".agcs-date__toggle"));
+        assert.equal(view.$(".agcs-date__title").textContent, "febrero 2027");
+        assert.equal(document.activeElement.getAttribute("aria-label"), "miércoles 10 de febrero de 2027");
+        view.act(() => keyDown(document.activeElement, "ArrowLeft"));
+        assert.equal(document.activeElement.getAttribute("aria-label"), "miércoles 10 de febrero de 2027");
+        view.act(() => keyDown(document.activeElement, "PageDown"));
+        assert.equal(document.activeElement.getAttribute("aria-label"), "sábado 20 de febrero de 2027");
+      } finally { view.unmount(); }
+      // Un valor fuera de rango abre en el mes elegible; la parada de tabulación es un día habilitado.
+      const outside = render({ defaultValue: "2026-12-18", min: "2026-12-20" });
+      try {
+        click(outside, outside.$(".agcs-date__toggle"));
+        assert.equal(document.activeElement.getAttribute("aria-label"), "domingo 20 de diciembre de 2026");
+        click(outside, outside.$('[aria-label="Mes anterior"]'));
+        assert.equal(outside.container.querySelector('.agcs-date__day[tabindex="0"]'), null);
+        click(outside, outside.$('[aria-label="Mes siguiente"]'));
+        const stop = outside.container.querySelector('.agcs-date__day[tabindex="0"]');
+        assert.equal(stop.disabled, false);
+      } finally { outside.unmount(); }
+    });
+
+    it("en la capa superior limita su alto al espacio disponible", () => {
+      const proto = window.HTMLElement.prototype;
+      proto.showPopover = function () {};
+      proto.hidePopover = function () {};
+      const view = render();
+      const field = view.$(".agcs-date__field");
+      let top = 300;
+      field.getBoundingClientRect = () => ({ top, bottom: top + 44, left: 20, right: 360, width: 340 });
+      const panel = view.$('[role="dialog"]');
+      Object.defineProperty(panel, "offsetHeight", { configurable: true, value: 460 });
+      Object.defineProperty(panel, "offsetWidth", { configurable: true, value: 340 });
+      const height = window.innerHeight;
+      try {
+        window.innerHeight = 600;
+        click(view, view.$(".agcs-date__toggle"));
+        // 256 px abajo y 292 px arriba: se abre hacia arriba y se desplaza por dentro.
+        assert.equal(panel.style.bottom, "304px");
+        assert.equal(panel.style.maxHeight, "292px");
+        top = 20; view.act(() => window.dispatchEvent(new window.Event("resize")));
+        assert.equal(panel.style.top, "68px");
+        assert.equal(panel.style.maxHeight, "528px");
+      } finally { view.unmount(); window.innerHeight = height; delete proto.showPopover; delete proto.hidePopover; }
+    });
+
+    it("Escape se consume antes que un diálogo que escucha en captura", () => {
+      let dialogEscapes = 0;
+      const dialog = (event) => { if (event.key === "Escape") dialogEscapes++; };
+      document.addEventListener("keydown", dialog, true);
+      const view = render({ defaultValue: "2026-12-18" });
+      try {
+        click(view, view.$(".agcs-date__toggle"));
+        click(view, view.$(".agcs-date__title"));
+        view.act(() => keyDown(document.activeElement, "Escape"));
+        assert.equal(view.$('[role="dialog"]').hidden, false);
+        assert.equal(view.$(".agcs-date__title").textContent, "diciembre 2026");
+        view.act(() => keyDown(document.activeElement, "Escape"));
+        assert.equal(view.$('[role="dialog"]').hidden, true);
+        assert.equal(document.activeElement, view.$(".agcs-date__input"));
+        assert.equal(dialogEscapes, 0);
+        view.act(() => keyDown(view.$(".agcs-date__input"), "Escape"));
+        assert.equal(dialogEscapes, 1);
+      } finally { view.unmount(); document.removeEventListener("keydown", dialog, true); }
+    });
   });
 }

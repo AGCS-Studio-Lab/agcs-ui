@@ -96,6 +96,9 @@
   right: 0;
   width: 340px;
   max-width: calc(100vw - 16px);
+  /* En una pantalla baja, el calendario se desplaza por dentro. */
+  overflow-y: auto;
+  overscroll-behavior: contain;
   margin: 0;
   padding: 16px;
   box-sizing: border-box;

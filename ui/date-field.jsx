@@ -126,8 +126,18 @@ export const DateField = forwardRef(
       emitted.current = iso;
       setText(formatDisplay(iso));
     }, [iso]);
+    // Si el padre no acepta una fecha completa (elegida o escrita), el campo vuelve a su valor.
+    const reconcile = useRef(false);
+    useEffect(() => {
+      if (!reconcile.current) return;
+      reconcile.current = false;
+      if (iso === emitted.current) return;
+      emitted.current = iso;
+      setText(formatDisplay(iso));
+    });
 
     const outOfRange = (/** @type {Date} */ date) => Boolean((minDate && date < minDate) || (maxDate && date > maxDate));
+    const clamp = (/** @type {Date} */ date) => (minDate && date < minDate ? minDate : maxDate && date > maxDate ? maxDate : date);
     useEffect(() => {
       const typed = text && parseDisplay(text);
       const date = typed ? parseISO(typed) : null;
@@ -153,7 +163,7 @@ export const DateField = forwardRef(
     }
     function openPanel() {
       if (disabled || readOnly) return;
-      const start = selected ?? today;
+      const start = clamp(selected ?? today);
       setView(start);
       setFocusDay(start);
       setMonths(false);
@@ -168,12 +178,14 @@ export const DateField = forwardRef(
     /** @param {Date | null} date */
     function pick(date) {
       if (date && outOfRange(date)) return;
+      reconcile.current = true;
       setText(date ? formatDisplay(toISO(date)) : "");
       commit(date ? toISO(date) : "");
       close();
     }
     /** @param {Date} date */
     function moveFocus(date) {
+      date = clamp(date);
       setFocusDay(date);
       if (date.getMonth() !== view.getMonth() || date.getFullYear() !== view.getFullYear()) setView(date);
       focusPending.current = true;
@@ -195,8 +207,20 @@ export const DateField = forwardRef(
       const outside = (/** @type {PointerEvent} */ event) => {
         if (event.target instanceof Node && !rootRef.current?.contains(event.target)) close(false);
       };
+      // Un diálogo que escucha Escape en captura cerraría también su contenedor.
+      // El campo lo consume antes, en window: el primer Escape solo cierra el calendario.
+      const escape = (/** @type {KeyboardEvent} */ event) => {
+        if (event.key !== "Escape" || event.isComposing) return;
+        if (!(event.target instanceof Node) || !rootRef.current?.contains(event.target)) return;
+        event.preventDefault(); event.stopPropagation();
+        if (months) { setMonths(false); focusPending.current = true; } else close();
+      };
       document.addEventListener("pointerdown", outside, true);
-      return () => document.removeEventListener("pointerdown", outside, true);
+      window.addEventListener("keydown", escape, true);
+      return () => {
+        document.removeEventListener("pointerdown", outside, true);
+        window.removeEventListener("keydown", escape, true);
+      };
     });
 
     // Lleva el foco al día activo al abrir y al moverse con el teclado.
@@ -207,6 +231,8 @@ export const DateField = forwardRef(
         ? panelRef.current?.querySelector('[data-month][tabindex="0"]')
         : panelRef.current?.querySelector('.agcs-date__day[tabindex="0"]');
       if (target instanceof HTMLElement) target.focus();
+      // Un mes sin días elegibles deja el foco en el título.
+      else panelRef.current?.querySelector(".agcs-date__title")?.focus();
     });
 
     // La capa superior (popover) evita que un diálogo o un overflow recorte el calendario.
@@ -220,9 +246,13 @@ export const DateField = forwardRef(
       const reposition = () => {
         const rect = field.getBoundingClientRect();
         const width = panel.offsetWidth;
-        const below = window.innerHeight - rect.bottom - 4;
-        const flip = below < panel.offsetHeight && rect.top - 4 > below;
+        panel.style.maxHeight = "";
+        const height = panel.offsetHeight;
+        const below = window.innerHeight - rect.bottom - 8;
+        const above = rect.top - 8;
+        const flip = below < height && above > below;
         Object.assign(panel.style, {
+          maxHeight: `${Math.max(0, flip ? above : below)}px`,
           position: "fixed",
           left: `${Math.max(0, Math.min(rect.right - width, window.innerWidth - width))}px`,
           top: flip ? "auto" : `${rect.bottom + 4}px`,
@@ -260,11 +290,6 @@ export const DateField = forwardRef(
 
     /** @param {import("react").KeyboardEvent<HTMLElement>} event */
     function panelKeys(event) {
-      if (event.key === "Escape") {
-        event.preventDefault(); event.stopPropagation();
-        if (months) { setMonths(false); focusPending.current = true; } else close();
-        return;
-      }
       const target = /** @type {HTMLElement} */ (event.target);
       if (months && target.dataset.month !== undefined) {
         const month = Number(target.dataset.month);
@@ -298,7 +323,10 @@ export const DateField = forwardRef(
     const year = view.getFullYear();
     const month = view.getMonth();
     const days = monthGrid(year, month);
-    const visibleFocus = months || (focusDay.getMonth() === month && focusDay.getFullYear() === year) ? focusDay : make(year, month, 1);
+    const inView = (/** @type {Date} */ date) => date.getMonth() === month && date.getFullYear() === year;
+    let visibleFocus = /** @type {Date | null} */ (months || inView(focusDay) ? focusDay : make(year, month, 1));
+    // La parada de tabulación siempre cae en un día elegible del mes, si lo hay.
+    if (!months && visibleFocus && outOfRange(visibleFocus)) visibleFocus = days.find((date) => inView(date) && !outOfRange(date)) ?? null;
     const todayDisabled = outOfRange(make(today.getFullYear(), today.getMonth(), today.getDate()));
     const ariaLabel = inputProps["aria-label"];
 
@@ -315,15 +343,16 @@ export const DateField = forwardRef(
             className={`agcs-date__input ${inputClassName}`.trim()} value={text}
             onChange={(event) => {
               const masked = maskDisplay(event.target.value);
+              const parsed = parseDisplay(masked);
+              if (parsed) reconcile.current = true;
               setText(masked);
-              commit(parseDisplay(masked) ?? "");
+              commit(parsed ?? "");
             }}
             onBlur={onBlur}
             onKeyDown={(event) => {
               onKeyDown?.(event);
               if (event.defaultPrevented) return;
               if (event.key === "ArrowDown" && event.altKey) { event.preventDefault(); openPanel(); }
-              else if (event.key === "Escape" && expanded) { event.preventDefault(); event.stopPropagation(); close(); }
             }} />
           <button ref={buttonRef} type="button" className="agcs-date__toggle" disabled={disabled || readOnly}
             aria-label={expanded ? "Cerrar calendario" : "Abrir calendario"} aria-haspopup="dialog"
@@ -353,7 +382,7 @@ export const DateField = forwardRef(
                     const chosen = Boolean(selected && selected.getFullYear() === year && selected.getMonth() === index);
                     return (
                       <button key={label} type="button" className="agcs-date__month" data-month={index}
-                        tabIndex={index === visibleFocus.getMonth() ? 0 : -1} aria-pressed={chosen}
+                        tabIndex={index === visibleFocus?.getMonth() ? 0 : -1} aria-pressed={chosen}
                         aria-label={`${MONTHS[index]} de ${year}`}
                         onClick={() => {
                           setView(make(year, index, 1));
