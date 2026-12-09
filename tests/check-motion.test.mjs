@@ -80,6 +80,20 @@ describe("check-motion: lectura del código", () => {
     ].join("\n");
     assert.deepEqual(rules(source), []);
   });
+  it("un atributo JSX entre comillas puede ocupar varias líneas", () => {
+    const source = '<div\n  className="\n    hover:bg-ink transition duration-200\n  "\n/>';
+    assert.deepEqual(rules(source), [[3, "hover-class"], [3, "transition-class"], [3, "duration-class"]]);
+    assert.deepEqual(rules("<a title='x\n' className=\"hover:y\" />"), [[2, "hover-class"]]);
+  });
+  it("una palabra suelta cuenta en className, cn, clsx y cva", () => {
+    assert.deepEqual(rules('<a className="transition" />'), [[1, "transition-class"]]);
+    assert.deepEqual(rules('<a className={"ease-out"} />'), [[1, "duration-class"]]);
+    assert.deepEqual(rules('cn("flex", "transition", "ease-out")'), [[1, "transition-class"], [1, "duration-class"]]);
+    assert.deepEqual(rules('clsx(open && "transition")'), [[1, "transition-class"]]);
+    assert.deepEqual(rules('cva("base", { variants: { x: { y: "transition" } } })'), [[1, "transition-class"]]);
+    assert.deepEqual(rules('<a className={cn("a", { "transition": on })} />'), [[1, "transition-class"]]);
+    assert.deepEqual(rules('el.animate(frames, { easing: f("x") || "ease-out" })'), []);
+  });
   it("una comilla de texto JSX no oculta la clase de la línea siguiente", () => {
     assert.deepEqual(rules("<p>L'equipo</p>\n<a className='hover:opacity-70' />"), [[2, "hover-class"]]);
   });

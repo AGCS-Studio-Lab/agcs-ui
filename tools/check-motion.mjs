@@ -69,23 +69,47 @@ export function classRules(token) {
 }
 
 // Una palabra suelta no es una clase: «transition» o «ease-out» solas suelen
-// ser texto o valores de CSS y Web Animations. Cuentan si conviven con otras clases.
+// ser texto o valores de CSS y Web Animations. Cuentan si conviven con otras
+// clases o si la cadena está en un contexto de clases (className, cn, cva…).
 const proseLike = /^(?:transition|ease-(?:in|out|in-out))$/;
+const classAttribute = /(?<![\w$.-])(?:class|className)\s*=\s*\{?\s*$/;
+const classHelper = /(?<![\w$.])(?:cn|clsx|cx|cva|classnames|classNames|twMerge|twJoin)\s*$/;
 
-function checkText(text, offset, add, literal = true) {
+/** ¿La cadena que empieza al final de `before` es una lista de clases? */
+function inClassContext(before) {
+  if (classAttribute.test(before)) return true;
+  // Sube por paréntesis, llaves y corchetes abiertos hasta la llamada que la contiene.
+  let depth = 0;
+  for (let i = before.length - 1; i >= 0; i--) {
+    const ch = before[i];
+    if (ch === ")" || ch === "}" || ch === "]") depth++;
+    else if (ch === "{" || ch === "[") { if (depth) depth--; }
+    else if (ch === "(") {
+      if (depth) { depth--; continue; }
+      return classHelper.test(before.slice(0, i));
+    }
+  }
+  return false;
+}
+
+function checkText(text, offset, add, before = null) {
   const tokens = [...text.matchAll(/\S+/g)];
   for (const { 0: token, index } of tokens) {
-    if (literal && proseLike.test(token) && tokens.length === 1) continue;
+    if (before !== null && tokens.length === 1 && proseLike.test(token) && !inClassContext(before)) continue;
     for (const rule of classRules(token)) add(rule, offset + index);
   }
 }
+
+// Un atributo JSX entre comillas puede ocupar varias líneas; una cadena de JS no.
+const jsxAttributeBefore = /(?<![\w$.])[A-Za-z_][\w:-]*\s*=\s*$/;
 
 const regexAfter = /(?:^|[=(,:[!&|?{;+\-*%~^]|\b(?:return|typeof|case|do|else|in|of|new|delete|void|throw|yield|await))\s*$/;
 
 /**
  * Recorre cadenas y plantillas de JS/JSX/TS sin evaluar el código. Salta
- * comentarios y expresiones regulares; una cadena con comillas que llega a un
- * salto de línea sin cerrarse se descarta (suele ser un apóstrofo en texto JSX).
+ * comentarios y expresiones regulares. Una cadena con comillas que llega a un
+ * salto de línea sin cerrarse se descarta (suele ser un apóstrofo en texto JSX),
+ * salvo el valor de un atributo JSX (`className="…"`), que puede seguir.
  */
 function scanScript(source, offset, add) {
   let i = 0;
@@ -109,13 +133,15 @@ function scanScript(source, offset, add) {
       if (j < n && source[j] === "/") { i = j + 1; last = i; continue; }
     }
     if (ch === "'" || ch === '"') {
+      const before = source.slice(Math.max(0, i - 2000), i);
+      const multiline = jsxAttributeBefore.test(before.slice(-80));
       let j = i + 1;
       let text = "";
-      for (; j < n && source[j] !== ch && source[j] !== "\n"; j++) {
+      for (; j < n && source[j] !== ch && (multiline || source[j] !== "\n"); j++) {
         if (source[j] === "\\") { text += " "; j++; continue; }
         text += source[j];
       }
-      if (source[j] === ch) { checkText(text, offset + i + 1, add); i = j + 1; last = i; }
+      if (source[j] === ch) { checkText(text, offset + i + 1, add, before); i = j + 1; last = i; }
       else i++;
       continue;
     }
@@ -129,7 +155,7 @@ function scanScript(source, offset, add) {
         if (source[j] === "$" && source[j + 1] === "{") break;
       }
       // Cada tramo de la plantilla se revisa por separado; ${…} parte una clase.
-      checkText(source.slice(start, j).replace(/\\./g, " "), offset + start, add, false);
+      checkText(source.slice(start, j).replace(/\\./g, " "), offset + start, add);
       if (source[j] === "$") { templates.push(braces); i = j + 2; }
       else i = j + 1;
       last = i;
