@@ -109,12 +109,11 @@
   --text-error: var(--agcs-red-text);
   --text-info:  var(--agcs-blue-text);
 
-  /* Enlaces (D14, 15.10.2026; hover cambiado el 09.12.2026, #957 de DRIs):
-     en tinta y subrayados, nunca azules. En hover y foco, fondo de tinta con
-     texto blanco, como el menu y las filas (ui/link.css). Sin lime. */
+  /* Enlaces (D14, 15.10.2026): en tinta y subrayados, nunca azules.
+     En hover y foco, banda lime con texto en tinta (ui/link.css). */
   --text-link:      var(--agcs-carbon);
-  --link-hover-bg:  var(--agcs-carbon);
-  --link-hover-ink: var(--agcs-paper);
+  --link-hover-bg:  var(--agcs-lime);
+  --link-hover-ink: var(--agcs-obsidian);
 
   /* Marcas de grafico que SON riesgo */
   --chart-risk: var(--agcs-risk);
@@ -155,10 +154,10 @@
   --text-error: var(--agcs-risk);    /* 4.8:1 sobre negro */
   --text-info:  var(--agcs-data);    /* 7.4:1 sobre negro */
 
-  /* Sobre negro, la misma inversion: fondo claro, texto negro */
+  /* Sobre negro el lime se lee como texto: sin banda, texto lime */
   --text-link:      var(--agcs-paper);
-  --link-hover-bg:  var(--agcs-paper);
-  --link-hover-ink: var(--agcs-obsidian);
+  --link-hover-bg:  transparent;
+  --link-hover-ink: var(--agcs-lime);  /* 17.8:1 sobre negro */
 
   --series-1: var(--agcs-series-1-dark);
   --series-2: var(--agcs-series-2-dark);

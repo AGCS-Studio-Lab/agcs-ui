@@ -2,14 +2,13 @@
    AGCS UI -- enlaces de texto   v0.2 (2026-12-09)
    ============================================================
    Un enlace va en tinta y subrayado. Al pasar el mouse o al
-   recibir el foco se invierte, como el menu y las filas: fondo
-   de tinta detras de la linea de texto y texto en superficie
-   (#957 de DRIs, 09.12.2026; reemplaza la banda lime de D14).
-     - modo claro: fondo #1A1A1A, texto blanco (17.4:1).
-     - modo oscuro: fondo blanco, texto negro (21:1).
-   El cambio dura 160 ms (la duracion corta de las apps) y es
-   instantaneo con prefers-reduced-motion. El foco suma el
-   outline de 2 px de las apps.
+   recibir el foco usa el lime de AGCS (D14 del plan del 15.10):
+     - modo claro: banda lime detras del texto, texto en tinta.
+       El lime como color de texto no se lee sobre blanco (1.2:1).
+     - modo oscuro: el texto y el subrayado pasan a lime (17.8:1).
+   La banda entra en 160 ms, la duracion corta de las apps (#957
+   de DRIs, 09.12.2026), y es instantanea con
+   prefers-reduced-motion. El foco suma el outline de 2 px.
 
    Solo para enlaces: un texto que lleva a otra pagina u objeto.
    Una accion (Reintentar, Cancelar, Editar) es un boton, y
@@ -30,9 +29,9 @@
   text-decoration-line: underline;
   text-decoration-thickness: 1px;
   text-underline-offset: 3px;
-  /* El fondo va detras de la linea de texto, no de toda la caja:
+  /* La banda va detras de la linea de texto, no de toda la caja:
      un enlace de 44 px de alto no pinta un bloque de 44 px. En un
-     enlace que corta linea, cada linea lleva su fondo. 1.3em es
+     enlace que corta linea, cada linea lleva su banda. 1.3em es
      el respaldo para navegadores sin la unidad lh. */
   background-image: linear-gradient(var(--link-hover-bg), var(--link-hover-bg));
   background-repeat: no-repeat;

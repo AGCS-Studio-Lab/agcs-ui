@@ -277,10 +277,10 @@ checkouts de DRIs y Forward y las adaptaciones que conserva cada app.
 
 ## Enlaces
 
-Un enlace va en tinta y siempre subrayado. En hover y con el foco el fondo se
-invierte detrás de la línea del texto, como en el menú y las filas: tinta con
-texto blanco en modo claro, blanco con texto negro en modo oscuro. El cambio
-dura 160 ms. El foco suma el outline de 2 px. Sin lime y nunca azul. Las
+Un enlace va en tinta y siempre subrayado. En hover y con el foco usa el lime
+de AGCS: en modo claro, una banda lime detrás de la línea del texto con el
+texto en negro; en modo oscuro, el texto y el subrayado en lime. La banda entra
+en 160 ms. El foco suma el outline de 2 px. Nunca es azul. Las
 reglas y el contraste están en `docs/color.md` §4.
 
 Solo un texto que lleva a otra página u objeto es un enlace. Una acción
@@ -305,16 +305,16 @@ no los toca.
 <a className="agcs-link inline-flex min-h-11 items-center" href={url}>Abrir fuente</a>
 ```
 
-- El fondo pinta la línea del texto, no la caja: un enlace de 44 px de alto
-  no se vuelve un bloque, y un enlace que corta línea lleva un fondo por línea.
+- La banda pinta la línea del texto, no la caja: un enlace de 44 px de alto
+  no se vuelve un bloque, y un enlace que corta línea lleva una banda por línea.
   Eso vale para un enlace en línea o `inline-flex`. En un elemento de bloque o
-  `flex` el fondo cruza todo su ancho: el diseño de bloque va en un contenedor
+  `flex` la banda cruza todo su ancho: el diseño de bloque va en un contenedor
   y el enlace adentro.
 - El hover solo aparece con mouse o trackpad (`hover: hover`); en pantallas
   táctiles no se queda pegado después del toque.
 - El rol `--text-link` (la clase `text-link` de los presets de Tailwind) ya es
   tinta, así que un enlace que todavía no usa `agcs-link` no sale azul, pero
-  tampoco tiene el hover invertido.
+  tampoco tiene el hover lime.
 
 ## Antes de cambiar un color
 
@@ -342,8 +342,8 @@ Revisa también el grid. Si algo falla, el cambio no entra.
 - **v0.7 (18 nov 2026):** tema BPMN para bpmn-js 18.31.1 en `ui/bpmn/`:
   roles, esquinas rectas, trazo de 1,5 px, un solo lime por diagrama y el
   logo de bpmn.io visible (agcs-ui#10).
-- **v0.8 (9 dic 2026):** el hover de los enlaces pasa de la banda lime al
-  fondo invertido, en 160 ms. Las acciones son botones y Volver, Anterior y
-  Siguiente, botones de ícono (#957 de DRIs).
+- **v0.8 (9 dic 2026):** la banda lime de los enlaces entra en 160 ms. Solo
+  un texto que lleva a otra página es un enlace: las acciones son botones y
+  Volver, Anterior y Siguiente, botones de ícono (#957 de DRIs).
 - **Pendiente:** tipografía de pantalla, espaciado, el resto de los componentes
   y pantallas base.
