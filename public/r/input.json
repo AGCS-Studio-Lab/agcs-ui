@@ -1,0 +1,26 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "input",
+  "type": "registry:ui",
+  "title": "Input",
+  "description": "Campo de texto de 44 px con borde de campo; foco en tinta e inválido en rojo de error.",
+  "registryDependencies": [
+    "@agcs/tokens",
+    "@agcs/utils"
+  ],
+  "files": [
+    {
+      "path": "ui/input.jsx",
+      "content": "// Copiado de AGCS-Studio-Lab/agcs-ui (ui/input.jsx) por el registro @agcs, v0.6.0. No editar aquí: el cambio va en agcs-ui.\n// AGCS UI — Input v0.1. Campo de texto de 44 px con borde de campo\n// (--field-edge, 3:1). Con el foco, borde y outline de tinta; inválido\n// (aria-invalid), borde en rojo de error. Placeholder en --ink-3.\n// Para fechas usa DateField, nunca type=\"date\" (ux-rules.md §6).\n// Importa ui/input.css después de tokens/colors.css.\nimport { forwardRef } from \"react\";\nimport { cx } from \"./utils.js\";\n\nexport const Input = forwardRef(\n  /** @param {import(\"react\").InputHTMLAttributes<HTMLInputElement>} props @param {import(\"react\").ForwardedRef<HTMLInputElement>} ref */\n  function Input({ className, type = \"text\", ...props }, ref) {\n    return <input {...props} ref={ref} type={type} className={cx(\"agcs-input\", className)} />;\n  },\n);\n",
+      "type": "registry:ui",
+      "target": "~/src/agcs-ui/ui/input.jsx"
+    },
+    {
+      "path": "ui/input.css",
+      "content": "/* Copiado de AGCS-Studio-Lab/agcs-ui (ui/input.css) por el registro @agcs, v0.6.0. No editar aquí: el cambio va en agcs-ui. */\n/* AGCS UI — Input v0.1. Importa después de tokens/colors.css.\n   44 px, borde de campo (--field-edge, 3:1 contra la superficie), radio 0 y\n   sin sombra. Foco: borde y outline de tinta. Inválido: borde --text-error.\n   Deshabilitado: 0.4. */\n.agcs-input {\n  display: block;\n  width: 100%;\n  min-width: 0;\n  min-height: 44px;\n  padding: 0 16px;\n  margin: 0;\n  box-sizing: border-box;\n  font: inherit;\n  color: var(--ink);\n  background: var(--surface);\n  border: 1px solid var(--field-edge);\n  border-radius: 0;\n  box-shadow: none;\n  -webkit-appearance: none;\n  appearance: none;\n}\n.agcs-input::placeholder {\n  color: var(--ink-3);\n  opacity: 1;\n}\n.agcs-input:focus {\n  border-color: var(--ink);\n  outline: none;\n}\n.agcs-input:focus-visible {\n  border-color: var(--ink);\n  outline: 2px solid var(--ink);\n  outline-offset: 2px;\n}\n.agcs-input[aria-invalid=\"true\"] {\n  border-color: var(--text-error);\n}\n.agcs-input:disabled {\n  opacity: 0.4;\n  cursor: not-allowed;\n}\n.agcs-input[readonly] {\n  background: var(--surface-2);\n}\n.agcs-input[type=\"file\"] {\n  padding: 10px 16px;\n}\n.agcs-input::file-selector-button {\n  margin: 0 12px 0 0;\n  padding: 0;\n  font: inherit;\n  color: var(--ink);\n  background: transparent;\n  border: 0;\n  text-decoration: underline;\n  cursor: pointer;\n}\n",
+      "type": "registry:file",
+      "target": "~/src/agcs-ui/ui/input.css"
+    }
+  ],
+  "docs": "Importa en tu CSS global, después de tokens/colors.css (rutas desde src/app/globals.css): @import \"../agcs-ui/ui/input.css\";"
+}

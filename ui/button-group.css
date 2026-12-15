@@ -1,0 +1,56 @@
+/* AGCS UI — ButtonGroup v0.1. Importa después de tokens/colors.css y
+   ui/button.css. Los botones comparten el borde: cada uno se monta 1 px sobre
+   el anterior. El que tiene el foco sube para que su outline se vea entero. */
+.agcs-button-group {
+  display: inline-flex;
+  align-items: stretch;
+  width: fit-content;
+}
+.agcs-button-group[data-orientation="vertical"] {
+  flex-direction: column;
+}
+.agcs-button-group[data-orientation="horizontal"] > * + * {
+  margin-left: -1px;
+}
+.agcs-button-group[data-orientation="vertical"] > * + * {
+  margin-top: -1px;
+}
+.agcs-button-group > :focus-visible {
+  position: relative;
+  z-index: 1;
+}
+
+.agcs-button-group__text {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 16px;
+  box-sizing: border-box;
+  color: var(--ink-2);
+  white-space: nowrap;
+  background: var(--surface-2);
+  border: 1px solid var(--field-edge);
+  border-radius: 0;
+}
+
+.agcs-button-group__separator {
+  position: relative;
+  z-index: 1;
+  flex: none;
+  align-self: stretch;
+  width: 1px;
+  background: var(--rule);
+}
+.agcs-button-group__separator[data-orientation="horizontal"] {
+  width: auto;
+  height: 1px;
+}
+.agcs-button-group[data-orientation="horizontal"] > .agcs-button-group__separator,
+.agcs-button-group[data-orientation="horizontal"] > .agcs-button-group__separator + * {
+  margin-left: 0;
+}
+.agcs-button-group[data-orientation="vertical"] > .agcs-button-group__separator,
+.agcs-button-group[data-orientation="vertical"] > .agcs-button-group__separator + * {
+  margin-top: 0;
+}

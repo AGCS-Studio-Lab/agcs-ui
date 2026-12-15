@@ -1,0 +1,66 @@
+/* AGCS UI — Table v0.1. Importa después de tokens/colors.css.
+   Plana: líneas de 1 px en --rule, sin grid ni rayado. Encabezado como la
+   etiqueta mono (.agcs-label). Filas de 44 px. Números a la derecha con
+   cifras de ancho fijo. Fila elegida (data-state="selected") en --surface-2. */
+.agcs-table-container {
+  position: relative;
+  width: 100%;
+  overflow-x: auto;
+}
+.agcs-table {
+  width: 100%;
+  border-collapse: collapse;
+  border-spacing: 0;
+  font-size: 14px;
+  line-height: 1.4;
+  color: var(--ink);
+  caption-side: bottom;
+}
+.agcs-table__head {
+  height: 44px;
+  padding: 0 12px;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-align: left;
+  text-transform: uppercase;
+  white-space: nowrap;
+  vertical-align: middle;
+  color: var(--ink-2);
+  border-bottom: 1px solid var(--rule);
+}
+.agcs-table__cell {
+  height: 44px;
+  padding: 10px 12px;
+  box-sizing: border-box;
+  vertical-align: middle;
+  border-bottom: 1px solid var(--rule);
+}
+.agcs-table__head[data-numeric],
+.agcs-table__cell[data-numeric],
+.agcs-table__cell--numeric {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.agcs-table__row[data-state="selected"] {
+  background: var(--surface-2);
+}
+.agcs-table__footer {
+  font-weight: 500;
+}
+.agcs-table__footer .agcs-table__cell {
+  border-top: 1px solid var(--ink);
+  border-bottom: 0;
+}
+.agcs-table__caption {
+  padding-top: 12px;
+  font-size: 13px;
+  color: var(--ink-3);
+  text-align: left;
+}
+.agcs-table__cell:has(> .agcs-checkbox),
+.agcs-table__head:has(> .agcs-checkbox) {
+  width: 44px;
+  padding-right: 0;
+}

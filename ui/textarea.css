@@ -1,0 +1,43 @@
+/* AGCS UI — Textarea v0.1. Importa después de tokens/colors.css.
+   El campo de Input con 88 px de alto mínimo y resize vertical. */
+.agcs-textarea {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  min-height: 88px;
+  padding: 12px 16px;
+  margin: 0;
+  box-sizing: border-box;
+  font: inherit;
+  line-height: 1.5;
+  color: var(--ink);
+  background: var(--surface);
+  border: 1px solid var(--field-edge);
+  border-radius: 0;
+  box-shadow: none;
+  resize: vertical;
+}
+.agcs-textarea::placeholder {
+  color: var(--ink-3);
+  opacity: 1;
+}
+.agcs-textarea:focus {
+  border-color: var(--ink);
+  outline: none;
+}
+.agcs-textarea:focus-visible {
+  border-color: var(--ink);
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+}
+.agcs-textarea[aria-invalid="true"] {
+  border-color: var(--text-error);
+}
+.agcs-textarea:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+  resize: none;
+}
+.agcs-textarea[readonly] {
+  background: var(--surface-2);
+}

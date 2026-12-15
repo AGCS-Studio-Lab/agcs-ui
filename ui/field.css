@@ -1,0 +1,105 @@
+/* AGCS UI — Field v0.1. Importa después de tokens/colors.css y ui/label.css.
+   Solo maquetación. Vertical: etiqueta, control, descripción y error, con
+   8 px entre ellos. Horizontal: el control al lado de su texto, en 44 px.
+   El error va en --text-error; con data-invalid la etiqueta también. */
+.agcs-field {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+  color: var(--ink);
+}
+.agcs-field[data-orientation="horizontal"] {
+  flex-direction: row;
+  align-items: center;
+  gap: 12px;
+  min-height: 44px;
+}
+.agcs-field[data-orientation="horizontal"] > .agcs-field__content {
+  flex: 1 1 auto;
+}
+.agcs-field[data-invalid]:not([data-invalid="false"]) > .agcs-field__label,
+.agcs-field[data-invalid]:not([data-invalid="false"]) > .agcs-field__content > .agcs-field__label {
+  color: var(--text-error);
+}
+.agcs-field[data-disabled]:not([data-disabled="false"]) {
+  opacity: 0.4;
+}
+
+.agcs-field__content {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+.agcs-field__title {
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1.4;
+}
+.agcs-field__description {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--ink-2);
+}
+.agcs-field__error {
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--text-error);
+}
+.agcs-field__errors {
+  margin: 0;
+  padding-left: 16px;
+}
+
+.agcs-field-group {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.agcs-fieldset {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-width: 0;
+  padding: 0;
+  margin: 0;
+  border: 0;
+}
+.agcs-fieldset__legend {
+  padding: 0;
+  margin: 0 0 8px;
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 1.4;
+  color: var(--ink);
+}
+.agcs-fieldset__legend[data-variant="label"] {
+  font-size: 14px;
+}
+
+.agcs-field-separator {
+  position: relative;
+  display: flex;
+  align-items: center;
+  min-height: 24px;
+  margin: 8px 0;
+}
+.agcs-field-separator::before {
+  position: absolute;
+  right: 0;
+  left: 0;
+  height: 1px;
+  content: "";
+  background: var(--rule);
+}
+.agcs-field-separator__text {
+  position: relative;
+  margin: 0 auto;
+  padding: 0 8px;
+  font-size: 12px;
+  color: var(--ink-3);
+  background: var(--surface);
+}

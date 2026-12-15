@@ -1,0 +1,17 @@
+/* AGCS UI — Separator v0.1. Importa después de tokens/colors.css.
+   Hairline de 1 px en --rule: la jerarquía va por espacio y línea fina. */
+.agcs-separator {
+  flex: none;
+  margin: 0;
+  background: var(--rule);
+  border: 0;
+}
+.agcs-separator[data-orientation="horizontal"] {
+  width: 100%;
+  height: 1px;
+}
+.agcs-separator[data-orientation="vertical"] {
+  align-self: stretch;
+  width: 1px;
+  min-height: 1em;
+}

@@ -1,0 +1,9 @@
+/* AGCS UI — Skeleton v0.1. Importa después de tokens/colors.css.
+   Bloque en --grid, radio 0, sin animación (ux-rules.md §4). El tamaño lo da
+   la app; por defecto, una línea de texto. */
+.agcs-skeleton {
+  display: block;
+  min-height: 1em;
+  background: var(--grid);
+  border-radius: 0;
+}

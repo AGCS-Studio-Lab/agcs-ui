@@ -100,6 +100,10 @@
         {
           "path": "ui/button.css",
           "type": "registry:file"
+        },
+        {
+          "path": "ui/button.jsx",
+          "type": "registry:ui"
         }
       ]
     },
@@ -303,6 +307,334 @@
       ],
       "registryDependencies": [
         "@agcs/button"
+      ]
+    },
+    {
+      "name": "input",
+      "type": "registry:ui",
+      "title": "Input",
+      "description": "Campo de texto de 44 px con borde de campo; foco en tinta e inválido en rojo de error.",
+      "files": [
+        {
+          "path": "ui/input.jsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "ui/input.css",
+          "type": "registry:file"
+        }
+      ]
+    },
+    {
+      "name": "textarea",
+      "type": "registry:ui",
+      "title": "Textarea",
+      "description": "El campo de Input en varias líneas, de 88 px como mínimo y que crece hacia abajo.",
+      "files": [
+        {
+          "path": "ui/textarea.jsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "ui/textarea.css",
+          "type": "registry:file"
+        }
+      ]
+    },
+    {
+      "name": "label",
+      "type": "registry:ui",
+      "title": "Label",
+      "description": "Etiqueta de campo en tinta, 14 px, con asterisco de obligatorio oculto al lector.",
+      "files": [
+        {
+          "path": "ui/label.jsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "ui/label.css",
+          "type": "registry:file"
+        }
+      ]
+    },
+    {
+      "name": "field",
+      "type": "registry:ui",
+      "title": "Field",
+      "description": "Maquetación de formularios: etiqueta, control, descripción, error, grupos y fieldsets.",
+      "files": [
+        {
+          "path": "ui/field.jsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "ui/field.css",
+          "type": "registry:file"
+        }
+      ]
+    },
+    {
+      "name": "input-group",
+      "type": "registry:ui",
+      "title": "Input Group",
+      "description": "Campo con ícono, texto o botón a un lado; el grupo lleva el borde y mide 44 px.",
+      "files": [
+        {
+          "path": "ui/input-group.jsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "ui/input-group.css",
+          "type": "registry:file"
+        }
+      ]
+    },
+    {
+      "name": "button-group",
+      "type": "registry:ui",
+      "title": "Button Group",
+      "description": "Botones pegados que comparten el borde, en fila o en columna.",
+      "registryDependencies": [
+        "@agcs/button"
+      ],
+      "files": [
+        {
+          "path": "ui/button-group.jsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "ui/button-group.css",
+          "type": "registry:file"
+        }
+      ]
+    },
+    {
+      "name": "kbd",
+      "type": "registry:ui",
+      "title": "Kbd",
+      "description": "Tecla o combinación de teclas en mono 12 px.",
+      "files": [
+        {
+          "path": "ui/kbd.jsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "ui/kbd.css",
+          "type": "registry:file"
+        }
+      ]
+    },
+    {
+      "name": "separator",
+      "type": "registry:ui",
+      "title": "Separator",
+      "description": "Línea fina de 1 px, horizontal o vertical, decorativa o semántica.",
+      "files": [
+        {
+          "path": "ui/separator.jsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "ui/separator.css",
+          "type": "registry:file"
+        }
+      ]
+    },
+    {
+      "name": "badge",
+      "type": "registry:ui",
+      "title": "Badge",
+      "description": "Etiqueta corta en mono: contorno, sólida, gris, los tres estados con su texto y el lime del grupo.",
+      "files": [
+        {
+          "path": "ui/badge.jsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "ui/badge.css",
+          "type": "registry:file"
+        }
+      ]
+    },
+    {
+      "name": "card",
+      "type": "registry:ui",
+      "title": "Card",
+      "description": "Bloque con borde fino, sin sombra, con encabezado, acción, contenido y pie.",
+      "files": [
+        {
+          "path": "ui/card.jsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "ui/card.css",
+          "type": "registry:file"
+        }
+      ]
+    },
+    {
+      "name": "alert",
+      "type": "registry:ui",
+      "title": "Alert",
+      "description": "Aviso con título escrito: normal, mensaje del sistema, ámbar de fondo o rojo de fondo con texto blanco.",
+      "files": [
+        {
+          "path": "ui/alert.jsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "ui/alert.css",
+          "type": "registry:file"
+        }
+      ]
+    },
+    {
+      "name": "aspect-ratio",
+      "type": "registry:ui",
+      "title": "Aspect Ratio",
+      "description": "Caja con proporción fija para imágenes y videos.",
+      "files": [
+        {
+          "path": "ui/aspect-ratio.jsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "ui/aspect-ratio.css",
+          "type": "registry:file"
+        }
+      ]
+    },
+    {
+      "name": "skeleton",
+      "type": "registry:ui",
+      "title": "Skeleton",
+      "description": "Estado de carga por defecto: bloque gris sin animación.",
+      "files": [
+        {
+          "path": "ui/skeleton.jsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "ui/skeleton.css",
+          "type": "registry:file"
+        }
+      ]
+    },
+    {
+      "name": "spinner",
+      "type": "registry:ui",
+      "title": "Spinner",
+      "description": "Cuadrado que gira para una acción en curso; quieto con movimiento reducido.",
+      "files": [
+        {
+          "path": "ui/spinner.jsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "ui/spinner.css",
+          "type": "registry:file"
+        }
+      ]
+    },
+    {
+      "name": "typography",
+      "type": "registry:ui",
+      "title": "Typography",
+      "description": "Clases de texto de pantalla: display y títulos en N27, subtítulo en Crimson Pro, etiqueta mono y texto.",
+      "files": [
+        {
+          "path": "ui/typography.css",
+          "type": "registry:file"
+        }
+      ]
+    },
+    {
+      "name": "empty",
+      "type": "registry:ui",
+      "title": "Empty",
+      "description": "Estado vacío sobre el grid de construcción, con su porqué y una acción.",
+      "files": [
+        {
+          "path": "ui/empty.jsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "ui/empty.css",
+          "type": "registry:file"
+        }
+      ]
+    },
+    {
+      "name": "item",
+      "type": "registry:ui",
+      "title": "Item",
+      "description": "Fila de contenido con medio, título, descripción y acciones; con href se invierte entera al abrir.",
+      "registryDependencies": [
+        "@agcs/open"
+      ],
+      "files": [
+        {
+          "path": "ui/item.jsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "ui/item.css",
+          "type": "registry:file"
+        }
+      ]
+    },
+    {
+      "name": "table",
+      "type": "registry:ui",
+      "title": "Table",
+      "description": "Tabla plana con líneas finas, encabezado mono, filas de 44 px y números a la derecha.",
+      "files": [
+        {
+          "path": "ui/table.jsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "ui/table.css",
+          "type": "registry:file"
+        }
+      ]
+    },
+    {
+      "name": "breadcrumb",
+      "type": "registry:ui",
+      "title": "Breadcrumb",
+      "description": "Ruta de navegación con enlaces en tinta y el chevron >> de la marca.",
+      "registryDependencies": [
+        "@agcs/link"
+      ],
+      "files": [
+        {
+          "path": "ui/breadcrumb.jsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "ui/breadcrumb.css",
+          "type": "registry:file"
+        }
+      ]
+    },
+    {
+      "name": "pagination",
+      "type": "registry:ui",
+      "title": "Pagination",
+      "description": "Páginas de 44 × 44 con la actual en tinta, y Anterior y Siguiente como botones de ícono con tooltip.",
+      "registryDependencies": [
+        "@agcs/button"
+      ],
+      "files": [
+        {
+          "path": "ui/pagination.jsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "ui/pagination.css",
+          "type": "registry:file"
+        }
       ]
     },
     {

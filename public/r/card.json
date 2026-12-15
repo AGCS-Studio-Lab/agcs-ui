@@ -1,0 +1,26 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "card",
+  "type": "registry:ui",
+  "title": "Card",
+  "description": "Bloque con borde fino, sin sombra, con encabezado, acción, contenido y pie.",
+  "registryDependencies": [
+    "@agcs/tokens",
+    "@agcs/utils"
+  ],
+  "files": [
+    {
+      "path": "ui/card.jsx",
+      "content": "// Copiado de AGCS-Studio-Lab/agcs-ui (ui/card.jsx) por el registro @agcs, v0.6.0. No editar aquí: el cambio va en agcs-ui.\n// AGCS UI — Card v0.1. Un bloque con borde fino en --rule, sin sombra ni\n// radio: la jerarquía va por espacio, hairline y tipografía (ux-rules.md §2).\n// CardTitle en N27; CardAction va arriba a la derecha del encabezado.\n// Una tarjeta que abre algo lleva .agcs-open de ui/open.css en su enlace.\n// Importa ui/card.css después de tokens/colors.css.\nimport { forwardRef } from \"react\";\nimport { cx } from \"./utils.js\";\n\nexport const Card = forwardRef(\n  /** @param {import(\"react\").HTMLAttributes<HTMLDivElement>} props @param {import(\"react\").ForwardedRef<HTMLDivElement>} ref */\n  function Card({ className, ...props }, ref) {\n    return <div {...props} ref={ref} className={cx(\"agcs-card\", className)} />;\n  },\n);\n\n/** @param {import(\"react\").HTMLAttributes<HTMLDivElement>} props */\nexport function CardHeader({ className, ...props }) {\n  return <div {...props} className={cx(\"agcs-card__header\", className)} />;\n}\n\n/** @param {import(\"react\").HTMLAttributes<HTMLDivElement>} props */\nexport function CardTitle({ className, ...props }) {\n  return <div {...props} className={cx(\"agcs-card__title\", className)} />;\n}\n\n/** @param {import(\"react\").HTMLAttributes<HTMLDivElement>} props */\nexport function CardDescription({ className, ...props }) {\n  return <div {...props} className={cx(\"agcs-card__description\", className)} />;\n}\n\n/** @param {import(\"react\").HTMLAttributes<HTMLDivElement>} props */\nexport function CardAction({ className, ...props }) {\n  return <div {...props} className={cx(\"agcs-card__action\", className)} />;\n}\n\n/** @param {import(\"react\").HTMLAttributes<HTMLDivElement>} props */\nexport function CardContent({ className, ...props }) {\n  return <div {...props} className={cx(\"agcs-card__content\", className)} />;\n}\n\n/** @param {import(\"react\").HTMLAttributes<HTMLDivElement>} props */\nexport function CardFooter({ className, ...props }) {\n  return <div {...props} className={cx(\"agcs-card__footer\", className)} />;\n}\n",
+      "type": "registry:ui",
+      "target": "~/src/agcs-ui/ui/card.jsx"
+    },
+    {
+      "path": "ui/card.css",
+      "content": "/* Copiado de AGCS-Studio-Lab/agcs-ui (ui/card.css) por el registro @agcs, v0.6.0. No editar aquí: el cambio va en agcs-ui. */\n/* AGCS UI — Card v0.1. Importa después de tokens/colors.css.\n   Borde 1 px en --rule, radio 0, sin sombra. 24 px de padding y 16 px entre\n   las partes. Título en N27. */\n.agcs-card {\n  display: flex;\n  flex-direction: column;\n  gap: 16px;\n  min-width: 0;\n  padding: 24px;\n  box-sizing: border-box;\n  color: var(--ink);\n  background: var(--surface);\n  border: 1px solid var(--rule);\n  border-radius: 0;\n  box-shadow: none;\n}\n.agcs-card__header {\n  display: grid;\n  grid-template-columns: minmax(0, 1fr);\n  gap: 4px;\n}\n.agcs-card__header:has(> .agcs-card__action) {\n  grid-template-columns: minmax(0, 1fr) auto;\n  column-gap: 16px;\n}\n.agcs-card__title {\n  font-family: var(--font-title);\n  font-size: 1.125rem;\n  font-weight: 700;\n  line-height: 1.25;\n}\n.agcs-card__description {\n  font-size: 14px;\n  line-height: 1.5;\n  color: var(--ink-2);\n}\n.agcs-card__action {\n  grid-row: 1 / span 2;\n  grid-column: 2;\n  align-self: start;\n  justify-self: end;\n}\n.agcs-card__content {\n  min-width: 0;\n}\n.agcs-card__footer {\n  display: flex;\n  flex-wrap: wrap;\n  align-items: center;\n  gap: 8px;\n}\n",
+      "type": "registry:file",
+      "target": "~/src/agcs-ui/ui/card.css"
+    }
+  ],
+  "docs": "Importa en tu CSS global, después de tokens/colors.css (rutas desde src/app/globals.css): @import \"../agcs-ui/ui/card.css\";"
+}

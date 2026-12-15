@@ -1,0 +1,51 @@
+/* AGCS UI — Card v0.1. Importa después de tokens/colors.css.
+   Borde 1 px en --rule, radio 0, sin sombra. 24 px de padding y 16 px entre
+   las partes. Título en N27. */
+.agcs-card {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-width: 0;
+  padding: 24px;
+  box-sizing: border-box;
+  color: var(--ink);
+  background: var(--surface);
+  border: 1px solid var(--rule);
+  border-radius: 0;
+  box-shadow: none;
+}
+.agcs-card__header {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 4px;
+}
+.agcs-card__header:has(> .agcs-card__action) {
+  grid-template-columns: minmax(0, 1fr) auto;
+  column-gap: 16px;
+}
+.agcs-card__title {
+  font-family: var(--font-title);
+  font-size: 1.125rem;
+  font-weight: 700;
+  line-height: 1.25;
+}
+.agcs-card__description {
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--ink-2);
+}
+.agcs-card__action {
+  grid-row: 1 / span 2;
+  grid-column: 2;
+  align-self: start;
+  justify-self: end;
+}
+.agcs-card__content {
+  min-width: 0;
+}
+.agcs-card__footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}

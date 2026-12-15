@@ -1,0 +1,21 @@
+/* AGCS UI — Spinner v0.1. Importa después de tokens/colors.css.
+   Gira lineal en 800 ms; con prefers-reduced-motion queda quieto. Solo para
+   acciones en curso: la carga por defecto es Skeleton (ux-rules.md §4). */
+.agcs-spinner {
+  flex: none;
+  color: currentColor;
+  animation: agcs-spinner-turn 800ms linear infinite;
+}
+.agcs-spinner__track {
+  opacity: 0.25;
+}
+@keyframes agcs-spinner-turn {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .agcs-spinner {
+    animation: none;
+  }
+}

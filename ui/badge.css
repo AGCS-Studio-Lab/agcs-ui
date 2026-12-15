@@ -1,0 +1,59 @@
+/* AGCS UI — Badge v0.1. Importa después de tokens/colors.css.
+   Mono 12 px, 24 px de alto, radio 0. Los estados usan sus roles con el texto
+   escrito; el lime (highlight) lleva su borde negro y es uno por grupo. */
+.agcs-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  width: fit-content;
+  min-height: 24px;
+  padding: 0 8px;
+  box-sizing: border-box;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1;
+  color: var(--ink);
+  white-space: nowrap;
+  vertical-align: middle;
+  background: transparent;
+  border: 1px solid var(--ink);
+  border-radius: 0;
+  box-shadow: none;
+}
+.agcs-badge svg {
+  flex: none;
+  width: 12px;
+  height: 12px;
+}
+.agcs-badge--solid {
+  color: var(--surface);
+  background: var(--ink);
+  border-color: var(--ink);
+}
+.agcs-badge--muted {
+  color: var(--ink);
+  background: var(--grid);
+  border-color: var(--grid);
+}
+.agcs-badge--ok {
+  color: var(--state-ok-ink);
+  background: var(--state-ok-bg);
+  border-color: var(--state-ok-edge);
+}
+.agcs-badge--warn {
+  color: var(--state-warn-ink);
+  background: var(--state-warn-bg);
+  border-color: var(--state-warn-bg);
+}
+.agcs-badge--risk {
+  color: var(--state-risk-ink);
+  background: var(--state-risk-bg);
+  border-color: var(--state-risk-bg);
+}
+.agcs-badge--highlight {
+  color: var(--highlight-ink);
+  background: var(--highlight);
+  border-color: var(--highlight-edge);
+}

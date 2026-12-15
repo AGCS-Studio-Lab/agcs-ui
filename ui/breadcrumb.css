@@ -1,0 +1,45 @@
+/* AGCS UI — Breadcrumb v0.1. Importa después de tokens/colors.css y
+   ui/link.css. Mono 14 px; los pasos son enlaces .agcs-link con 44 px de
+   área; el separador es el chevron >> en --ink-3. La página actual en tinta,
+   peso 500. */
+.agcs-breadcrumb__list {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 12px;
+  padding: 0;
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.4;
+  color: var(--ink-2);
+  list-style: none;
+}
+.agcs-breadcrumb__item {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+.agcs-breadcrumb__link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}
+.agcs-breadcrumb__page {
+  font-weight: 500;
+  color: var(--ink);
+}
+.agcs-breadcrumb__separator {
+  display: inline-flex;
+  align-items: center;
+  font-family: var(--font-mono);
+  font-weight: 500;
+  color: var(--ink-3);
+}
+.agcs-breadcrumb__ellipsis {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 24px;
+  color: var(--ink-2);
+}
