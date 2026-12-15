@@ -1,0 +1,19 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "segmented",
+  "type": "registry:ui",
+  "title": "Segmented",
+  "description": "Selector de vista: la opción elegida en tinta, las otras con gris 100 en hover.",
+  "registryDependencies": [
+    "@agcs/tokens"
+  ],
+  "files": [
+    {
+      "path": "ui/segmented.css",
+      "content": "/* Copiado de AGCS-Studio-Lab/agcs-ui (ui/segmented.css) por el registro @agcs, v0.6.0. No editar aquí: el cambio va en agcs-ui. */\n/* AGCS UI — Selector de vista (segmentado) v0.1. Importa después de\n   tokens/colors.css. La opción elegida en tinta con texto en superficie; en\n   hover, las otras toman fondo gris 100 (--grid). 44 px, cambio en 160 ms.\n   Decisión de Max del 09.12.2026 (DRIs #957). */\n.agcs-segmented {\n  display: inline-flex;\n  max-width: 100%;\n  overflow-x: auto;\n  box-sizing: border-box;\n  background: var(--surface);\n  border: 1px solid var(--rule);\n  border-radius: 0;\n}\n.agcs-segmented__option {\n  display: flex;\n  flex: none;\n  align-items: center;\n  justify-content: center;\n  gap: 8px;\n  min-height: 44px;\n  padding: 0 16px;\n  margin: 0;\n  box-sizing: border-box;\n  font: inherit;\n  color: var(--ink);\n  text-decoration: none;\n  background: transparent;\n  border: 0;\n  border-right: 1px solid var(--rule);\n  border-radius: 0;\n  box-shadow: none;\n  cursor: pointer;\n  transition: background-color 160ms cubic-bezier(0.2, 0, 0, 1), color 160ms cubic-bezier(0.2, 0, 0, 1);\n}\n.agcs-segmented__option:last-child {\n  border-right: 0;\n}\n.agcs-segmented__option[aria-selected=\"true\"],\n.agcs-segmented__option[aria-pressed=\"true\"],\n.agcs-segmented__option[aria-current=\"page\"] {\n  color: var(--surface);\n  background: var(--ink);\n  cursor: default;\n}\n/* Hacia adentro, para que el borde del grupo no lo corte. */\n.agcs-segmented__option:focus-visible {\n  outline: 2px solid var(--ink);\n  outline-offset: -3px;\n}\n.agcs-segmented__option[aria-selected=\"true\"]:focus-visible,\n.agcs-segmented__option[aria-pressed=\"true\"]:focus-visible,\n.agcs-segmented__option[aria-current=\"page\"]:focus-visible {\n  outline-color: var(--surface);\n}\n.agcs-segmented__option:disabled {\n  opacity: 0.4;\n  cursor: not-allowed;\n}\n@media (hover: hover) and (pointer: fine) {\n  .agcs-segmented__option:not([aria-selected=\"true\"]):not([aria-pressed=\"true\"]):not([aria-current=\"page\"]):not(:disabled):hover {\n    background: var(--grid);\n  }\n}\n@media (prefers-reduced-motion: reduce) {\n  .agcs-segmented__option {\n    transition: none;\n  }\n}\n",
+      "type": "registry:file",
+      "target": "~/src/agcs-ui/ui/segmented.css"
+    }
+  ],
+  "docs": "Importa en tu CSS global, después de tokens/colors.css: @import \"<ruta a src>/agcs-ui/ui/segmented.css\";"
+}

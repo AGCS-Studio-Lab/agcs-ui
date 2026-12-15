@@ -1,0 +1,12 @@
+/* AGCS UI — todos los componentes. Generado por tools/build-registry.mjs: no editar.
+   Importa después de tokens/colors.css. */
+@import "./button.css";
+@import "./checkbox.css";
+@import "./date-field.css";
+@import "./dialog.css";
+@import "./disclosure.css";
+@import "./link.css";
+@import "./open.css";
+@import "./segmented.css";
+@import "./select.css";
+@import "./switch.css";

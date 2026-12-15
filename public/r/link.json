@@ -1,0 +1,19 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "link",
+  "type": "registry:ui",
+  "title": "Link",
+  "description": "Enlace en tinta y subrayado; en hover y foco, banda lime en claro y texto lime en oscuro.",
+  "registryDependencies": [
+    "@agcs/tokens"
+  ],
+  "files": [
+    {
+      "path": "ui/link.css",
+      "content": "/* Copiado de AGCS-Studio-Lab/agcs-ui (ui/link.css) por el registro @agcs, v0.6.0. No editar aquí: el cambio va en agcs-ui. */\n/* ============================================================\n   AGCS UI -- enlaces de texto   v0.2 (2026-12-09)\n   ============================================================\n   Un enlace va en tinta y subrayado. Al pasar el mouse o al\n   recibir el foco usa el lime de AGCS (D14 del plan del 15.10):\n     - modo claro: banda lime detras del texto, texto en tinta.\n       El lime como color de texto no se lee sobre blanco (1.2:1).\n     - modo oscuro: el texto y el subrayado pasan a lime (17.8:1).\n   La banda entra en 160 ms, la duracion corta de las apps (#957\n   de DRIs, 09.12.2026), y es instantanea con\n   prefers-reduced-motion. El foco suma el outline de 2 px.\n\n   Solo para enlaces: un texto que lleva a otra pagina u objeto.\n   Una accion (Reintentar, Cancelar, Editar) es un boton, y\n   Volver, Anterior y Siguiente son botones de icono: ninguno\n   usa esta clase (ux-rules.md §6).\n\n   CSS plano con los roles de tokens/colors.css: no depende de\n   Tailwind. Cada app lo copia sin editarlo y usa la clase\n   `agcs-link` en <a> o en el Link de su router, en linea o\n   inline-flex.\n\n   No toca la tipografia ni el espaciado: el tamano, el peso y el\n   padding vienen de la app.\n   ============================================================ */\n\n.agcs-link {\n  color: var(--text-link);\n  text-decoration-line: underline;\n  text-decoration-thickness: 1px;\n  text-underline-offset: 3px;\n  /* La banda va detras de la linea de texto, no de toda la caja:\n     un enlace de 44 px de alto no pinta un bloque de 44 px. En un\n     enlace que corta linea, cada linea lleva su banda. 1.3em es\n     el respaldo para navegadores sin la unidad lh. */\n  background-image: linear-gradient(var(--link-hover-bg), var(--link-hover-bg));\n  background-repeat: no-repeat;\n  background-position: 0 50%;\n  background-size: 0 1.3em;\n  background-size: 0 1lh;\n  background-color: transparent;\n  -webkit-box-decoration-break: clone;\n  box-decoration-break: clone;\n  cursor: pointer;\n  transition:\n    background-size 160ms cubic-bezier(0.2, 0, 0, 1),\n    color 160ms cubic-bezier(0.2, 0, 0, 1);\n}\n\n@media (prefers-reduced-motion: reduce) {\n  .agcs-link {\n    transition: none;\n  }\n}\n\n/* Hover solo con puntero fino: en pantallas tactiles el hover se\n   queda pegado despues del toque. */\n@media (hover: hover) and (pointer: fine) {\n  .agcs-link:hover {\n    color: var(--link-hover-ink);\n    background-size: 100% 1.3em;\n    background-size: 100% 1lh;\n  }\n}\n\n.agcs-link:focus-visible {\n  color: var(--link-hover-ink);\n  background-size: 100% 1.3em;\n  background-size: 100% 1lh;\n  outline: 2px solid var(--ink);\n  outline-offset: 2px;\n}\n\n.agcs-link:disabled,\n.agcs-link[aria-disabled=\"true\"] {\n  cursor: default;\n  opacity: 0.4;\n  color: var(--text-link);\n  background-size: 0 1.3em;\n  background-size: 0 1lh;\n}\n",
+      "type": "registry:file",
+      "target": "~/src/agcs-ui/ui/link.css"
+    }
+  ],
+  "docs": "Importa en tu CSS global, después de tokens/colors.css: @import \"<ruta a src>/agcs-ui/ui/link.css\";"
+}

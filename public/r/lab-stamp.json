@@ -1,0 +1,18 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "lab-stamp",
+  "type": "registry:ui",
+  "title": "Lab Stamp",
+  "description": "Sello de versión de Lab.",
+  "registryDependencies": [
+    "@agcs/chevron"
+  ],
+  "files": [
+    {
+      "path": "ui/lab-stamp.jsx",
+      "content": "// Copiado de AGCS-Studio-Lab/agcs-ui (ui/lab-stamp.jsx) por el registro @agcs, v0.6.0. No editar aquí: el cambio va en agcs-ui.\n/**\n * The Lab register stamp — `>> LAB · V[NN]`. The Lab is a register, not a\n * sub-brand: signaled only by this mono stamp (top-right) and the\n * construction grid behind diagrams. No color of its own.\n *\n * Vendored file — canonical source: agcs-ui/ui/lab-stamp.jsx.\n */\nimport { cn } from \"@/lib/utils\";\nimport { Chevron } from \"./chevron\";\n\nexport function LabStamp({ version, className }) {\n  return (\n    <span className={cn(\"agcs-label text-xs\", className)}>\n      <Chevron />\n      &nbsp; LAB · V{String(version).padStart(2, \"0\")}\n    </span>\n  );\n}\n",
+      "type": "registry:ui",
+      "target": "~/src/agcs-ui/ui/lab-stamp.jsx"
+    }
+  ]
+}

@@ -1,0 +1,321 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry.json",
+  "name": "agcs",
+  "homepage": "https://github.com/AGCS-Studio-Lab/agcs-ui",
+  "items": [
+    {
+      "name": "tokens",
+      "type": "registry:item",
+      "title": "Tokens",
+      "description": "Colores por rol (claro y oscuro), puente para shadcn, Tailwind v3 y v4, fuentes y grid de construcción.",
+      "docs": "Copia también la carpeta fonts/ de agcs-ui en src/agcs-ui/fonts/: el registro no lleva archivos binarios.",
+      "files": [
+        {
+          "path": "tokens/colors.css",
+          "type": "registry:file"
+        },
+        {
+          "path": "tokens/shadcn.css",
+          "type": "registry:file"
+        },
+        {
+          "path": "tokens/fonts.css",
+          "type": "registry:file"
+        },
+        {
+          "path": "tokens/grid.css",
+          "type": "registry:file"
+        },
+        {
+          "path": "tokens/tailwind-v4.css",
+          "type": "registry:file"
+        },
+        {
+          "path": "tokens/tailwind-v3.cjs",
+          "type": "registry:file"
+        }
+      ]
+    },
+    {
+      "name": "palette",
+      "type": "registry:lib",
+      "title": "Paleta en JavaScript",
+      "description": "La paleta para gráficos: series, asignación por entidad, revisión de lo que elige el usuario y geometría del gráfico alineado al grid.",
+      "files": [
+        {
+          "path": "src/palette.js",
+          "type": "registry:lib"
+        },
+        {
+          "path": "src/series.js",
+          "type": "registry:lib"
+        },
+        {
+          "path": "src/color-math.js",
+          "type": "registry:lib"
+        },
+        {
+          "path": "src/grid-chart.js",
+          "type": "registry:lib"
+        }
+      ]
+    },
+    {
+      "name": "utils",
+      "type": "registry:lib",
+      "title": "Utilidades",
+      "description": "cx y withClass: unen las clases de AGCS con las de la app.",
+      "files": [
+        {
+          "path": "ui/utils.js",
+          "type": "registry:lib"
+        }
+      ]
+    },
+    {
+      "name": "checks",
+      "type": "registry:item",
+      "title": "Checkers de CI",
+      "description": "check-toggles y check-motion: marcan toggles, selects, popups y movimiento hechos fuera de agcs-ui.",
+      "docs": "Agrega a CI: node tools/check-toggles.mjs && node tools/check-motion.mjs",
+      "files": [
+        {
+          "path": "tools/check-toggles.mjs",
+          "type": "registry:file",
+          "target": "~/tools/check-toggles.mjs"
+        },
+        {
+          "path": "tools/check-motion.mjs",
+          "type": "registry:file",
+          "target": "~/tools/check-motion.mjs"
+        }
+      ]
+    },
+    {
+      "name": "button",
+      "type": "registry:ui",
+      "title": "Button",
+      "description": "Botón principal en tinta, secundario con borde y de ícono de 44 × 44 con tooltip. Un solo alto: 44 px.",
+      "files": [
+        {
+          "path": "ui/button.css",
+          "type": "registry:file"
+        }
+      ]
+    },
+    {
+      "name": "link",
+      "type": "registry:ui",
+      "title": "Link",
+      "description": "Enlace en tinta y subrayado; en hover y foco, banda lime en claro y texto lime en oscuro.",
+      "files": [
+        {
+          "path": "ui/link.css",
+          "type": "registry:file"
+        }
+      ]
+    },
+    {
+      "name": "open",
+      "type": "registry:ui",
+      "title": "Open",
+      "description": "Fila o tarjeta que abre algo: se invierte entera en hover y foco.",
+      "files": [
+        {
+          "path": "ui/open.css",
+          "type": "registry:file"
+        }
+      ]
+    },
+    {
+      "name": "segmented",
+      "type": "registry:ui",
+      "title": "Segmented",
+      "description": "Selector de vista: la opción elegida en tinta, las otras con gris 100 en hover.",
+      "files": [
+        {
+          "path": "ui/segmented.css",
+          "type": "registry:file"
+        }
+      ]
+    },
+    {
+      "name": "switch",
+      "type": "registry:ui",
+      "title": "Switch",
+      "description": "Interruptor en tinta con su estado escrito, «Activado» o «Desactivado».",
+      "files": [
+        {
+          "path": "ui/switch.jsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "ui/switch.css",
+          "type": "registry:file"
+        }
+      ]
+    },
+    {
+      "name": "disclosure",
+      "type": "registry:ui",
+      "title": "Disclosure y Menu",
+      "description": "Disclosure en el flujo de la página y Menu anclado para enlaces y acciones de cuenta. Cubre Accordion, Collapsible y Dropdown Menu de shadcn.",
+      "files": [
+        {
+          "path": "ui/disclosure.jsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "ui/disclosure.css",
+          "type": "registry:file"
+        }
+      ]
+    },
+    {
+      "name": "select",
+      "type": "registry:ui",
+      "title": "Select",
+      "description": "Campo de elección con búsqueda, creación, texto libre y selección múltiple. Cubre Select, Combobox y Native Select de shadcn.",
+      "files": [
+        {
+          "path": "ui/select.jsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "ui/select.css",
+          "type": "registry:file"
+        }
+      ]
+    },
+    {
+      "name": "date-field",
+      "type": "registry:ui",
+      "title": "Date Field",
+      "description": "Un solo campo de fecha dd/mm/aaaa con calendario en español. Cubre Date Picker de shadcn.",
+      "files": [
+        {
+          "path": "ui/date-field.jsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "ui/date-field.css",
+          "type": "registry:file"
+        }
+      ]
+    },
+    {
+      "name": "chevron",
+      "type": "registry:ui",
+      "title": "Chevron",
+      "description": "El chevron >> de la marca, en mono.",
+      "files": [
+        {
+          "path": "ui/chevron.jsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "brand-footer",
+      "type": "registry:ui",
+      "title": "Brand Footer",
+      "description": "Pie de marca de las apps.",
+      "files": [
+        {
+          "path": "ui/brand-footer.jsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "brand-icon",
+      "type": "registry:ui",
+      "title": "Brand Icon",
+      "description": "Glifo de documento y flecha (ícono de tema, no el logo).",
+      "files": [
+        {
+          "path": "ui/brand-icon.jsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "lab-stamp",
+      "type": "registry:ui",
+      "title": "Lab Stamp",
+      "description": "Sello de versión de Lab.",
+      "files": [
+        {
+          "path": "ui/lab-stamp.jsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "bpmn",
+      "type": "registry:item",
+      "title": "Tema BPMN",
+      "description": "Tema de AGCS para bpmn-js 18.31.1: roles, esquinas rectas, trazo de 1,5 px y un solo lime por diagrama.",
+      "files": [
+        {
+          "path": "ui/bpmn/agcs-bpmn.css",
+          "type": "registry:file"
+        },
+        {
+          "path": "ui/bpmn/agcs-bpmn.js",
+          "type": "registry:file"
+        }
+      ]
+    },
+    {
+      "name": "checkbox",
+      "type": "registry:ui",
+      "title": "Checkbox",
+      "description": "Casilla de 20 px: vacía con borde de campo, marcada o mixta en tinta. Con su texto forma una fila de 44 px.",
+      "files": [
+        {
+          "path": "ui/checkbox.jsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "ui/checkbox.css",
+          "type": "registry:file"
+        }
+      ]
+    },
+    {
+      "name": "dialog",
+      "type": "registry:ui",
+      "title": "Dialog",
+      "description": "Ventana modal con borde de tinta sobre la página atenuada.",
+      "meta": {
+        "exception": "las apps no abren modales para contenido (ux-rules.md §6)."
+      },
+      "files": [
+        {
+          "path": "ui/dialog.jsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "ui/dialog.css",
+          "type": "registry:file"
+        }
+      ],
+      "registryDependencies": [
+        "@agcs/button"
+      ]
+    },
+    {
+      "name": "all",
+      "type": "registry:item",
+      "title": "Toda la librería",
+      "description": "Todos los componentes y ui/index.css, que importa sus CSS.",
+      "files": [
+        {
+          "path": "ui/index.css",
+          "type": "registry:file"
+        }
+      ]
+    }
+  ]
+}

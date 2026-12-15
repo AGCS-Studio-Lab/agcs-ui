@@ -1,0 +1,433 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry.json",
+  "name": "agcs",
+  "homepage": "https://github.com/AGCS-Studio-Lab/agcs-ui",
+  "items": [
+    {
+      "name": "tokens",
+      "type": "registry:item",
+      "title": "Tokens",
+      "description": "Colores por rol (claro y oscuro), puente para shadcn, Tailwind v3 y v4, fuentes y grid de construcción.",
+      "docs": "Copia también la carpeta fonts/ de agcs-ui en src/agcs-ui/fonts/: el registro no lleva archivos binarios.",
+      "files": [
+        {
+          "path": "tokens/colors.css",
+          "type": "registry:file",
+          "target": "~/src/agcs-ui/tokens/colors.css"
+        },
+        {
+          "path": "tokens/shadcn.css",
+          "type": "registry:file",
+          "target": "~/src/agcs-ui/tokens/shadcn.css"
+        },
+        {
+          "path": "tokens/fonts.css",
+          "type": "registry:file",
+          "target": "~/src/agcs-ui/tokens/fonts.css"
+        },
+        {
+          "path": "tokens/grid.css",
+          "type": "registry:file",
+          "target": "~/src/agcs-ui/tokens/grid.css"
+        },
+        {
+          "path": "tokens/tailwind-v4.css",
+          "type": "registry:file",
+          "target": "~/src/agcs-ui/tokens/tailwind-v4.css"
+        },
+        {
+          "path": "tokens/tailwind-v3.cjs",
+          "type": "registry:file",
+          "target": "~/src/agcs-ui/tokens/tailwind-v3.cjs"
+        }
+      ]
+    },
+    {
+      "name": "palette",
+      "type": "registry:lib",
+      "title": "Paleta en JavaScript",
+      "description": "La paleta para gráficos: series, asignación por entidad, revisión de lo que elige el usuario y geometría del gráfico alineado al grid.",
+      "files": [
+        {
+          "path": "src/palette.js",
+          "type": "registry:lib",
+          "target": "~/src/agcs-ui/src/palette.js"
+        },
+        {
+          "path": "src/series.js",
+          "type": "registry:lib",
+          "target": "~/src/agcs-ui/src/series.js"
+        },
+        {
+          "path": "src/color-math.js",
+          "type": "registry:lib",
+          "target": "~/src/agcs-ui/src/color-math.js"
+        },
+        {
+          "path": "src/grid-chart.js",
+          "type": "registry:lib",
+          "target": "~/src/agcs-ui/src/grid-chart.js"
+        }
+      ]
+    },
+    {
+      "name": "utils",
+      "type": "registry:lib",
+      "title": "Utilidades",
+      "description": "cx y withClass: unen las clases de AGCS con las de la app.",
+      "files": [
+        {
+          "path": "ui/utils.js",
+          "type": "registry:lib",
+          "target": "~/src/agcs-ui/ui/utils.js"
+        }
+      ]
+    },
+    {
+      "name": "checks",
+      "type": "registry:item",
+      "title": "Checkers de CI",
+      "description": "check-toggles y check-motion: marcan toggles, selects, popups y movimiento hechos fuera de agcs-ui.",
+      "docs": "Agrega a CI: node tools/check-toggles.mjs && node tools/check-motion.mjs",
+      "files": [
+        {
+          "path": "tools/check-toggles.mjs",
+          "type": "registry:file",
+          "target": "~/tools/check-toggles.mjs"
+        },
+        {
+          "path": "tools/check-motion.mjs",
+          "type": "registry:file",
+          "target": "~/tools/check-motion.mjs"
+        }
+      ]
+    },
+    {
+      "name": "button",
+      "type": "registry:ui",
+      "title": "Button",
+      "description": "Botón principal en tinta, secundario con borde y de ícono de 44 × 44 con tooltip. Un solo alto: 44 px.",
+      "registryDependencies": [
+        "@agcs/tokens"
+      ],
+      "docs": "Importa en tu CSS global, después de tokens/colors.css: @import \"<ruta a src>/agcs-ui/ui/button.css\";",
+      "files": [
+        {
+          "path": "ui/button.css",
+          "type": "registry:file",
+          "target": "~/src/agcs-ui/ui/button.css"
+        }
+      ]
+    },
+    {
+      "name": "link",
+      "type": "registry:ui",
+      "title": "Link",
+      "description": "Enlace en tinta y subrayado; en hover y foco, banda lime en claro y texto lime en oscuro.",
+      "registryDependencies": [
+        "@agcs/tokens"
+      ],
+      "docs": "Importa en tu CSS global, después de tokens/colors.css: @import \"<ruta a src>/agcs-ui/ui/link.css\";",
+      "files": [
+        {
+          "path": "ui/link.css",
+          "type": "registry:file",
+          "target": "~/src/agcs-ui/ui/link.css"
+        }
+      ]
+    },
+    {
+      "name": "open",
+      "type": "registry:ui",
+      "title": "Open",
+      "description": "Fila o tarjeta que abre algo: se invierte entera en hover y foco.",
+      "registryDependencies": [
+        "@agcs/tokens"
+      ],
+      "docs": "Importa en tu CSS global, después de tokens/colors.css: @import \"<ruta a src>/agcs-ui/ui/open.css\";",
+      "files": [
+        {
+          "path": "ui/open.css",
+          "type": "registry:file",
+          "target": "~/src/agcs-ui/ui/open.css"
+        }
+      ]
+    },
+    {
+      "name": "segmented",
+      "type": "registry:ui",
+      "title": "Segmented",
+      "description": "Selector de vista: la opción elegida en tinta, las otras con gris 100 en hover.",
+      "registryDependencies": [
+        "@agcs/tokens"
+      ],
+      "docs": "Importa en tu CSS global, después de tokens/colors.css: @import \"<ruta a src>/agcs-ui/ui/segmented.css\";",
+      "files": [
+        {
+          "path": "ui/segmented.css",
+          "type": "registry:file",
+          "target": "~/src/agcs-ui/ui/segmented.css"
+        }
+      ]
+    },
+    {
+      "name": "switch",
+      "type": "registry:ui",
+      "title": "Switch",
+      "description": "Interruptor en tinta con su estado escrito, «Activado» o «Desactivado».",
+      "registryDependencies": [
+        "@agcs/tokens"
+      ],
+      "docs": "Importa en tu CSS global, después de tokens/colors.css: @import \"<ruta a src>/agcs-ui/ui/switch.css\";",
+      "files": [
+        {
+          "path": "ui/switch.jsx",
+          "type": "registry:ui",
+          "target": "~/src/agcs-ui/ui/switch.jsx"
+        },
+        {
+          "path": "ui/switch.css",
+          "type": "registry:file",
+          "target": "~/src/agcs-ui/ui/switch.css"
+        }
+      ]
+    },
+    {
+      "name": "disclosure",
+      "type": "registry:ui",
+      "title": "Disclosure y Menu",
+      "description": "Disclosure en el flujo de la página y Menu anclado para enlaces y acciones de cuenta. Cubre Accordion, Collapsible y Dropdown Menu de shadcn.",
+      "registryDependencies": [
+        "@agcs/tokens"
+      ],
+      "docs": "Importa en tu CSS global, después de tokens/colors.css: @import \"<ruta a src>/agcs-ui/ui/disclosure.css\";",
+      "files": [
+        {
+          "path": "ui/disclosure.jsx",
+          "type": "registry:ui",
+          "target": "~/src/agcs-ui/ui/disclosure.jsx"
+        },
+        {
+          "path": "ui/disclosure.css",
+          "type": "registry:file",
+          "target": "~/src/agcs-ui/ui/disclosure.css"
+        }
+      ]
+    },
+    {
+      "name": "select",
+      "type": "registry:ui",
+      "title": "Select",
+      "description": "Campo de elección con búsqueda, creación, texto libre y selección múltiple. Cubre Select, Combobox y Native Select de shadcn.",
+      "registryDependencies": [
+        "@agcs/disclosure",
+        "@agcs/tokens"
+      ],
+      "docs": "Importa en tu CSS global, después de tokens/colors.css: @import \"<ruta a src>/agcs-ui/ui/select.css\";",
+      "files": [
+        {
+          "path": "ui/select.jsx",
+          "type": "registry:ui",
+          "target": "~/src/agcs-ui/ui/select.jsx"
+        },
+        {
+          "path": "ui/select.css",
+          "type": "registry:file",
+          "target": "~/src/agcs-ui/ui/select.css"
+        }
+      ]
+    },
+    {
+      "name": "date-field",
+      "type": "registry:ui",
+      "title": "Date Field",
+      "description": "Un solo campo de fecha dd/mm/aaaa con calendario en español. Cubre Date Picker de shadcn.",
+      "registryDependencies": [
+        "@agcs/tokens"
+      ],
+      "docs": "Importa en tu CSS global, después de tokens/colors.css: @import \"<ruta a src>/agcs-ui/ui/date-field.css\";",
+      "files": [
+        {
+          "path": "ui/date-field.jsx",
+          "type": "registry:ui",
+          "target": "~/src/agcs-ui/ui/date-field.jsx"
+        },
+        {
+          "path": "ui/date-field.css",
+          "type": "registry:file",
+          "target": "~/src/agcs-ui/ui/date-field.css"
+        }
+      ]
+    },
+    {
+      "name": "chevron",
+      "type": "registry:ui",
+      "title": "Chevron",
+      "description": "El chevron >> de la marca, en mono.",
+      "files": [
+        {
+          "path": "ui/chevron.jsx",
+          "type": "registry:ui",
+          "target": "~/src/agcs-ui/ui/chevron.jsx"
+        }
+      ]
+    },
+    {
+      "name": "brand-footer",
+      "type": "registry:ui",
+      "title": "Brand Footer",
+      "description": "Pie de marca de las apps.",
+      "registryDependencies": [
+        "@agcs/chevron"
+      ],
+      "files": [
+        {
+          "path": "ui/brand-footer.jsx",
+          "type": "registry:ui",
+          "target": "~/src/agcs-ui/ui/brand-footer.jsx"
+        }
+      ]
+    },
+    {
+      "name": "brand-icon",
+      "type": "registry:ui",
+      "title": "Brand Icon",
+      "description": "Glifo de documento y flecha (ícono de tema, no el logo).",
+      "files": [
+        {
+          "path": "ui/brand-icon.jsx",
+          "type": "registry:ui",
+          "target": "~/src/agcs-ui/ui/brand-icon.jsx"
+        }
+      ]
+    },
+    {
+      "name": "lab-stamp",
+      "type": "registry:ui",
+      "title": "Lab Stamp",
+      "description": "Sello de versión de Lab.",
+      "registryDependencies": [
+        "@agcs/chevron"
+      ],
+      "files": [
+        {
+          "path": "ui/lab-stamp.jsx",
+          "type": "registry:ui",
+          "target": "~/src/agcs-ui/ui/lab-stamp.jsx"
+        }
+      ]
+    },
+    {
+      "name": "bpmn",
+      "type": "registry:item",
+      "title": "Tema BPMN",
+      "description": "Tema de AGCS para bpmn-js 18.31.1: roles, esquinas rectas, trazo de 1,5 px y un solo lime por diagrama.",
+      "registryDependencies": [
+        "@agcs/tokens"
+      ],
+      "files": [
+        {
+          "path": "ui/bpmn/agcs-bpmn.css",
+          "type": "registry:file",
+          "target": "~/src/agcs-ui/ui/bpmn/agcs-bpmn.css"
+        },
+        {
+          "path": "ui/bpmn/agcs-bpmn.js",
+          "type": "registry:file",
+          "target": "~/src/agcs-ui/ui/bpmn/agcs-bpmn.js"
+        }
+      ]
+    },
+    {
+      "name": "checkbox",
+      "type": "registry:ui",
+      "title": "Checkbox",
+      "description": "Casilla de 20 px: vacía con borde de campo, marcada o mixta en tinta. Con su texto forma una fila de 44 px.",
+      "dependencies": [
+        "@base-ui/react@1.9.0"
+      ],
+      "registryDependencies": [
+        "@agcs/tokens",
+        "@agcs/utils"
+      ],
+      "docs": "Importa en tu CSS global, después de tokens/colors.css: @import \"<ruta a src>/agcs-ui/ui/checkbox.css\";",
+      "files": [
+        {
+          "path": "ui/checkbox.jsx",
+          "type": "registry:ui",
+          "target": "~/src/agcs-ui/ui/checkbox.jsx"
+        },
+        {
+          "path": "ui/checkbox.css",
+          "type": "registry:file",
+          "target": "~/src/agcs-ui/ui/checkbox.css"
+        }
+      ]
+    },
+    {
+      "name": "dialog",
+      "type": "registry:ui",
+      "title": "Dialog",
+      "description": "Ventana modal con borde de tinta sobre la página atenuada.",
+      "dependencies": [
+        "@base-ui/react@1.9.0"
+      ],
+      "registryDependencies": [
+        "@agcs/button",
+        "@agcs/tokens",
+        "@agcs/utils"
+      ],
+      "docs": "Importa en tu CSS global, después de tokens/colors.css: @import \"<ruta a src>/agcs-ui/ui/dialog.css\";\n\nExcepción a las reglas de AGCS: las apps no abren modales para contenido (ux-rules.md §6). Usarlo en una app pide una entrada en «allow» de agcs-toggles.json (regla agcs-exception) con su motivo.",
+      "meta": {
+        "exception": "las apps no abren modales para contenido (ux-rules.md §6)."
+      },
+      "files": [
+        {
+          "path": "ui/dialog.jsx",
+          "type": "registry:ui",
+          "target": "~/src/agcs-ui/ui/dialog.jsx"
+        },
+        {
+          "path": "ui/dialog.css",
+          "type": "registry:file",
+          "target": "~/src/agcs-ui/ui/dialog.css"
+        }
+      ]
+    },
+    {
+      "name": "all",
+      "type": "registry:item",
+      "title": "Toda la librería",
+      "description": "Todos los componentes y ui/index.css, que importa sus CSS.",
+      "registryDependencies": [
+        "@agcs/bpmn",
+        "@agcs/brand-footer",
+        "@agcs/brand-icon",
+        "@agcs/button",
+        "@agcs/checkbox",
+        "@agcs/checks",
+        "@agcs/chevron",
+        "@agcs/date-field",
+        "@agcs/dialog",
+        "@agcs/disclosure",
+        "@agcs/lab-stamp",
+        "@agcs/link",
+        "@agcs/open",
+        "@agcs/palette",
+        "@agcs/segmented",
+        "@agcs/select",
+        "@agcs/switch",
+        "@agcs/tokens",
+        "@agcs/utils"
+      ],
+      "docs": "Importa en tu CSS global, después de tokens/colors.css: @import \"<ruta a src>/agcs-ui/ui/index.css\";",
+      "files": [
+        {
+          "path": "ui/index.css",
+          "type": "registry:file",
+          "target": "~/src/agcs-ui/ui/index.css"
+        }
+      ]
+    }
+  ]
+}

@@ -6,14 +6,18 @@
   "type": "module",
   "scripts": {
     "check": "node tools/check-palette.mjs",
+    "registry": "node tools/build-registry.mjs",
     "test": "node --test tests/"
   },
   "devDependencies": {
+    "@base-ui/react": "1.9.0",
     "esbuild": "0.25.10",
     "jsdom": "26.1.0",
     "react": "19.2.7",
     "react-18": "npm:react@18.3.1",
     "react-dom": "19.2.7",
-    "react-dom-18": "npm:react-dom@18.3.1"
+    "react-dom-18": "npm:react-dom@18.3.1",
+    "react-is": "19.2.7",
+    "recharts": "3.11.3"
   }
 }
