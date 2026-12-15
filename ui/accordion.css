@@ -1,0 +1,18 @@
+/* AGCS UI — Accordion v0.1. Importa después de tokens/colors.css y
+   ui/disclosure.css, que da el aspecto de cada sección. Aquí solo se quita el
+   margen y la letra del título que envuelve a cada encabezado. */
+.agcs-accordion {
+  display: flex;
+  flex-direction: column;
+}
+.agcs-accordion__heading {
+  margin: 0;
+  font: inherit;
+}
+.agcs-accordion__heading > .agcs-toggle {
+  width: 100%;
+}
+.agcs-accordion__heading > .agcs-toggle:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}

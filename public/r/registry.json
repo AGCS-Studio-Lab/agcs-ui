@@ -1127,11 +1127,242 @@
       ]
     },
     {
+      "name": "accordion",
+      "type": "registry:ui",
+      "title": "Accordion",
+      "description": "Lista de secciones que se abren y cierran, una o varias a la vez, con encabezados de nivel configurable.",
+      "registryDependencies": [
+        "@agcs/disclosure",
+        "@agcs/tokens",
+        "@agcs/utils"
+      ],
+      "docs": "Importa en tu CSS global, después de tokens/colors.css (rutas desde src/app/globals.css): @import \"../agcs-ui/ui/accordion.css\";",
+      "files": [
+        {
+          "path": "ui/accordion.jsx",
+          "type": "registry:ui",
+          "target": "~/src/agcs-ui/ui/accordion.jsx"
+        },
+        {
+          "path": "ui/accordion.css",
+          "type": "registry:file",
+          "target": "~/src/agcs-ui/ui/accordion.css"
+        }
+      ]
+    },
+    {
+      "name": "collapsible",
+      "type": "registry:ui",
+      "title": "Collapsible",
+      "description": "Bloque que muestra u oculta su contenido con un botón, sobre Disclosure.",
+      "registryDependencies": [
+        "@agcs/disclosure"
+      ],
+      "files": [
+        {
+          "path": "ui/collapsible.jsx",
+          "type": "registry:ui",
+          "target": "~/src/agcs-ui/ui/collapsible.jsx"
+        }
+      ]
+    },
+    {
+      "name": "calendar",
+      "type": "registry:ui",
+      "title": "Calendar",
+      "description": "Calendario mensual siempre visible para elegir una fecha, con vista de meses y navegación por teclado.",
+      "registryDependencies": [
+        "@agcs/date-field",
+        "@agcs/tokens",
+        "@agcs/utils"
+      ],
+      "docs": "Importa en tu CSS global, después de tokens/colors.css (rutas desde src/app/globals.css): @import \"../agcs-ui/ui/calendar.css\";",
+      "files": [
+        {
+          "path": "ui/calendar.jsx",
+          "type": "registry:ui",
+          "target": "~/src/agcs-ui/ui/calendar.jsx"
+        },
+        {
+          "path": "ui/calendar.css",
+          "type": "registry:file",
+          "target": "~/src/agcs-ui/ui/calendar.css"
+        }
+      ]
+    },
+    {
+      "name": "direction",
+      "type": "registry:ui",
+      "title": "Direction",
+      "description": "Proveedor de dirección de lectura (ltr o rtl) para los componentes de Base UI.",
+      "dependencies": [
+        "@base-ui/react@1.9.0"
+      ],
+      "files": [
+        {
+          "path": "ui/direction.jsx",
+          "type": "registry:ui",
+          "target": "~/src/agcs-ui/ui/direction.jsx"
+        }
+      ]
+    },
+    {
+      "name": "native-select",
+      "type": "registry:ui",
+      "title": "Native Select",
+      "description": "Select nativo del navegador con la forma de los campos de AGCS.",
+      "registryDependencies": [
+        "@agcs/tokens",
+        "@agcs/utils"
+      ],
+      "docs": "Importa en tu CSS global, después de tokens/colors.css (rutas desde src/app/globals.css): @import \"../agcs-ui/ui/native-select.css\";\n\nExcepción a las reglas de AGCS: las apps usan Select, con búsqueda; el select nativo solo donde Max lo apruebe, p. ej. formularios largos en móvil. Usarlo en una app pide una entrada en «allow» de agcs-toggles.json (regla agcs-exception) con su motivo.",
+      "meta": {
+        "exception": "las apps usan Select, con búsqueda; el select nativo solo donde Max lo apruebe, p. ej. formularios largos en móvil."
+      },
+      "files": [
+        {
+          "path": "ui/native-select.jsx",
+          "type": "registry:ui",
+          "target": "~/src/agcs-ui/ui/native-select.jsx"
+        },
+        {
+          "path": "ui/native-select.css",
+          "type": "registry:file",
+          "target": "~/src/agcs-ui/ui/native-select.css"
+        }
+      ]
+    },
+    {
+      "name": "resizable",
+      "type": "registry:ui",
+      "title": "Resizable",
+      "description": "Paneles que se reparten el espacio y se redimensionan arrastrando o con el teclado.",
+      "registryDependencies": [
+        "@agcs/tokens",
+        "@agcs/utils"
+      ],
+      "docs": "Importa en tu CSS global, después de tokens/colors.css (rutas desde src/app/globals.css): @import \"../agcs-ui/ui/resizable.css\";",
+      "files": [
+        {
+          "path": "ui/resizable.jsx",
+          "type": "registry:ui",
+          "target": "~/src/agcs-ui/ui/resizable.jsx"
+        },
+        {
+          "path": "ui/resizable.css",
+          "type": "registry:file",
+          "target": "~/src/agcs-ui/ui/resizable.css"
+        }
+      ]
+    },
+    {
+      "name": "carousel",
+      "type": "registry:ui",
+      "title": "Carousel",
+      "description": "Carrusel de diapositivas con scroll-snap, botones anterior y siguiente, y teclado.",
+      "registryDependencies": [
+        "@agcs/button",
+        "@agcs/tokens",
+        "@agcs/utils"
+      ],
+      "docs": "Importa en tu CSS global, después de tokens/colors.css (rutas desde src/app/globals.css): @import \"../agcs-ui/ui/carousel.css\";",
+      "files": [
+        {
+          "path": "ui/carousel.jsx",
+          "type": "registry:ui",
+          "target": "~/src/agcs-ui/ui/carousel.jsx"
+        },
+        {
+          "path": "ui/carousel.css",
+          "type": "registry:file",
+          "target": "~/src/agcs-ui/ui/carousel.css"
+        }
+      ]
+    },
+    {
+      "name": "chart",
+      "type": "registry:ui",
+      "title": "Chart",
+      "description": "Gráficos de Recharts en los roles de color de AGCS: todo en gris y un dato en lime, o las siete series; tooltip y leyenda que leen el config.",
+      "dependencies": [
+        "recharts@3.11.3"
+      ],
+      "registryDependencies": [
+        "@agcs/tokens",
+        "@agcs/utils"
+      ],
+      "docs": "Importa en tu CSS global, después de tokens/colors.css (rutas desde src/app/globals.css): @import \"../agcs-ui/ui/chart.css\";",
+      "files": [
+        {
+          "path": "ui/chart.jsx",
+          "type": "registry:ui",
+          "target": "~/src/agcs-ui/ui/chart.jsx"
+        },
+        {
+          "path": "ui/chart.css",
+          "type": "registry:file",
+          "target": "~/src/agcs-ui/ui/chart.css"
+        }
+      ]
+    },
+    {
+      "name": "data-table",
+      "type": "registry:ui",
+      "title": "Data Table",
+      "description": "Tabla de datos que ordena por columna, elige filas y pagina.",
+      "registryDependencies": [
+        "@agcs/checkbox",
+        "@agcs/pagination",
+        "@agcs/table",
+        "@agcs/tokens",
+        "@agcs/utils"
+      ],
+      "docs": "Importa en tu CSS global, después de tokens/colors.css (rutas desde src/app/globals.css): @import \"../agcs-ui/ui/data-table.css\";",
+      "files": [
+        {
+          "path": "ui/data-table.jsx",
+          "type": "registry:ui",
+          "target": "~/src/agcs-ui/ui/data-table.jsx"
+        },
+        {
+          "path": "ui/data-table.css",
+          "type": "registry:file",
+          "target": "~/src/agcs-ui/ui/data-table.css"
+        }
+      ]
+    },
+    {
+      "name": "sidebar",
+      "type": "registry:ui",
+      "title": "Sidebar",
+      "description": "Menú lateral de la app que se contrae a íconos, con grupos e ítem elegido en lime con su marca negra.",
+      "registryDependencies": [
+        "@agcs/button",
+        "@agcs/tokens",
+        "@agcs/typography",
+        "@agcs/utils"
+      ],
+      "docs": "Importa en tu CSS global, después de tokens/colors.css (rutas desde src/app/globals.css): @import \"../agcs-ui/ui/sidebar.css\";",
+      "files": [
+        {
+          "path": "ui/sidebar.jsx",
+          "type": "registry:ui",
+          "target": "~/src/agcs-ui/ui/sidebar.jsx"
+        },
+        {
+          "path": "ui/sidebar.css",
+          "type": "registry:file",
+          "target": "~/src/agcs-ui/ui/sidebar.css"
+        }
+      ]
+    },
+    {
       "name": "all",
       "type": "registry:item",
       "title": "Toda la librería",
       "description": "Todos los componentes y ui/index.css, que importa sus CSS.",
       "registryDependencies": [
+        "@agcs/accordion",
         "@agcs/alert",
         "@agcs/aspect-ratio",
         "@agcs/avatar",
@@ -1142,12 +1373,18 @@
         "@agcs/breadcrumb",
         "@agcs/button",
         "@agcs/button-group",
+        "@agcs/calendar",
         "@agcs/card",
+        "@agcs/carousel",
+        "@agcs/chart",
         "@agcs/checkbox",
         "@agcs/checks",
         "@agcs/chevron",
+        "@agcs/collapsible",
+        "@agcs/data-table",
         "@agcs/date-field",
         "@agcs/dialog",
+        "@agcs/direction",
         "@agcs/disclosure",
         "@agcs/empty",
         "@agcs/field",
@@ -1159,15 +1396,18 @@
         "@agcs/lab-stamp",
         "@agcs/label",
         "@agcs/link",
+        "@agcs/native-select",
         "@agcs/open",
         "@agcs/pagination",
         "@agcs/palette",
         "@agcs/progress",
         "@agcs/radio-group",
+        "@agcs/resizable",
         "@agcs/scroll-area",
         "@agcs/segmented",
         "@agcs/select",
         "@agcs/separator",
+        "@agcs/sidebar",
         "@agcs/skeleton",
         "@agcs/slider",
         "@agcs/spinner",

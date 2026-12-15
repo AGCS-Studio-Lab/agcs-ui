@@ -1,5 +1,6 @@
 /* AGCS UI — todos los componentes. Generado por tools/build-registry.mjs: no editar.
    Importa después de tokens/colors.css. */
+@import "./accordion.css";
 @import "./alert.css";
 @import "./aspect-ratio.css";
 @import "./avatar.css";
@@ -7,8 +8,12 @@
 @import "./breadcrumb.css";
 @import "./button-group.css";
 @import "./button.css";
+@import "./calendar.css";
 @import "./card.css";
+@import "./carousel.css";
+@import "./chart.css";
 @import "./checkbox.css";
+@import "./data-table.css";
 @import "./date-field.css";
 @import "./dialog.css";
 @import "./disclosure.css";
@@ -21,14 +26,17 @@
 @import "./kbd.css";
 @import "./label.css";
 @import "./link.css";
+@import "./native-select.css";
 @import "./open.css";
 @import "./pagination.css";
 @import "./progress.css";
 @import "./radio-group.css";
+@import "./resizable.css";
 @import "./scroll-area.css";
 @import "./segmented.css";
 @import "./select.css";
 @import "./separator.css";
+@import "./sidebar.css";
 @import "./skeleton.css";
 @import "./slider.css";
 @import "./spinner.css";

@@ -1,0 +1,122 @@
+/* AGCS UI — Chart v0.1. Recharts en los roles de AGCS: grid y ejes en
+   líneas finas, cifras mono, tooltip plano con borde de tinta. Sin radio,
+   sin sombra, sin relleno decorativo. */
+
+.agcs-chart {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  color: var(--ink);
+  font-size: 12px;
+}
+
+/* Ejes y grid */
+.agcs-chart .recharts-cartesian-grid line,
+.agcs-chart .recharts-reference-line line {
+  stroke: var(--rule);
+}
+.agcs-chart .recharts-cartesian-axis-line,
+.agcs-chart .recharts-cartesian-axis-tick-line {
+  stroke: var(--rule);
+}
+.agcs-chart .recharts-cartesian-axis-tick text,
+.agcs-chart .recharts-label {
+  fill: var(--ink-3);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+.agcs-chart .recharts-label-list text {
+  fill: var(--ink);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+.agcs-chart .recharts-tooltip-cursor {
+  fill: var(--grid);
+  stroke: var(--rule);
+}
+.agcs-chart .recharts-dot,
+.agcs-chart .recharts-active-dot circle {
+  stroke: var(--surface);
+}
+.agcs-chart .recharts-sector,
+.agcs-chart .recharts-surface {
+  outline: none;
+}
+.agcs-chart .recharts-surface:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+}
+
+/* Tooltip */
+.agcs-chart__tooltip {
+  display: grid;
+  gap: 8px;
+  min-width: 160px;
+  padding: 8px 12px;
+  color: var(--ink);
+  background: var(--surface);
+  border: 1px solid var(--ink);
+  border-radius: 0;
+  box-shadow: none;
+  font-size: 12px;
+}
+.agcs-chart__tooltip-label {
+  font-weight: 600;
+}
+.agcs-chart__tooltip-items {
+  display: grid;
+  gap: 4px;
+}
+.agcs-chart__tooltip-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.agcs-chart__tooltip-name {
+  flex: 1;
+  color: var(--ink-2);
+}
+.agcs-chart__tooltip-value {
+  margin-left: 16px;
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+/* Muestra de color: cuadrada; el lime lleva su borde negro */
+.agcs-chart__indicator {
+  flex: none;
+  width: 8px;
+  height: 8px;
+  background: var(--indicator);
+  border-radius: 0;
+}
+.agcs-chart__indicator[data-indicator="line"] {
+  width: 3px;
+  height: 12px;
+}
+.agcs-chart__indicator[data-focus] {
+  outline: 1px solid var(--highlight-edge);
+}
+
+/* Leyenda */
+.agcs-chart__legend {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px 16px;
+  margin: 0;
+  padding: 12px 0 0;
+  list-style: none;
+  color: var(--ink-2);
+  font-size: 12px;
+}
+.agcs-chart__legend[data-align="top"] {
+  padding: 0 0 12px;
+}
+.agcs-chart__legend-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}

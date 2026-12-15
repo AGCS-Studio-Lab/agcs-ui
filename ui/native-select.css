@@ -1,0 +1,57 @@
+/* AGCS UI — NativeSelect v0.1. Importa después de tokens/colors.css.
+   EXCEPCIÓN: las apps usan Select (ver ui/native-select.jsx).
+   Campo de 44 px con borde de campo (3:1), radio 0, sin sombra; el chevron
+   queda a 16 px del borde. Con el foco, borde y outline de tinta. */
+.agcs-native-select {
+  position: relative;
+  display: block;
+  min-width: 0;
+  color: var(--ink);
+}
+.agcs-native-select__field {
+  display: block;
+  width: 100%;
+  min-height: 44px;
+  padding: 0 44px 0 16px;
+  margin: 0;
+  box-sizing: border-box;
+  font: inherit;
+  color: var(--ink);
+  background: var(--surface);
+  border: 1px solid var(--field-edge);
+  border-radius: 0;
+  box-shadow: none;
+  appearance: none;
+  cursor: pointer;
+}
+.agcs-native-select__field:focus {
+  border-color: var(--ink);
+}
+.agcs-native-select__field:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+}
+.agcs-native-select__field[aria-invalid="true"] {
+  border-color: var(--text-error);
+}
+.agcs-native-select__field:disabled {
+  cursor: not-allowed;
+}
+.agcs-native-select[data-disabled="true"] {
+  opacity: 0.5;
+}
+/* Las opciones toman los roles: el modo oscuro no deja una lista blanca. */
+.agcs-native-select__field option,
+.agcs-native-select__field optgroup {
+  color: var(--ink);
+  background: var(--surface);
+}
+.agcs-native-select__icon {
+  position: absolute;
+  top: 50%;
+  right: 16px;
+  width: 16px;
+  height: 16px;
+  pointer-events: none;
+  transform: translateY(-50%);
+}

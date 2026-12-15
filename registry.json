@@ -807,6 +807,168 @@
       ]
     },
     {
+      "name": "accordion",
+      "type": "registry:ui",
+      "title": "Accordion",
+      "description": "Lista de secciones que se abren y cierran, una o varias a la vez, con encabezados de nivel configurable.",
+      "files": [
+        {
+          "path": "ui/accordion.jsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "ui/accordion.css",
+          "type": "registry:file"
+        }
+      ]
+    },
+    {
+      "name": "collapsible",
+      "type": "registry:ui",
+      "title": "Collapsible",
+      "description": "Bloque que muestra u oculta su contenido con un botón, sobre Disclosure.",
+      "files": [
+        {
+          "path": "ui/collapsible.jsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "calendar",
+      "type": "registry:ui",
+      "title": "Calendar",
+      "description": "Calendario mensual siempre visible para elegir una fecha, con vista de meses y navegación por teclado.",
+      "files": [
+        {
+          "path": "ui/calendar.jsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "ui/calendar.css",
+          "type": "registry:file"
+        }
+      ]
+    },
+    {
+      "name": "direction",
+      "type": "registry:ui",
+      "title": "Direction",
+      "description": "Proveedor de dirección de lectura (ltr o rtl) para los componentes de Base UI.",
+      "files": [
+        {
+          "path": "ui/direction.jsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "native-select",
+      "type": "registry:ui",
+      "title": "Native Select",
+      "description": "Select nativo del navegador con la forma de los campos de AGCS.",
+      "meta": {
+        "exception": "las apps usan Select, con búsqueda; el select nativo solo donde Max lo apruebe, p. ej. formularios largos en móvil."
+      },
+      "files": [
+        {
+          "path": "ui/native-select.jsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "ui/native-select.css",
+          "type": "registry:file"
+        }
+      ]
+    },
+    {
+      "name": "resizable",
+      "type": "registry:ui",
+      "title": "Resizable",
+      "description": "Paneles que se reparten el espacio y se redimensionan arrastrando o con el teclado.",
+      "files": [
+        {
+          "path": "ui/resizable.jsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "ui/resizable.css",
+          "type": "registry:file"
+        }
+      ]
+    },
+    {
+      "name": "carousel",
+      "type": "registry:ui",
+      "title": "Carousel",
+      "description": "Carrusel de diapositivas con scroll-snap, botones anterior y siguiente, y teclado.",
+      "registryDependencies": [
+        "@agcs/button"
+      ],
+      "files": [
+        {
+          "path": "ui/carousel.jsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "ui/carousel.css",
+          "type": "registry:file"
+        }
+      ]
+    },
+    {
+      "name": "chart",
+      "type": "registry:ui",
+      "title": "Chart",
+      "description": "Gráficos de Recharts en los roles de color de AGCS: todo en gris y un dato en lime, o las siete series; tooltip y leyenda que leen el config.",
+      "files": [
+        {
+          "path": "ui/chart.jsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "ui/chart.css",
+          "type": "registry:file"
+        }
+      ]
+    },
+    {
+      "name": "data-table",
+      "type": "registry:ui",
+      "title": "Data Table",
+      "description": "Tabla de datos que ordena por columna, elige filas y pagina.",
+      "files": [
+        {
+          "path": "ui/data-table.jsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "ui/data-table.css",
+          "type": "registry:file"
+        }
+      ]
+    },
+    {
+      "name": "sidebar",
+      "type": "registry:ui",
+      "title": "Sidebar",
+      "description": "Menú lateral de la app que se contrae a íconos, con grupos e ítem elegido en lime con su marca negra.",
+      "registryDependencies": [
+        "@agcs/button",
+        "@agcs/typography"
+      ],
+      "files": [
+        {
+          "path": "ui/sidebar.jsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "ui/sidebar.css",
+          "type": "registry:file"
+        }
+      ]
+    },
+    {
       "name": "all",
       "type": "registry:item",
       "title": "Toda la librería",
