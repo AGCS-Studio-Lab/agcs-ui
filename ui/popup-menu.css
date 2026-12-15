@@ -1,0 +1,144 @@
+/* AGCS UI — PopupMenu v0.1. Importa después de tokens/colors.css.
+   EXCEPCIÓN: el único menú anclado de las apps es Menu (ver ui/popup-menu.jsx).
+   Las piezas de ContextMenu y Menubar. Panel en superficie con borde de
+   tinta, radio 0, sin sombra. Opciones de 44 px; la resaltada se invierte,
+   fondo de tinta y texto en superficie, como MenuItem de ui/disclosure.css.
+   Casillas y radios cuadrados de 16 px. Entra y sale por opacidad en 160 ms. */
+.agcs-popup-menu-positioner {
+  z-index: 50;
+  outline: 0;
+}
+.agcs-popup-menu {
+  min-width: max(180px, var(--anchor-width, 0px));
+  max-height: var(--available-height);
+  padding: 4px 0;
+  box-sizing: border-box;
+  overflow-y: auto;
+  color: var(--ink);
+  background: var(--surface);
+  border: 1px solid var(--ink);
+  border-radius: 0;
+  box-shadow: none;
+  outline: 0;
+  transition: opacity 160ms cubic-bezier(0.2, 0, 0, 1);
+}
+.agcs-popup-menu[data-starting-style],
+.agcs-popup-menu[data-ending-style] {
+  opacity: 0;
+}
+.agcs-popup-menu[data-instant] {
+  transition: none;
+}
+
+/* ---- Opciones ---------------------------------------------------- */
+.agcs-popup-menu__item {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 44px;
+  padding: 0 16px;
+  box-sizing: border-box;
+  color: var(--ink);
+  cursor: pointer;
+  outline: 0;
+  user-select: none;
+}
+.agcs-popup-menu__item[data-inset] {
+  padding-left: 44px;
+}
+/* Resaltada con teclado o puntero, o con su submenú abierto: invertida. */
+.agcs-popup-menu__item[data-highlighted],
+.agcs-popup-menu__sub-trigger[data-popup-open] {
+  color: var(--surface);
+  background: var(--ink);
+}
+.agcs-popup-menu__item[data-variant="destructive"] {
+  color: var(--text-error);
+}
+.agcs-popup-menu__item[data-variant="destructive"][data-highlighted] {
+  color: var(--state-risk-ink);
+  background: var(--state-risk-bg);
+}
+.agcs-popup-menu__item[data-disabled] {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+/* ---- Casilla y radio: cuadrados de 16 px -------------------------- */
+.agcs-popup-menu__box {
+  position: relative;
+  flex: none;
+  width: 16px;
+  height: 16px;
+  box-sizing: border-box;
+  border: 1px solid currentColor;
+}
+.agcs-popup-menu__item--check[data-checked] > .agcs-popup-menu__box {
+  background: currentColor;
+}
+/* La marca toma el color del fondo de la fila: superficie en reposo, tinta
+   cuando la fila se invierte. */
+.agcs-popup-menu__item--check[data-checked] > .agcs-popup-menu__box::after {
+  position: absolute;
+  top: 2px;
+  left: 4.5px;
+  width: 5px;
+  height: 9px;
+  box-sizing: border-box;
+  content: "";
+  border: solid var(--surface);
+  border-width: 0 1.5px 1.5px 0;
+  transform: rotate(45deg);
+}
+.agcs-popup-menu__item--check[data-checked][data-highlighted] > .agcs-popup-menu__box::after {
+  border-color: var(--ink);
+}
+.agcs-popup-menu__item--radio[data-checked] > .agcs-popup-menu__box::after {
+  position: absolute;
+  inset: 3px;
+  content: "";
+  background: currentColor;
+}
+
+/* ---- Etiqueta, separador, atajo y submenú ------------------------ */
+.agcs-popup-menu__label {
+  padding: 12px 16px 4px;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.3;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  color: var(--ink-2);
+}
+.agcs-popup-menu__label[data-inset] {
+  padding-left: 44px;
+}
+.agcs-popup-menu__separator {
+  height: 1px;
+  margin: 4px 0;
+  background: var(--rule);
+  border: 0;
+}
+.agcs-popup-menu__shortcut {
+  margin-left: auto;
+  padding-left: 16px;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  letter-spacing: 0.05em;
+  color: var(--ink-3);
+}
+.agcs-popup-menu__item[data-highlighted] > .agcs-popup-menu__shortcut {
+  color: inherit;
+}
+.agcs-popup-menu__chevron {
+  flex: none;
+  margin-left: auto;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .agcs-popup-menu {
+    transition: none;
+  }
+}

@@ -1,0 +1,85 @@
+/* AGCS UI — AlertDialog v0.1. Importa después de tokens/colors.css y ui/button.css.
+   Confirmación de una acción irreversible (ux-rules.md §5). Mismo aspecto que
+   Dialog: panel en superficie con borde de tinta, radio 0, sin sombra, sobre
+   la página cubierta con la superficie a 0.8. Entra y sale en 160 ms. La
+   acción destructiva va en rojo de fondo con texto blanco (4.7:1). */
+.agcs-alert-dialog-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  background: var(--surface);
+  opacity: 0.8;
+  transition: opacity 160ms cubic-bezier(0.2, 0, 0, 1);
+}
+.agcs-alert-dialog-overlay[data-starting-style],
+.agcs-alert-dialog-overlay[data-ending-style] {
+  opacity: 0;
+}
+
+.agcs-alert-dialog {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  z-index: 50;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  width: min(480px, calc(100vw - 32px));
+  max-height: calc(100dvh - 64px);
+  padding: 24px;
+  box-sizing: border-box;
+  overflow: auto;
+  color: var(--ink);
+  background: var(--surface);
+  border: 1px solid var(--ink);
+  border-radius: 0;
+  box-shadow: none;
+  transform: translate(-50%, -50%);
+  transition: opacity 160ms cubic-bezier(0.2, 0, 0, 1);
+}
+.agcs-alert-dialog:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+}
+.agcs-alert-dialog[data-starting-style],
+.agcs-alert-dialog[data-ending-style] {
+  opacity: 0;
+}
+
+.agcs-alert-dialog__header {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.agcs-alert-dialog__title {
+  margin: 0;
+  font-family: var(--font-title);
+  font-size: 1.25rem;
+  font-weight: 700;
+  line-height: 1.2;
+}
+.agcs-alert-dialog__description {
+  margin: 0;
+  color: var(--ink-2);
+}
+.agcs-alert-dialog__footer {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+/* Destructiva: el rojo de fondo con texto blanco, como «Guardrail cruzado».
+   Dos clases: gana a .agcs-button aunque button.css se importe después. */
+.agcs-button.agcs-alert-dialog__action--destructive {
+  color: var(--state-risk-ink);
+  background: var(--state-risk-bg);
+  border-color: var(--state-risk-bg);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .agcs-alert-dialog-overlay,
+  .agcs-alert-dialog {
+    transition: none;
+  }
+}

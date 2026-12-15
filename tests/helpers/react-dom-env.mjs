@@ -21,6 +21,9 @@ for (const key of Object.getOwnPropertyNames(dom.window)) {
 globalThis.window = dom.window;
 globalThis.document = dom.window.document;
 globalThis.IS_REACT_ACT_ENVIRONMENT = true;
+// Base UI escucha con { signal }: jsdom solo acepta su propio AbortSignal.
+globalThis.AbortController = dom.window.AbortController;
+globalThis.AbortSignal = dom.window.AbortSignal;
 
 export const REACT_VERSIONS = [
   { name: "React 19", alias: {} },

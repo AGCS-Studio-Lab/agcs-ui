@@ -1,0 +1,136 @@
+/* AGCS UI — Command v0.1. Importa después de tokens/colors.css; CommandDialog
+   también pide ui/dialog.css.
+   EXCEPCIÓN: las acciones de una pantalla van como botones (ver
+   ui/command.jsx).
+   Panel en superficie con línea de tinta, radio 0 y sin sombra. El buscador
+   lleva una línea fina abajo; con el foco, el contorno de 2 px va por dentro
+   del panel. Opciones de 44 px; la activa se invierte (fondo de tinta, texto
+   en superficie). Atajos en mono a la derecha. Sin animación. */
+.agcs-command {
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  width: 100%;
+  overflow: hidden;
+  color: var(--ink);
+  background: var(--surface);
+  border: 1px solid var(--ink);
+  border-radius: 0;
+  box-shadow: none;
+}
+
+.agcs-command__search {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 44px;
+  padding: 0 16px;
+  border-bottom: 1px solid var(--rule);
+}
+.agcs-command__search:focus-within {
+  outline: 2px solid var(--ink);
+  outline-offset: -2px;
+}
+.agcs-command__search-icon {
+  flex: none;
+  color: var(--ink-3);
+}
+.agcs-command__input {
+  flex: 1;
+  min-width: 0;
+  min-height: 44px;
+  margin: 0;
+  padding: 0;
+  font: inherit;
+  color: var(--ink);
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  outline: none;
+}
+.agcs-command__input::placeholder {
+  color: var(--ink-3);
+  opacity: 1;
+}
+
+.agcs-command__list {
+  max-height: 300px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 4px 0;
+}
+.agcs-command__empty {
+  padding: 24px 16px;
+  color: var(--ink-2);
+  text-align: center;
+}
+.agcs-command__heading {
+  padding: 12px 16px 4px;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  color: var(--ink-2);
+}
+.agcs-command__item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 44px;
+  padding: 0 16px;
+  box-sizing: border-box;
+  cursor: pointer;
+  user-select: none;
+}
+.agcs-command__item[data-highlighted] {
+  color: var(--surface);
+  background: var(--ink);
+}
+.agcs-command__item[data-disabled] {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+.agcs-command__separator {
+  height: 1px;
+  margin: 4px 0;
+  background: var(--rule);
+}
+.agcs-command__shortcut {
+  margin-left: auto;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--ink-3);
+}
+.agcs-command__item[data-highlighted] .agcs-command__shortcut {
+  color: inherit;
+}
+/* `hidden` del filtro: la clase pone display, así que se repite aquí. */
+.agcs-command__item[hidden],
+.agcs-command__group[hidden],
+.agcs-command__separator[hidden] {
+  display: none;
+}
+
+/* Solo para lectores de pantalla: el título y la descripción del diálogo. */
+.agcs-command__sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* En el diálogo la paleta llena el panel: sin relleno ni segundo borde. */
+.agcs-dialog.agcs-command-dialog {
+  gap: 0;
+  padding: 0;
+  overflow: hidden;
+}
+.agcs-command-dialog .agcs-command {
+  border: 0;
+}

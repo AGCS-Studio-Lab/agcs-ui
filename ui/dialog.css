@@ -69,7 +69,7 @@
   justify-content: flex-end;
   gap: 8px;
 }
-.agcs-dialog__close {
+.agcs-dialog .agcs-dialog__close {
   position: absolute;
   top: 8px;
   right: 8px;

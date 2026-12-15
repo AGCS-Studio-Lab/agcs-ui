@@ -1357,6 +1357,323 @@
       ]
     },
     {
+      "name": "alert-dialog",
+      "type": "registry:ui",
+      "title": "Alert Dialog",
+      "description": "Ventana de confirmación que pide una decisión antes de seguir y no se cierra al tocar fuera.",
+      "dependencies": [
+        "@base-ui/react@1.9.0"
+      ],
+      "registryDependencies": [
+        "@agcs/button",
+        "@agcs/tokens",
+        "@agcs/utils"
+      ],
+      "docs": "Importa en tu CSS global, después de tokens/colors.css (rutas desde src/app/globals.css): @import \"../agcs-ui/ui/alert-dialog.css\";",
+      "files": [
+        {
+          "path": "ui/alert-dialog.jsx",
+          "type": "registry:ui",
+          "target": "~/src/agcs-ui/ui/alert-dialog.jsx"
+        },
+        {
+          "path": "ui/alert-dialog.css",
+          "type": "registry:file",
+          "target": "~/src/agcs-ui/ui/alert-dialog.css"
+        }
+      ]
+    },
+    {
+      "name": "sheet",
+      "type": "registry:ui",
+      "title": "Sheet",
+      "description": "Panel que entra desde un borde de la pantalla con su título y su botón de cerrar.",
+      "dependencies": [
+        "@base-ui/react@1.9.0"
+      ],
+      "registryDependencies": [
+        "@agcs/button",
+        "@agcs/tokens",
+        "@agcs/utils"
+      ],
+      "docs": "Importa en tu CSS global, después de tokens/colors.css (rutas desde src/app/globals.css): @import \"../agcs-ui/ui/sheet.css\";\n\nExcepción a las reglas de AGCS: las apps no abren paneles superpuestos para contenido; el contenido vive en la página. Usarlo en una app pide una entrada en «allow» de agcs-toggles.json (regla agcs-exception) con su motivo.",
+      "meta": {
+        "exception": "las apps no abren paneles superpuestos para contenido; el contenido vive en la página."
+      },
+      "files": [
+        {
+          "path": "ui/sheet.jsx",
+          "type": "registry:ui",
+          "target": "~/src/agcs-ui/ui/sheet.jsx"
+        },
+        {
+          "path": "ui/sheet.css",
+          "type": "registry:file",
+          "target": "~/src/agcs-ui/ui/sheet.css"
+        }
+      ]
+    },
+    {
+      "name": "drawer",
+      "type": "registry:ui",
+      "title": "Drawer",
+      "description": "Panel inferior que se arrastra para cerrarlo, pensado para pantallas táctiles.",
+      "dependencies": [
+        "@base-ui/react@1.9.0"
+      ],
+      "registryDependencies": [
+        "@agcs/button",
+        "@agcs/tokens",
+        "@agcs/utils"
+      ],
+      "docs": "Importa en tu CSS global, después de tokens/colors.css (rutas desde src/app/globals.css): @import \"../agcs-ui/ui/drawer.css\";\n\nExcepción a las reglas de AGCS: las apps no abren paneles superpuestos para contenido y el gesto de arrastre no tiene equivalente visible. Usarlo en una app pide una entrada en «allow» de agcs-toggles.json (regla agcs-exception) con su motivo.",
+      "meta": {
+        "exception": "las apps no abren paneles superpuestos para contenido y el gesto de arrastre no tiene equivalente visible."
+      },
+      "files": [
+        {
+          "path": "ui/drawer.jsx",
+          "type": "registry:ui",
+          "target": "~/src/agcs-ui/ui/drawer.jsx"
+        },
+        {
+          "path": "ui/drawer.css",
+          "type": "registry:file",
+          "target": "~/src/agcs-ui/ui/drawer.css"
+        }
+      ]
+    },
+    {
+      "name": "popover",
+      "type": "registry:ui",
+      "title": "Popover",
+      "description": "Panel anclado a un botón con contenido breve que se cierra con Escape o al tocar fuera.",
+      "dependencies": [
+        "@base-ui/react@1.9.0"
+      ],
+      "registryDependencies": [
+        "@agcs/button",
+        "@agcs/tokens",
+        "@agcs/utils"
+      ],
+      "docs": "Importa en tu CSS global, después de tokens/colors.css (rutas desde src/app/globals.css): @import \"../agcs-ui/ui/popover.css\";\n\nExcepción a las reglas de AGCS: el único panel anclado de las apps es Menu, para enlaces y acciones de cuenta. Usarlo en una app pide una entrada en «allow» de agcs-toggles.json (regla agcs-exception) con su motivo.",
+      "meta": {
+        "exception": "el único panel anclado de las apps es Menu, para enlaces y acciones de cuenta."
+      },
+      "files": [
+        {
+          "path": "ui/popover.jsx",
+          "type": "registry:ui",
+          "target": "~/src/agcs-ui/ui/popover.jsx"
+        },
+        {
+          "path": "ui/popover.css",
+          "type": "registry:file",
+          "target": "~/src/agcs-ui/ui/popover.css"
+        }
+      ]
+    },
+    {
+      "name": "hover-card",
+      "type": "registry:ui",
+      "title": "Hover Card",
+      "description": "Vista previa de un enlace que aparece al pasar el puntero o al enfocarlo.",
+      "dependencies": [
+        "@base-ui/react@1.9.0"
+      ],
+      "registryDependencies": [
+        "@agcs/tokens",
+        "@agcs/utils"
+      ],
+      "docs": "Importa en tu CSS global, después de tokens/colors.css (rutas desde src/app/globals.css): @import \"../agcs-ui/ui/hover-card.css\";\n\nExcepción a las reglas de AGCS: lo que solo aparece con el puntero no llega a pantallas táctiles y las apps no abren popups para contenido. Usarlo en una app pide una entrada en «allow» de agcs-toggles.json (regla agcs-exception) con su motivo.",
+      "meta": {
+        "exception": "lo que solo aparece con el puntero no llega a pantallas táctiles y las apps no abren popups para contenido."
+      },
+      "files": [
+        {
+          "path": "ui/hover-card.jsx",
+          "type": "registry:ui",
+          "target": "~/src/agcs-ui/ui/hover-card.jsx"
+        },
+        {
+          "path": "ui/hover-card.css",
+          "type": "registry:file",
+          "target": "~/src/agcs-ui/ui/hover-card.css"
+        }
+      ]
+    },
+    {
+      "name": "popup-menu",
+      "type": "registry:ui",
+      "title": "Popup Menu",
+      "description": "Piezas internas que comparten Context Menu y Menubar: panel, opciones, casillas, grupos y separadores. No se usa sola.",
+      "dependencies": [
+        "@base-ui/react@1.9.0"
+      ],
+      "registryDependencies": [
+        "@agcs/tokens",
+        "@agcs/utils"
+      ],
+      "docs": "Importa en tu CSS global, después de tokens/colors.css (rutas desde src/app/globals.css): @import \"../agcs-ui/ui/popup-menu.css\";",
+      "files": [
+        {
+          "path": "ui/popup-menu.jsx",
+          "type": "registry:ui",
+          "target": "~/src/agcs-ui/ui/popup-menu.jsx"
+        },
+        {
+          "path": "ui/popup-menu.css",
+          "type": "registry:file",
+          "target": "~/src/agcs-ui/ui/popup-menu.css"
+        }
+      ]
+    },
+    {
+      "name": "context-menu",
+      "type": "registry:ui",
+      "title": "Context Menu",
+      "description": "Menú que se abre con el clic derecho o una pulsación larga sobre un área.",
+      "dependencies": [
+        "@base-ui/react@1.9.0"
+      ],
+      "registryDependencies": [
+        "@agcs/popup-menu",
+        "@agcs/tokens",
+        "@agcs/utils"
+      ],
+      "docs": "Importa en tu CSS global, después de tokens/colors.css (rutas desde src/app/globals.css): @import \"../agcs-ui/ui/context-menu.css\";\n\nExcepción a las reglas de AGCS: un menú que solo aparece con el clic derecho esconde acciones que nadie sabe que existen. Usarlo en una app pide una entrada en «allow» de agcs-toggles.json (regla agcs-exception) con su motivo.",
+      "meta": {
+        "exception": "un menú que solo aparece con el clic derecho esconde acciones que nadie sabe que existen."
+      },
+      "files": [
+        {
+          "path": "ui/context-menu.jsx",
+          "type": "registry:ui",
+          "target": "~/src/agcs-ui/ui/context-menu.jsx"
+        },
+        {
+          "path": "ui/context-menu.css",
+          "type": "registry:file",
+          "target": "~/src/agcs-ui/ui/context-menu.css"
+        }
+      ]
+    },
+    {
+      "name": "menubar",
+      "type": "registry:ui",
+      "title": "Menubar",
+      "description": "Barra de menús de escritorio con un menú desplegable por entrada y navegación con flechas.",
+      "dependencies": [
+        "@base-ui/react@1.9.0"
+      ],
+      "registryDependencies": [
+        "@agcs/popup-menu",
+        "@agcs/tokens",
+        "@agcs/utils"
+      ],
+      "docs": "Importa en tu CSS global, después de tokens/colors.css (rutas desde src/app/globals.css): @import \"../agcs-ui/ui/menubar.css\";\n\nExcepción a las reglas de AGCS: las acciones de una pantalla van como botones visibles, no dentro de menús. Usarlo en una app pide una entrada en «allow» de agcs-toggles.json (regla agcs-exception) con su motivo.",
+      "meta": {
+        "exception": "las acciones de una pantalla van como botones visibles, no dentro de menús."
+      },
+      "files": [
+        {
+          "path": "ui/menubar.jsx",
+          "type": "registry:ui",
+          "target": "~/src/agcs-ui/ui/menubar.jsx"
+        },
+        {
+          "path": "ui/menubar.css",
+          "type": "registry:file",
+          "target": "~/src/agcs-ui/ui/menubar.css"
+        }
+      ]
+    },
+    {
+      "name": "navigation-menu",
+      "type": "registry:ui",
+      "title": "Navigation Menu",
+      "description": "Navegación de sitio con paneles de enlaces que se abren desde cada entrada.",
+      "dependencies": [
+        "@base-ui/react@1.9.0"
+      ],
+      "registryDependencies": [
+        "@agcs/tokens",
+        "@agcs/utils"
+      ],
+      "docs": "Importa en tu CSS global, después de tokens/colors.css (rutas desde src/app/globals.css): @import \"../agcs-ui/ui/navigation-menu.css\";\n\nExcepción a las reglas de AGCS: las apps navegan con enlaces visibles; un panel que se abre al pasar el mouse esconde destinos. Usarlo en una app pide una entrada en «allow» de agcs-toggles.json (regla agcs-exception) con su motivo.",
+      "meta": {
+        "exception": "las apps navegan con enlaces visibles; un panel que se abre al pasar el mouse esconde destinos."
+      },
+      "files": [
+        {
+          "path": "ui/navigation-menu.jsx",
+          "type": "registry:ui",
+          "target": "~/src/agcs-ui/ui/navigation-menu.jsx"
+        },
+        {
+          "path": "ui/navigation-menu.css",
+          "type": "registry:file",
+          "target": "~/src/agcs-ui/ui/navigation-menu.css"
+        }
+      ]
+    },
+    {
+      "name": "toast",
+      "type": "registry:ui",
+      "title": "Toast",
+      "description": "Avisos breves que se apilan en una esquina y se pueden lanzar desde cualquier parte con toast().",
+      "dependencies": [
+        "@base-ui/react@1.9.0"
+      ],
+      "registryDependencies": [
+        "@agcs/tokens",
+        "@agcs/utils"
+      ],
+      "docs": "Importa en tu CSS global, después de tokens/colors.css (rutas desde src/app/globals.css): @import \"../agcs-ui/ui/toast.css\";\n\nExcepción a las reglas de AGCS: el resultado de una acción se muestra donde ocurrió; un aviso que se va solo se pierde. Usarlo en una app pide una entrada en «allow» de agcs-toggles.json (regla agcs-exception) con su motivo.",
+      "meta": {
+        "exception": "el resultado de una acción se muestra donde ocurrió; un aviso que se va solo se pierde."
+      },
+      "files": [
+        {
+          "path": "ui/toast.jsx",
+          "type": "registry:ui",
+          "target": "~/src/agcs-ui/ui/toast.jsx"
+        },
+        {
+          "path": "ui/toast.css",
+          "type": "registry:file",
+          "target": "~/src/agcs-ui/ui/toast.css"
+        }
+      ]
+    },
+    {
+      "name": "command",
+      "type": "registry:ui",
+      "title": "Command",
+      "description": "Paleta de comandos con buscador que filtra la lista mientras escribes, sola o dentro de un diálogo.",
+      "registryDependencies": [
+        "@agcs/dialog",
+        "@agcs/tokens",
+        "@agcs/utils"
+      ],
+      "docs": "Importa en tu CSS global, después de tokens/colors.css (rutas desde src/app/globals.css): @import \"../agcs-ui/ui/command.css\";\n\nExcepción a las reglas de AGCS: una paleta que solo se abre con un atajo esconde lo que se puede hacer; toda acción debe existir también como botón. Usarlo en una app pide una entrada en «allow» de agcs-toggles.json (regla agcs-exception) con su motivo.",
+      "meta": {
+        "exception": "una paleta que solo se abre con un atajo esconde lo que se puede hacer; toda acción debe existir también como botón."
+      },
+      "files": [
+        {
+          "path": "ui/command.jsx",
+          "type": "registry:ui",
+          "target": "~/src/agcs-ui/ui/command.jsx"
+        },
+        {
+          "path": "ui/command.css",
+          "type": "registry:file",
+          "target": "~/src/agcs-ui/ui/command.css"
+        }
+      ]
+    },
+    {
       "name": "all",
       "type": "registry:item",
       "title": "Toda la librería",
@@ -1364,6 +1681,7 @@
       "registryDependencies": [
         "@agcs/accordion",
         "@agcs/alert",
+        "@agcs/alert-dialog",
         "@agcs/aspect-ratio",
         "@agcs/avatar",
         "@agcs/badge",
@@ -1381,13 +1699,17 @@
         "@agcs/checks",
         "@agcs/chevron",
         "@agcs/collapsible",
+        "@agcs/command",
+        "@agcs/context-menu",
         "@agcs/data-table",
         "@agcs/date-field",
         "@agcs/dialog",
         "@agcs/direction",
         "@agcs/disclosure",
+        "@agcs/drawer",
         "@agcs/empty",
         "@agcs/field",
+        "@agcs/hover-card",
         "@agcs/input",
         "@agcs/input-group",
         "@agcs/input-otp",
@@ -1396,10 +1718,14 @@
         "@agcs/lab-stamp",
         "@agcs/label",
         "@agcs/link",
+        "@agcs/menubar",
         "@agcs/native-select",
+        "@agcs/navigation-menu",
         "@agcs/open",
         "@agcs/pagination",
         "@agcs/palette",
+        "@agcs/popover",
+        "@agcs/popup-menu",
         "@agcs/progress",
         "@agcs/radio-group",
         "@agcs/resizable",
@@ -1407,6 +1733,7 @@
         "@agcs/segmented",
         "@agcs/select",
         "@agcs/separator",
+        "@agcs/sheet",
         "@agcs/sidebar",
         "@agcs/skeleton",
         "@agcs/slider",
@@ -1415,6 +1742,7 @@
         "@agcs/table",
         "@agcs/tabs",
         "@agcs/textarea",
+        "@agcs/toast",
         "@agcs/toggle",
         "@agcs/toggle-group",
         "@agcs/tokens",

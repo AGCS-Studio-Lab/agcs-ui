@@ -1,0 +1,11 @@
+/* AGCS UI — ContextMenu v0.1. Importa después de tokens/colors.css y
+   ui/popup-menu.css, que da el aspecto del panel y las opciones.
+   EXCEPCIÓN: el único menú anclado de las apps es Menu (ver ui/context-menu.jsx).
+   El área no cambia de aspecto; con el foco lleva el contorno de 2 px. */
+.agcs-context-menu__trigger {
+  -webkit-touch-callout: none;
+}
+.agcs-context-menu__trigger:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+}

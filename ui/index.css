@@ -1,6 +1,7 @@
 /* AGCS UI — todos los componentes. Generado por tools/build-registry.mjs: no editar.
    Importa después de tokens/colors.css. */
 @import "./accordion.css";
+@import "./alert-dialog.css";
 @import "./alert.css";
 @import "./aspect-ratio.css";
 @import "./avatar.css";
@@ -13,12 +14,16 @@
 @import "./carousel.css";
 @import "./chart.css";
 @import "./checkbox.css";
+@import "./command.css";
+@import "./context-menu.css";
 @import "./data-table.css";
 @import "./date-field.css";
 @import "./dialog.css";
 @import "./disclosure.css";
+@import "./drawer.css";
 @import "./empty.css";
 @import "./field.css";
+@import "./hover-card.css";
 @import "./input-group.css";
 @import "./input-otp.css";
 @import "./input.css";
@@ -26,9 +31,13 @@
 @import "./kbd.css";
 @import "./label.css";
 @import "./link.css";
+@import "./menubar.css";
 @import "./native-select.css";
+@import "./navigation-menu.css";
 @import "./open.css";
 @import "./pagination.css";
+@import "./popover.css";
+@import "./popup-menu.css";
 @import "./progress.css";
 @import "./radio-group.css";
 @import "./resizable.css";
@@ -36,6 +45,7 @@
 @import "./segmented.css";
 @import "./select.css";
 @import "./separator.css";
+@import "./sheet.css";
 @import "./sidebar.css";
 @import "./skeleton.css";
 @import "./slider.css";
@@ -44,6 +54,7 @@
 @import "./table.css";
 @import "./tabs.css";
 @import "./textarea.css";
+@import "./toast.css";
 @import "./toggle-group.css";
 @import "./toggle.css";
 @import "./tooltip.css";

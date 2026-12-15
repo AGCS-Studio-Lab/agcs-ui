@@ -1,0 +1,53 @@
+/* AGCS UI — Menubar v0.1. Importa después de tokens/colors.css y
+   ui/popup-menu.css, que da el aspecto de los paneles.
+   EXCEPCIÓN: el único menú anclado de las apps es Menu (ver ui/menubar.jsx).
+   Barra de 44 px con línea fina abajo. El botón de cada menú se invierte en
+   hover, con el foco y con su menú abierto, en 160 ms. */
+.agcs-menubar {
+  display: flex;
+  align-items: stretch;
+  min-height: 44px;
+  color: var(--ink);
+  background: var(--surface);
+  border-bottom: 1px solid var(--rule);
+}
+.agcs-menubar__trigger {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 16px;
+  margin: 0;
+  box-sizing: border-box;
+  font: inherit;
+  color: var(--ink);
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  cursor: pointer;
+  transition: background-color 160ms cubic-bezier(0.2, 0, 0, 1), color 160ms cubic-bezier(0.2, 0, 0, 1);
+}
+.agcs-menubar__trigger[data-popup-open],
+.agcs-menubar__trigger:focus-visible {
+  color: var(--surface);
+  background: var(--ink);
+}
+.agcs-menubar__trigger:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+}
+.agcs-menubar__trigger[data-disabled] {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+@media (hover: hover) and (pointer: fine) {
+  .agcs-menubar__trigger:not([data-disabled]):hover {
+    color: var(--surface);
+    background: var(--ink);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .agcs-menubar__trigger {
+    transition: none;
+  }
+}
