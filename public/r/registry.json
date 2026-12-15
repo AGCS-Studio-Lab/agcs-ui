@@ -864,6 +864,269 @@
       ]
     },
     {
+      "name": "radio-group",
+      "type": "registry:ui",
+      "title": "Radio Group",
+      "description": "Grupo de opciones donde solo se elige una, con etiqueta clicable y orientación vertical u horizontal.",
+      "dependencies": [
+        "@base-ui/react@1.9.0"
+      ],
+      "registryDependencies": [
+        "@agcs/tokens",
+        "@agcs/utils"
+      ],
+      "docs": "Importa en tu CSS global, después de tokens/colors.css (rutas desde src/app/globals.css): @import \"../agcs-ui/ui/radio-group.css\";",
+      "files": [
+        {
+          "path": "ui/radio-group.jsx",
+          "type": "registry:ui",
+          "target": "~/src/agcs-ui/ui/radio-group.jsx"
+        },
+        {
+          "path": "ui/radio-group.css",
+          "type": "registry:file",
+          "target": "~/src/agcs-ui/ui/radio-group.css"
+        }
+      ]
+    },
+    {
+      "name": "slider",
+      "type": "registry:ui",
+      "title": "Slider",
+      "description": "Control deslizante de uno o dos pulgares, con etiqueta y valor visibles.",
+      "dependencies": [
+        "@base-ui/react@1.9.0"
+      ],
+      "registryDependencies": [
+        "@agcs/tokens",
+        "@agcs/utils"
+      ],
+      "docs": "Importa en tu CSS global, después de tokens/colors.css (rutas desde src/app/globals.css): @import \"../agcs-ui/ui/slider.css\";",
+      "files": [
+        {
+          "path": "ui/slider.jsx",
+          "type": "registry:ui",
+          "target": "~/src/agcs-ui/ui/slider.jsx"
+        },
+        {
+          "path": "ui/slider.css",
+          "type": "registry:file",
+          "target": "~/src/agcs-ui/ui/slider.css"
+        }
+      ]
+    },
+    {
+      "name": "toggle",
+      "type": "registry:ui",
+      "title": "Toggle",
+      "description": "Botón que se queda presionado o suelto.",
+      "dependencies": [
+        "@base-ui/react@1.9.0"
+      ],
+      "registryDependencies": [
+        "@agcs/button",
+        "@agcs/tokens",
+        "@agcs/utils"
+      ],
+      "docs": "Importa en tu CSS global, después de tokens/colors.css (rutas desde src/app/globals.css): @import \"../agcs-ui/ui/toggle.css\";",
+      "files": [
+        {
+          "path": "ui/toggle.jsx",
+          "type": "registry:ui",
+          "target": "~/src/agcs-ui/ui/toggle.jsx"
+        },
+        {
+          "path": "ui/toggle.css",
+          "type": "registry:file",
+          "target": "~/src/agcs-ui/ui/toggle.css"
+        }
+      ]
+    },
+    {
+      "name": "toggle-group",
+      "type": "registry:ui",
+      "title": "Toggle Group",
+      "description": "Fila de botones presionables, con una o varias opciones activas a la vez.",
+      "dependencies": [
+        "@base-ui/react@1.9.0"
+      ],
+      "registryDependencies": [
+        "@agcs/segmented",
+        "@agcs/tokens",
+        "@agcs/utils"
+      ],
+      "docs": "Importa en tu CSS global, después de tokens/colors.css (rutas desde src/app/globals.css): @import \"../agcs-ui/ui/toggle-group.css\";",
+      "files": [
+        {
+          "path": "ui/toggle-group.jsx",
+          "type": "registry:ui",
+          "target": "~/src/agcs-ui/ui/toggle-group.jsx"
+        },
+        {
+          "path": "ui/toggle-group.css",
+          "type": "registry:file",
+          "target": "~/src/agcs-ui/ui/toggle-group.css"
+        }
+      ]
+    },
+    {
+      "name": "tabs",
+      "type": "registry:ui",
+      "title": "Tabs",
+      "description": "Pestañas que muestran un panel a la vez.",
+      "dependencies": [
+        "@base-ui/react@1.9.0"
+      ],
+      "registryDependencies": [
+        "@agcs/segmented",
+        "@agcs/tokens",
+        "@agcs/utils"
+      ],
+      "docs": "Importa en tu CSS global, después de tokens/colors.css (rutas desde src/app/globals.css): @import \"../agcs-ui/ui/tabs.css\";",
+      "files": [
+        {
+          "path": "ui/tabs.jsx",
+          "type": "registry:ui",
+          "target": "~/src/agcs-ui/ui/tabs.jsx"
+        },
+        {
+          "path": "ui/tabs.css",
+          "type": "registry:file",
+          "target": "~/src/agcs-ui/ui/tabs.css"
+        }
+      ]
+    },
+    {
+      "name": "input-otp",
+      "type": "registry:ui",
+      "title": "Input OTP",
+      "description": "Campo de código de un solo uso, un carácter por casilla.",
+      "dependencies": [
+        "@base-ui/react@1.9.0"
+      ],
+      "registryDependencies": [
+        "@agcs/tokens",
+        "@agcs/utils"
+      ],
+      "docs": "Importa en tu CSS global, después de tokens/colors.css (rutas desde src/app/globals.css): @import \"../agcs-ui/ui/input-otp.css\";",
+      "files": [
+        {
+          "path": "ui/input-otp.jsx",
+          "type": "registry:ui",
+          "target": "~/src/agcs-ui/ui/input-otp.jsx"
+        },
+        {
+          "path": "ui/input-otp.css",
+          "type": "registry:file",
+          "target": "~/src/agcs-ui/ui/input-otp.css"
+        }
+      ]
+    },
+    {
+      "name": "progress",
+      "type": "registry:ui",
+      "title": "Progress",
+      "description": "Barra de avance con etiqueta y porcentaje, o un estado indeterminado.",
+      "dependencies": [
+        "@base-ui/react@1.9.0"
+      ],
+      "registryDependencies": [
+        "@agcs/tokens",
+        "@agcs/utils"
+      ],
+      "docs": "Importa en tu CSS global, después de tokens/colors.css (rutas desde src/app/globals.css): @import \"../agcs-ui/ui/progress.css\";",
+      "files": [
+        {
+          "path": "ui/progress.jsx",
+          "type": "registry:ui",
+          "target": "~/src/agcs-ui/ui/progress.jsx"
+        },
+        {
+          "path": "ui/progress.css",
+          "type": "registry:file",
+          "target": "~/src/agcs-ui/ui/progress.css"
+        }
+      ]
+    },
+    {
+      "name": "tooltip",
+      "type": "registry:ui",
+      "title": "Tooltip",
+      "description": "Texto de ayuda breve que aparece con el hover o el foco.",
+      "dependencies": [
+        "@base-ui/react@1.9.0"
+      ],
+      "registryDependencies": [
+        "@agcs/tokens",
+        "@agcs/utils"
+      ],
+      "docs": "Importa en tu CSS global, después de tokens/colors.css (rutas desde src/app/globals.css): @import \"../agcs-ui/ui/tooltip.css\";",
+      "files": [
+        {
+          "path": "ui/tooltip.jsx",
+          "type": "registry:ui",
+          "target": "~/src/agcs-ui/ui/tooltip.jsx"
+        },
+        {
+          "path": "ui/tooltip.css",
+          "type": "registry:file",
+          "target": "~/src/agcs-ui/ui/tooltip.css"
+        }
+      ]
+    },
+    {
+      "name": "scroll-area",
+      "type": "registry:ui",
+      "title": "Scroll Area",
+      "description": "Zona con desplazamiento propio y barra fina siempre visible.",
+      "dependencies": [
+        "@base-ui/react@1.9.0"
+      ],
+      "registryDependencies": [
+        "@agcs/tokens",
+        "@agcs/utils"
+      ],
+      "docs": "Importa en tu CSS global, después de tokens/colors.css (rutas desde src/app/globals.css): @import \"../agcs-ui/ui/scroll-area.css\";",
+      "files": [
+        {
+          "path": "ui/scroll-area.jsx",
+          "type": "registry:ui",
+          "target": "~/src/agcs-ui/ui/scroll-area.jsx"
+        },
+        {
+          "path": "ui/scroll-area.css",
+          "type": "registry:file",
+          "target": "~/src/agcs-ui/ui/scroll-area.css"
+        }
+      ]
+    },
+    {
+      "name": "avatar",
+      "type": "registry:ui",
+      "title": "Avatar",
+      "description": "Foto cuadrada de una persona, con iniciales mientras carga o si falla.",
+      "dependencies": [
+        "@base-ui/react@1.9.0"
+      ],
+      "registryDependencies": [
+        "@agcs/tokens",
+        "@agcs/utils"
+      ],
+      "docs": "Importa en tu CSS global, después de tokens/colors.css (rutas desde src/app/globals.css): @import \"../agcs-ui/ui/avatar.css\";",
+      "files": [
+        {
+          "path": "ui/avatar.jsx",
+          "type": "registry:ui",
+          "target": "~/src/agcs-ui/ui/avatar.jsx"
+        },
+        {
+          "path": "ui/avatar.css",
+          "type": "registry:file",
+          "target": "~/src/agcs-ui/ui/avatar.css"
+        }
+      ]
+    },
+    {
       "name": "all",
       "type": "registry:item",
       "title": "Toda la librería",
@@ -871,6 +1134,7 @@
       "registryDependencies": [
         "@agcs/alert",
         "@agcs/aspect-ratio",
+        "@agcs/avatar",
         "@agcs/badge",
         "@agcs/bpmn",
         "@agcs/brand-footer",
@@ -889,6 +1153,7 @@
         "@agcs/field",
         "@agcs/input",
         "@agcs/input-group",
+        "@agcs/input-otp",
         "@agcs/item",
         "@agcs/kbd",
         "@agcs/lab-stamp",
@@ -897,15 +1162,23 @@
         "@agcs/open",
         "@agcs/pagination",
         "@agcs/palette",
+        "@agcs/progress",
+        "@agcs/radio-group",
+        "@agcs/scroll-area",
         "@agcs/segmented",
         "@agcs/select",
         "@agcs/separator",
         "@agcs/skeleton",
+        "@agcs/slider",
         "@agcs/spinner",
         "@agcs/switch",
         "@agcs/table",
+        "@agcs/tabs",
         "@agcs/textarea",
+        "@agcs/toggle",
+        "@agcs/toggle-group",
         "@agcs/tokens",
+        "@agcs/tooltip",
         "@agcs/typography",
         "@agcs/utils"
       ],

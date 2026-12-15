@@ -1,0 +1,12 @@
+/* AGCS UI — Toggle v0.1. Importa después de tokens/colors.css y ui/button.css.
+   El aspecto, el alto, el hover y el deshabilitado vienen de .agcs-button.
+   Presionado: tinta con texto en superficie. Sin lime. */
+.agcs-toggle[data-pressed] {
+  color: var(--surface);
+  background: var(--ink);
+  border-color: var(--ink);
+}
+.agcs-toggle[data-disabled] {
+  opacity: 0.4;
+  cursor: not-allowed;
+}

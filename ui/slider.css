@@ -1,0 +1,105 @@
+/* AGCS UI — Slider v0.1. Importa después de tokens/colors.css.
+   Pista de 2 px en hairline (--rule), tramo elegido en tinta y pulgar
+   cuadrado de 20 px en tinta. El control mide 44 px: es el área de toque.
+   Sin lime, radio 0, sin sombra. Hover del pulgar: opacidad 0.7 en 160 ms. */
+.agcs-slider {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  width: 100%;
+  color: var(--ink);
+}
+.agcs-slider__header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
+}
+.agcs-slider__label {
+  color: var(--ink);
+}
+.agcs-slider__value {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  color: var(--ink-2);
+}
+
+.agcs-slider__control {
+  position: relative;
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 10px;
+  box-sizing: border-box;
+  touch-action: none;
+  cursor: pointer;
+}
+.agcs-slider__track {
+  position: relative;
+  width: 100%;
+  height: 2px;
+  background: var(--rule);
+  border-radius: 0;
+}
+.agcs-slider__range {
+  height: 100%;
+  background: var(--ink);
+  border-radius: 0;
+}
+.agcs-slider__thumb {
+  width: 20px;
+  height: 20px;
+  box-sizing: border-box;
+  background: var(--ink);
+  border: 1px solid var(--ink);
+  border-radius: 0;
+  box-shadow: none;
+  transition: opacity 160ms cubic-bezier(0.2, 0, 0, 1);
+}
+.agcs-slider__thumb:has(:focus-visible),
+.agcs-slider__thumb:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+}
+.agcs-slider[data-invalid] .agcs-slider__thumb {
+  border-color: var(--text-error);
+}
+
+/* Vertical: la pista crece hacia arriba y el control toma 44 px de ancho. */
+.agcs-slider[data-orientation="vertical"] {
+  width: auto;
+  height: 100%;
+}
+.agcs-slider[data-orientation="vertical"] .agcs-slider__control {
+  flex: 1 1 auto;
+  flex-direction: column;
+  justify-content: center;
+  min-width: 44px;
+  min-height: 160px;
+  padding: 10px 0;
+}
+.agcs-slider[data-orientation="vertical"] .agcs-slider__track {
+  width: 2px;
+  height: 100%;
+}
+.agcs-slider[data-orientation="vertical"] .agcs-slider__range {
+  width: 100%;
+}
+
+.agcs-slider[data-disabled] {
+  opacity: 0.4;
+}
+.agcs-slider[data-disabled] .agcs-slider__control {
+  cursor: not-allowed;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .agcs-slider:not([data-disabled]) .agcs-slider__thumb:hover {
+    opacity: 0.7;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .agcs-slider__thumb {
+    transition: none;
+  }
+}

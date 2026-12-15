@@ -638,6 +638,175 @@
       ]
     },
     {
+      "name": "radio-group",
+      "type": "registry:ui",
+      "title": "Radio Group",
+      "description": "Grupo de opciones donde solo se elige una, con etiqueta clicable y orientación vertical u horizontal.",
+      "files": [
+        {
+          "path": "ui/radio-group.jsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "ui/radio-group.css",
+          "type": "registry:file"
+        }
+      ]
+    },
+    {
+      "name": "slider",
+      "type": "registry:ui",
+      "title": "Slider",
+      "description": "Control deslizante de uno o dos pulgares, con etiqueta y valor visibles.",
+      "files": [
+        {
+          "path": "ui/slider.jsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "ui/slider.css",
+          "type": "registry:file"
+        }
+      ]
+    },
+    {
+      "name": "toggle",
+      "type": "registry:ui",
+      "title": "Toggle",
+      "description": "Botón que se queda presionado o suelto.",
+      "registryDependencies": [
+        "@agcs/button"
+      ],
+      "files": [
+        {
+          "path": "ui/toggle.jsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "ui/toggle.css",
+          "type": "registry:file"
+        }
+      ]
+    },
+    {
+      "name": "toggle-group",
+      "type": "registry:ui",
+      "title": "Toggle Group",
+      "description": "Fila de botones presionables, con una o varias opciones activas a la vez.",
+      "registryDependencies": [
+        "@agcs/segmented"
+      ],
+      "files": [
+        {
+          "path": "ui/toggle-group.jsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "ui/toggle-group.css",
+          "type": "registry:file"
+        }
+      ]
+    },
+    {
+      "name": "tabs",
+      "type": "registry:ui",
+      "title": "Tabs",
+      "description": "Pestañas que muestran un panel a la vez.",
+      "registryDependencies": [
+        "@agcs/segmented"
+      ],
+      "files": [
+        {
+          "path": "ui/tabs.jsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "ui/tabs.css",
+          "type": "registry:file"
+        }
+      ]
+    },
+    {
+      "name": "input-otp",
+      "type": "registry:ui",
+      "title": "Input OTP",
+      "description": "Campo de código de un solo uso, un carácter por casilla.",
+      "files": [
+        {
+          "path": "ui/input-otp.jsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "ui/input-otp.css",
+          "type": "registry:file"
+        }
+      ]
+    },
+    {
+      "name": "progress",
+      "type": "registry:ui",
+      "title": "Progress",
+      "description": "Barra de avance con etiqueta y porcentaje, o un estado indeterminado.",
+      "files": [
+        {
+          "path": "ui/progress.jsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "ui/progress.css",
+          "type": "registry:file"
+        }
+      ]
+    },
+    {
+      "name": "tooltip",
+      "type": "registry:ui",
+      "title": "Tooltip",
+      "description": "Texto de ayuda breve que aparece con el hover o el foco.",
+      "files": [
+        {
+          "path": "ui/tooltip.jsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "ui/tooltip.css",
+          "type": "registry:file"
+        }
+      ]
+    },
+    {
+      "name": "scroll-area",
+      "type": "registry:ui",
+      "title": "Scroll Area",
+      "description": "Zona con desplazamiento propio y barra fina siempre visible.",
+      "files": [
+        {
+          "path": "ui/scroll-area.jsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "ui/scroll-area.css",
+          "type": "registry:file"
+        }
+      ]
+    },
+    {
+      "name": "avatar",
+      "type": "registry:ui",
+      "title": "Avatar",
+      "description": "Foto cuadrada de una persona, con iniciales mientras carga o si falla.",
+      "files": [
+        {
+          "path": "ui/avatar.jsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "ui/avatar.css",
+          "type": "registry:file"
+        }
+      ]
+    },
+    {
       "name": "all",
       "type": "registry:item",
       "title": "Toda la librería",

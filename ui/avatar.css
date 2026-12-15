@@ -1,0 +1,57 @@
+/* AGCS UI — Avatar v0.1. Importa después de tokens/colors.css.
+   Cuadrado sin radio: 32, 40 o 56 px. Iniciales en mono, en tinta sobre gris
+   100 (--grid), con hairline. Sin lime, sin sombra. */
+.agcs-avatar {
+  position: relative;
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  box-sizing: border-box;
+  overflow: hidden;
+  vertical-align: middle;
+  font-family: var(--font-mono);
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1;
+  color: var(--ink);
+  text-transform: uppercase;
+  background: var(--grid);
+  border: 1px solid var(--rule);
+  border-radius: 0;
+  user-select: none;
+}
+.agcs-avatar--sm {
+  width: 32px;
+  height: 32px;
+  font-size: 11px;
+}
+.agcs-avatar--lg {
+  width: 56px;
+  height: 56px;
+  font-size: 18px;
+}
+.agcs-avatar__image,
+.agcs-avatar__fallback {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.agcs-avatar__image {
+  object-fit: cover;
+  border-radius: 0;
+}
+/* Con keepMounted la foto se monta antes de cargar: se oculta sin quitarle
+   la caja, para que loading="lazy" siga funcionando. */
+.agcs-avatar__image[data-loading],
+.agcs-avatar__image[data-error] {
+  visibility: hidden;
+}
+.agcs-avatar__fallback {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}

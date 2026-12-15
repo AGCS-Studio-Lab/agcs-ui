@@ -1,0 +1,51 @@
+/* AGCS UI — Tabs v0.1. Importa después de tokens/colors.css y
+   ui/segmented.css, que da el aspecto de la lista: elegida en tinta, gris 100
+   en hover, 44 px, 160 ms. Aquí, el orden de lista y panel, el foco del panel,
+   la pestaña deshabilitada y la orientación vertical. */
+.agcs-tabs {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-width: 0;
+}
+.agcs-tabs__list {
+  align-self: flex-start;
+}
+/* Base UI la deja enfocable con aria-disabled: sin eventos de puntero, para
+   que no tome el gris del hover del selector de vista. */
+.agcs-tabs__trigger[data-disabled] {
+  opacity: 0.4;
+  pointer-events: none;
+}
+.agcs-tabs__content {
+  min-width: 0;
+  color: var(--ink);
+}
+.agcs-tabs__content:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+}
+.agcs-tabs__content[hidden] {
+  display: none;
+}
+
+/* Vertical: la lista a la izquierda, en columna. */
+.agcs-tabs[data-orientation="vertical"] {
+  flex-direction: row;
+  align-items: flex-start;
+}
+.agcs-tabs[data-orientation="vertical"] .agcs-tabs__list {
+  flex-direction: column;
+  overflow-x: visible;
+}
+.agcs-tabs[data-orientation="vertical"] .agcs-tabs__trigger {
+  justify-content: flex-start;
+  border-right: 0;
+  border-bottom: 1px solid var(--rule);
+}
+.agcs-tabs[data-orientation="vertical"] .agcs-tabs__trigger:last-child {
+  border-bottom: 0;
+}
+.agcs-tabs[data-orientation="vertical"] .agcs-tabs__content {
+  flex: 1 1 auto;
+}
