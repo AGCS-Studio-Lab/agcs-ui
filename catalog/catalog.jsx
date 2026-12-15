@@ -108,7 +108,8 @@ function Item({ item }) {
 }
 
 function ThemeToggle() {
-  const [dark, setDark] = useState(() => document.documentElement.classList.contains("dark"));
+  // Arranca en el modo que pida la página que lo aloja (`.dark` o data-theme).
+  const [dark, setDark] = useState(() => document.documentElement.classList.contains("dark") || document.documentElement.dataset.theme === "dark");
   useEffect(() => { document.documentElement.classList.toggle("dark", dark); }, [dark]);
   return (
     <div className="agcs-segmented" role="group" aria-label="Modo de color">
