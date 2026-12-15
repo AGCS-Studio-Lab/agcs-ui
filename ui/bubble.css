@@ -1,0 +1,109 @@
+/* AGCS UI — Bubble v0.1. Importa después de tokens/colors.css.
+   default: --surface-2 con hairline. inverted: tinta con texto en superficie,
+   para la persona. ghost: sin marco, a todo el ancho. Hasta el 80 % del
+   ancho. Radio 0, sin sombra, sin lime. Como botón o enlace: opacidad 0.7 en
+   hover, en 160 ms. */
+.agcs-bubble {
+  display: flex;
+  flex-direction: column;
+  align-self: flex-start;
+  width: fit-content;
+  min-width: 0;
+  max-width: 80%;
+}
+.agcs-bubble[data-align="end"] {
+  align-self: flex-end;
+  margin-inline-start: auto;
+}
+.agcs-bubble[data-variant="ghost"] {
+  width: auto;
+  max-width: 100%;
+}
+
+.agcs-bubble__content {
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  padding: 12px 16px;
+  margin: 0;
+  font: inherit;
+  line-height: 1.5;
+  color: var(--ink);
+  text-align: left;
+  text-decoration: none;
+  overflow-wrap: anywhere;
+  background: var(--surface-2);
+  border: 1px solid var(--rule);
+  border-radius: 0;
+  box-shadow: none;
+}
+.agcs-bubble[data-variant="inverted"] > .agcs-bubble__content {
+  color: var(--surface);
+  background: var(--ink);
+  border-color: var(--ink);
+}
+.agcs-bubble[data-variant="ghost"] > .agcs-bubble__content {
+  padding: 0;
+  background: transparent;
+  border-color: transparent;
+}
+
+/* Burbuja que responde: botón o enlace. */
+button.agcs-bubble__content,
+a.agcs-bubble__content {
+  cursor: pointer;
+  transition: opacity 160ms cubic-bezier(0.2, 0, 0, 1);
+}
+.agcs-bubble__content:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+}
+.agcs-bubble__content:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.agcs-bubble-group {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.agcs-bubble__reactions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-top: -8px;
+  padding: 0 8px;
+  font-size: 12px;
+  line-height: 1.4;
+}
+.agcs-bubble__reactions[data-side="top"] {
+  order: -1;
+  margin-top: 0;
+  margin-bottom: -8px;
+}
+.agcs-bubble__reactions[data-align="end"] {
+  justify-content: flex-end;
+}
+.agcs-bubble__reactions > * {
+  padding: 2px 6px;
+  color: var(--ink);
+  background: var(--surface);
+  border: 1px solid var(--rule);
+  border-radius: 0;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  button.agcs-bubble__content:not(:disabled):hover,
+  a.agcs-bubble__content:hover {
+    opacity: 0.7;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  button.agcs-bubble__content,
+  a.agcs-bubble__content {
+    transition: none;
+  }
+}

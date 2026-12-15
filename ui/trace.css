@@ -1,0 +1,76 @@
+/* AGCS UI — Trace v0.1. Importa después de tokens/colors.css y
+   ui/disclosure.css. Líneas con ícono, título, descripción en --ink-2 y el
+   estado escrito en mono al final; el error en --text-error. La línea que
+   se abre usa el botón del disclosure sin su hairline. Sin lime. */
+.agcs-trace {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  color: var(--ink);
+}
+
+.agcs-trace__line {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  box-sizing: border-box;
+  min-width: 0;
+  min-height: 32px;
+  padding: 4px 16px;
+  line-height: 1.4;
+}
+.agcs-trace__icon {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 16px;
+  height: 16px;
+}
+.agcs-trace__icon > svg {
+  width: 16px;
+  height: 16px;
+}
+.agcs-trace__title {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.agcs-trace__description {
+  flex: none;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--ink-2);
+}
+.agcs-trace__status {
+  flex: none;
+  margin-left: auto;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--ink-2);
+}
+.agcs-trace__line[data-status="pending"] > .agcs-trace__title {
+  color: var(--ink-3);
+}
+.agcs-trace__line[data-status="error"] > .agcs-trace__status,
+.agcs-trace__line[data-status="error"] > .agcs-trace__icon {
+  color: var(--text-error);
+}
+
+/* La línea que se abre: el botón del disclosure sin hairline; el chevron
+   queda a 16 px del borde y la línea adentro no suma padding. */
+.agcs-trace__trigger.agcs-toggle[data-variant="row"] {
+  border-bottom: 0;
+}
+.agcs-trace__trigger .agcs-trace__line {
+  padding: 0;
+}
+.agcs-trace__content.agcs-disclosure__panel {
+  padding: 0 16px 12px 44px;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--ink-2);
+  overflow-wrap: anywhere;
+}

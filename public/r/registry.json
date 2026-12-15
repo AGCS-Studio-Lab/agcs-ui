@@ -1674,6 +1674,204 @@
       ]
     },
     {
+      "name": "message",
+      "type": "registry:ui",
+      "title": "Message",
+      "description": "Fila de un mensaje con avatar, encabezado, contenido y pie, alineada al inicio o al final.",
+      "registryDependencies": [
+        "@agcs/tokens",
+        "@agcs/utils"
+      ],
+      "docs": "Importa en tu CSS global, después de tokens/colors.css (rutas desde src/app/globals.css): @import \"../agcs-ui/ui/message.css\";",
+      "files": [
+        {
+          "path": "ui/message.jsx",
+          "type": "registry:ui",
+          "target": "~/src/agcs-ui/ui/message.jsx"
+        },
+        {
+          "path": "ui/message.css",
+          "type": "registry:file",
+          "target": "~/src/agcs-ui/ui/message.css"
+        }
+      ]
+    },
+    {
+      "name": "bubble",
+      "type": "registry:ui",
+      "title": "Bubble",
+      "description": "Burbuja de conversación en gris, en tinta o sin fondo, con reacciones y la opción de ser un botón o un enlace.",
+      "dependencies": [
+        "@base-ui/react@1.9.0"
+      ],
+      "registryDependencies": [
+        "@agcs/tokens",
+        "@agcs/utils"
+      ],
+      "docs": "Importa en tu CSS global, después de tokens/colors.css (rutas desde src/app/globals.css): @import \"../agcs-ui/ui/bubble.css\";",
+      "files": [
+        {
+          "path": "ui/bubble.jsx",
+          "type": "registry:ui",
+          "target": "~/src/agcs-ui/ui/bubble.jsx"
+        },
+        {
+          "path": "ui/bubble.css",
+          "type": "registry:file",
+          "target": "~/src/agcs-ui/ui/bubble.css"
+        }
+      ]
+    },
+    {
+      "name": "marker",
+      "type": "registry:ui",
+      "title": "Marker",
+      "description": "Marca de estado o de separación dentro de una conversación, en mono de 12 px.",
+      "dependencies": [
+        "@base-ui/react@1.9.0"
+      ],
+      "registryDependencies": [
+        "@agcs/tokens",
+        "@agcs/utils"
+      ],
+      "docs": "Importa en tu CSS global, después de tokens/colors.css (rutas desde src/app/globals.css): @import \"../agcs-ui/ui/marker.css\";",
+      "files": [
+        {
+          "path": "ui/marker.jsx",
+          "type": "registry:ui",
+          "target": "~/src/agcs-ui/ui/marker.jsx"
+        },
+        {
+          "path": "ui/marker.css",
+          "type": "registry:file",
+          "target": "~/src/agcs-ui/ui/marker.css"
+        }
+      ]
+    },
+    {
+      "name": "message-scroller",
+      "type": "registry:ui",
+      "title": "Message Scroller",
+      "description": "Marco con scroll que sigue los mensajes nuevos solo si la persona está abajo, con un botón de ícono «Ir al final».",
+      "registryDependencies": [
+        "@agcs/button",
+        "@agcs/tokens",
+        "@agcs/utils"
+      ],
+      "docs": "Importa en tu CSS global, después de tokens/colors.css (rutas desde src/app/globals.css): @import \"../agcs-ui/ui/message-scroller.css\";",
+      "files": [
+        {
+          "path": "ui/message-scroller.jsx",
+          "type": "registry:ui",
+          "target": "~/src/agcs-ui/ui/message-scroller.jsx"
+        },
+        {
+          "path": "ui/message-scroller.css",
+          "type": "registry:file",
+          "target": "~/src/agcs-ui/ui/message-scroller.css"
+        }
+      ]
+    },
+    {
+      "name": "attachment",
+      "type": "registry:ui",
+      "title": "Attachment",
+      "description": "Tarjeta de archivo adjunto con su estado escrito, acciones de ícono y un disparador que la abre.",
+      "dependencies": [
+        "@base-ui/react@1.9.0"
+      ],
+      "registryDependencies": [
+        "@agcs/button",
+        "@agcs/tokens",
+        "@agcs/utils"
+      ],
+      "docs": "Importa en tu CSS global, después de tokens/colors.css (rutas desde src/app/globals.css): @import \"../agcs-ui/ui/attachment.css\";",
+      "files": [
+        {
+          "path": "ui/attachment.jsx",
+          "type": "registry:ui",
+          "target": "~/src/agcs-ui/ui/attachment.jsx"
+        },
+        {
+          "path": "ui/attachment.css",
+          "type": "registry:file",
+          "target": "~/src/agcs-ui/ui/attachment.css"
+        }
+      ]
+    },
+    {
+      "name": "code-block",
+      "type": "registry:ui",
+      "title": "Code Block",
+      "description": "Bloque de código con numeración, diff en ins/del/mark y el botón «Copiar».",
+      "registryDependencies": [
+        "@agcs/button",
+        "@agcs/tokens",
+        "@agcs/utils"
+      ],
+      "docs": "Importa en tu CSS global, después de tokens/colors.css (rutas desde src/app/globals.css): @import \"../agcs-ui/ui/code-block.css\";",
+      "files": [
+        {
+          "path": "ui/code-block.jsx",
+          "type": "registry:ui",
+          "target": "~/src/agcs-ui/ui/code-block.jsx"
+        },
+        {
+          "path": "ui/code-block.css",
+          "type": "registry:file",
+          "target": "~/src/agcs-ui/ui/code-block.css"
+        }
+      ]
+    },
+    {
+      "name": "trace",
+      "type": "registry:ui",
+      "title": "Trace",
+      "description": "Registro de los pasos de un agente con el estado escrito y líneas que se abren para ver el detalle.",
+      "registryDependencies": [
+        "@agcs/disclosure",
+        "@agcs/tokens",
+        "@agcs/utils"
+      ],
+      "docs": "Importa en tu CSS global, después de tokens/colors.css (rutas desde src/app/globals.css): @import \"../agcs-ui/ui/trace.css\";",
+      "files": [
+        {
+          "path": "ui/trace.jsx",
+          "type": "registry:ui",
+          "target": "~/src/agcs-ui/ui/trace.jsx"
+        },
+        {
+          "path": "ui/trace.css",
+          "type": "registry:file",
+          "target": "~/src/agcs-ui/ui/trace.css"
+        }
+      ]
+    },
+    {
+      "name": "questionnaire",
+      "type": "registry:ui",
+      "title": "Questionnaire",
+      "description": "Formulario de una pregunta a la vez, con elección única, varias o texto libre, preguntas que se pueden omitir y validación de las obligatorias.",
+      "registryDependencies": [
+        "@agcs/button",
+        "@agcs/tokens",
+        "@agcs/utils"
+      ],
+      "docs": "Importa en tu CSS global, después de tokens/colors.css (rutas desde src/app/globals.css): @import \"../agcs-ui/ui/questionnaire.css\";",
+      "files": [
+        {
+          "path": "ui/questionnaire.jsx",
+          "type": "registry:ui",
+          "target": "~/src/agcs-ui/ui/questionnaire.jsx"
+        },
+        {
+          "path": "ui/questionnaire.css",
+          "type": "registry:file",
+          "target": "~/src/agcs-ui/ui/questionnaire.css"
+        }
+      ]
+    },
+    {
       "name": "all",
       "type": "registry:item",
       "title": "Toda la librería",
@@ -1683,12 +1881,14 @@
         "@agcs/alert",
         "@agcs/alert-dialog",
         "@agcs/aspect-ratio",
+        "@agcs/attachment",
         "@agcs/avatar",
         "@agcs/badge",
         "@agcs/bpmn",
         "@agcs/brand-footer",
         "@agcs/brand-icon",
         "@agcs/breadcrumb",
+        "@agcs/bubble",
         "@agcs/button",
         "@agcs/button-group",
         "@agcs/calendar",
@@ -1698,6 +1898,7 @@
         "@agcs/checkbox",
         "@agcs/checks",
         "@agcs/chevron",
+        "@agcs/code-block",
         "@agcs/collapsible",
         "@agcs/command",
         "@agcs/context-menu",
@@ -1718,7 +1919,10 @@
         "@agcs/lab-stamp",
         "@agcs/label",
         "@agcs/link",
+        "@agcs/marker",
         "@agcs/menubar",
+        "@agcs/message",
+        "@agcs/message-scroller",
         "@agcs/native-select",
         "@agcs/navigation-menu",
         "@agcs/open",
@@ -1727,6 +1931,7 @@
         "@agcs/popover",
         "@agcs/popup-menu",
         "@agcs/progress",
+        "@agcs/questionnaire",
         "@agcs/radio-group",
         "@agcs/resizable",
         "@agcs/scroll-area",
@@ -1747,6 +1952,7 @@
         "@agcs/toggle-group",
         "@agcs/tokens",
         "@agcs/tooltip",
+        "@agcs/trace",
         "@agcs/typography",
         "@agcs/utils"
       ],

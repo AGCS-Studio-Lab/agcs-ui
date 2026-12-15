@@ -1,0 +1,44 @@
+/* AGCS UI — Message Scroller v0.1. Importa después de tokens/colors.css y
+   ui/button.css. Llena a su padre. El botón «Ir al final» flota abajo a la
+   derecha, con el aspecto del botón de ícono. Sin lime, radio 0, sin
+   sombra. */
+.agcs-message-scroller {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  height: 100%;
+  color: var(--ink);
+}
+.agcs-message-scroller__viewport {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.agcs-message-scroller__viewport:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: -2px;
+}
+.agcs-message-scroller__content {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 16px;
+}
+.agcs-message-scroller__item {
+  min-width: 0;
+}
+.agcs-message-scroller__button.agcs-button {
+  position: absolute;
+  right: 16px;
+  bottom: 16px;
+  z-index: 1;
+}
+.agcs-message-scroller__button[data-direction="start"].agcs-button {
+  top: 16px;
+  bottom: auto;
+}
+.agcs-message-scroller__button[hidden] {
+  display: none;
+}

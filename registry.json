@@ -1184,6 +1184,146 @@
       ]
     },
     {
+      "name": "message",
+      "type": "registry:ui",
+      "title": "Message",
+      "description": "Fila de un mensaje con avatar, encabezado, contenido y pie, alineada al inicio o al final.",
+      "files": [
+        {
+          "path": "ui/message.jsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "ui/message.css",
+          "type": "registry:file"
+        }
+      ]
+    },
+    {
+      "name": "bubble",
+      "type": "registry:ui",
+      "title": "Bubble",
+      "description": "Burbuja de conversación en gris, en tinta o sin fondo, con reacciones y la opción de ser un botón o un enlace.",
+      "files": [
+        {
+          "path": "ui/bubble.jsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "ui/bubble.css",
+          "type": "registry:file"
+        }
+      ]
+    },
+    {
+      "name": "marker",
+      "type": "registry:ui",
+      "title": "Marker",
+      "description": "Marca de estado o de separación dentro de una conversación, en mono de 12 px.",
+      "files": [
+        {
+          "path": "ui/marker.jsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "ui/marker.css",
+          "type": "registry:file"
+        }
+      ]
+    },
+    {
+      "name": "message-scroller",
+      "type": "registry:ui",
+      "title": "Message Scroller",
+      "description": "Marco con scroll que sigue los mensajes nuevos solo si la persona está abajo, con un botón de ícono «Ir al final».",
+      "registryDependencies": [
+        "@agcs/button"
+      ],
+      "files": [
+        {
+          "path": "ui/message-scroller.jsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "ui/message-scroller.css",
+          "type": "registry:file"
+        }
+      ]
+    },
+    {
+      "name": "attachment",
+      "type": "registry:ui",
+      "title": "Attachment",
+      "description": "Tarjeta de archivo adjunto con su estado escrito, acciones de ícono y un disparador que la abre.",
+      "registryDependencies": [
+        "@agcs/button"
+      ],
+      "files": [
+        {
+          "path": "ui/attachment.jsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "ui/attachment.css",
+          "type": "registry:file"
+        }
+      ]
+    },
+    {
+      "name": "code-block",
+      "type": "registry:ui",
+      "title": "Code Block",
+      "description": "Bloque de código con numeración, diff en ins/del/mark y el botón «Copiar».",
+      "registryDependencies": [
+        "@agcs/button"
+      ],
+      "files": [
+        {
+          "path": "ui/code-block.jsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "ui/code-block.css",
+          "type": "registry:file"
+        }
+      ]
+    },
+    {
+      "name": "trace",
+      "type": "registry:ui",
+      "title": "Trace",
+      "description": "Registro de los pasos de un agente con el estado escrito y líneas que se abren para ver el detalle.",
+      "files": [
+        {
+          "path": "ui/trace.jsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "ui/trace.css",
+          "type": "registry:file"
+        }
+      ]
+    },
+    {
+      "name": "questionnaire",
+      "type": "registry:ui",
+      "title": "Questionnaire",
+      "description": "Formulario de una pregunta a la vez, con elección única, varias o texto libre, preguntas que se pueden omitir y validación de las obligatorias.",
+      "registryDependencies": [
+        "@agcs/button"
+      ],
+      "files": [
+        {
+          "path": "ui/questionnaire.jsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "ui/questionnaire.css",
+          "type": "registry:file"
+        }
+      ]
+    },
+    {
       "name": "all",
       "type": "registry:item",
       "title": "Toda la librería",

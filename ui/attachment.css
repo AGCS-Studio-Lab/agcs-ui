@@ -1,0 +1,158 @@
+/* AGCS UI — Attachment v0.1. Importa después de tokens/colors.css y
+   ui/button.css. Tarjeta con hairline: ícono o imagen, nombre, tipo y
+   tamaño, y sus acciones de 44 × 44. Error: borde en --text-error y el
+   motivo escrito. Subiendo: sin brillos ni animación. Abrir (trigger):
+   borde de tinta en hover y contorno con el foco. Radio 0, sin sombra,
+   sin lime. */
+.agcs-attachment {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  box-sizing: border-box;
+  min-width: 0;
+  max-width: 100%;
+  padding: 8px 4px 8px 8px;
+  color: var(--ink);
+  background: var(--surface);
+  border: 1px solid var(--rule);
+  border-radius: 0;
+  box-shadow: none;
+}
+.agcs-attachment[data-orientation="vertical"] {
+  flex-direction: column;
+  align-items: stretch;
+  width: 200px;
+  padding: 8px;
+}
+.agcs-attachment[data-state="error"] {
+  border-color: var(--text-error);
+}
+
+.agcs-attachment__media {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  overflow: hidden;
+  color: var(--ink-2);
+  background: var(--surface-2);
+  border: 1px solid var(--rule);
+}
+.agcs-attachment[data-size="sm"] .agcs-attachment__media {
+  width: 32px;
+  height: 32px;
+}
+.agcs-attachment__media > svg {
+  width: 20px;
+  height: 20px;
+}
+.agcs-attachment__media[data-variant="image"] {
+  padding: 0;
+}
+.agcs-attachment__media > img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.agcs-attachment[data-orientation="vertical"] .agcs-attachment__media {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 4 / 3;
+}
+.agcs-attachment[data-orientation="vertical"] .agcs-attachment__media > svg {
+  width: 32px;
+  height: 32px;
+}
+
+.agcs-attachment__content {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+.agcs-attachment__title {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.agcs-attachment__description {
+  overflow: hidden;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  line-height: 1.4;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--ink-2);
+}
+.agcs-attachment[data-state="error"] .agcs-attachment__description {
+  color: var(--text-error);
+  white-space: normal;
+}
+.agcs-attachment[aria-busy="true"] .agcs-attachment__media {
+  opacity: 0.4;
+}
+
+/* Las acciones quedan sobre el trigger, que cubre la tarjeta. */
+.agcs-attachment__actions {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex: none;
+  align-items: center;
+}
+.agcs-attachment[data-orientation="vertical"] .agcs-attachment__actions {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+}
+.agcs-attachment[data-orientation="vertical"] .agcs-attachment__action.agcs-button {
+  background: var(--surface);
+}
+
+.agcs-attachment__trigger {
+  position: absolute;
+  inset: 0;
+  padding: 0;
+  margin: 0;
+  font: inherit;
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  cursor: pointer;
+}
+.agcs-attachment__trigger:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+}
+.agcs-attachment:has(> .agcs-attachment__trigger:focus-visible) {
+  border-color: var(--ink);
+}
+
+.agcs-attachment-group {
+  display: flex;
+  gap: 8px;
+  max-width: 100%;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory;
+}
+.agcs-attachment-group > .agcs-attachment {
+  flex: none;
+  max-width: 280px;
+  scroll-snap-align: start;
+}
+.agcs-attachment-group:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .agcs-attachment:has(> .agcs-attachment__trigger:hover) {
+    border-color: var(--ink);
+  }
+}
