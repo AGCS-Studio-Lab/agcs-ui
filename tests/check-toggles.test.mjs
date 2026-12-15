@@ -45,6 +45,25 @@ const x = <details><select aria-expanded={true} /></details>;` });
     assert.equal(scan(`const props = { "aria-expanded": open }`, "a.jsx")[0].rule, "aria-expanded");
     assert.deepEqual(scan(`<script>// <select>\n/* aria-expanded=true */\nimport { Check } from 'lucide-react';</script>\n<!-- <details> -->`, "a.html"), []);
   });
+  it("marks the AGCS exception components by alias, relative path and extension, and not the allowed primitives", () => {
+    for (const name of ["dialog", "sheet", "drawer", "popover", "hover-card", "context-menu", "menubar", "navigation-menu", "command", "toast", "native-select"]) {
+      assert.deepEqual(scan(`import { X } from "@/agcs-ui/ui/${name}";`, "src/a.jsx").map(({ rule }) => rule), ["agcs-exception"], name);
+      assert.deepEqual(scan(`import { X } from "@agcs-ui/ui/${name}.jsx";`, "src/a.jsx").map(({ rule }) => rule), ["agcs-exception"], name);
+      assert.deepEqual(scan(`const m = import("../agcs-ui/ui/${name}.jsx");`, "src/pages/a.jsx").map(({ rule }) => rule), ["agcs-exception"], name);
+    }
+    for (const name of ["select", "disclosure", "alert-dialog", "tooltip", "checkbox", "dialog-footer", "sidebar"])
+      assert.deepEqual(scan(`import { X } from "@/agcs-ui/ui/${name}";`, "src/a.jsx"), [], name);
+    assert.deepEqual(scan(`import { Dialog } from "./dialog";`, "src/a.jsx"), []);
+  });
+  it("explains the exception rule and accepts it in allow", () => {
+    const f = fixture({ "src/a.jsx": `import { Dialog } from "@/agcs-ui/ui/dialog";\n` });
+    try {
+      const result = f.run(); assert.equal(result.status, 1);
+      assert.match(result.stderr, /src\/a.jsx:1 agcs-exception: componente de excepción de agcs-ui; úsalo solo con una entrada en allow y su motivo/);
+      writeFileSync(join(f.dir, "agcs-toggles.json"), JSON.stringify({ allow: [{ path: "src/a.jsx", rule: "agcs-exception", reason: "Confirmación aprobada por Max" }] }));
+      assert.equal(f.run().status, 0);
+    } finally { f.close(); }
+  });
   it("resolves legacy controls through relative specifiers without flagging the AGCS primitive or unrelated modules", () => {
     const source = [
       'import { Select } from "../ui/select";',

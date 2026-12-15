@@ -132,7 +132,7 @@ export function build() {
 
     const docs = [];
     const css = (item.files ?? []).filter((file) => /^ui\/[^/]+\.css$/.test(file.path));
-    if (css.length) docs.push(`Importa en tu CSS global, después de tokens/colors.css: ${css.map((file) => `@import "<ruta a src>/agcs-ui/${file.path}";`).join(" ")}`);
+    if (css.length) docs.push(`Importa en tu CSS global, después de tokens/colors.css (rutas desde src/app/globals.css): ${css.map((file) => `@import "../agcs-ui/${file.path}";`).join(" ")}`);
     if (item.meta?.exception) docs.push(`Excepción a las reglas de AGCS: ${item.meta.exception} Usarlo en una app pide una entrada en «allow» de agcs-toggles.json (regla agcs-exception) con su motivo.`);
     if (item.docs) docs.push(item.docs);
 

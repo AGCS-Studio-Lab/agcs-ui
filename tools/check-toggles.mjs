@@ -9,7 +9,15 @@ const defaults = ["**/node_modules/**", "**/agcs-ui/**", "**/*.{test,spec}.{js,j
   "**/{test,tests,__tests__,spec,specs,__mocks__}/**"];
 const extensions = /\.(?:js|jsx|ts|tsx|mjs|cjs|html)$/;
 const ruleIds = ["aria-expanded", "details-element", "native-select", "radix-toggle-import",
-  "shadcn-toggle-import", "cmdk-import", "lucide-chevron"];
+  "shadcn-toggle-import", "cmdk-import", "lucide-chevron", "agcs-exception"];
+// Componentes de agcs-ui que existen para cubrir el catálogo de shadcn pero
+// van contra las reglas (popups y modales para contenido, select nativo).
+// Usarlos pide una entrada en allow con su motivo (decisión de Max, 15.12.2026).
+const agcsExceptions = /(?:^|[/@])agcs-ui\/ui\/(?:dialog|sheet|drawer|popover|hover-card|context-menu|menubar|navigation-menu|command|toast|native-select)(?:\.[cm]?[jt]sx?)?$/;
+const ruleHints = {
+  "agcs-exception": "componente de excepción de agcs-ui; úsalo solo con una entrada en allow y su motivo",
+};
+const defaultHint = "usa Select, Disclosure o Menu de agcs-ui";
 const radixControls = /^@radix-ui\/react-(?:select|popover|dropdown-menu|accordion|collapsible|navigation-menu|menubar|context-menu|hover-card|toggle|toggle-group)(?:\/|$)/;
 const legacyControls = /(?:^|\/)components\/ui\/(?:select|popover|dropdown-menu|accordion|collapsible|command|combobox|toggle|toggle-group)(?:\.[cm]?[jt]sx?)?$/;
 const chevronExport = /Chevron/;
@@ -1151,6 +1159,7 @@ export function scan(source, path, moduleMode = /\.(?:js|jsx|tsx)$/.test(path) &
     if (radixControls.test(module)) add("radix-toggle-import", match.index);
     if (legacyControls.test(componentPath)) add("shadcn-toggle-import", match.index);
     if (/^cmdk(?:\/|$)/.test(module)) add("cmdk-import", match.index);
+    if (agcsExceptions.test(module) || agcsExceptions.test(componentPath)) add("agcs-exception", match.index);
     if (module !== "lucide-react" || !declaration || /^(?:import|export)\s+type\b/.test(declaration[0])) continue;
     const names = /\{([^}]*)\}/.exec(declaration[0])?.[1] ?? "";
     const exports = names.split(",").map((name) => /^[\w$]+/.exec(name.trim())?.[0] ?? "");
@@ -1254,7 +1263,7 @@ export function run(args = process.argv.slice(2), cwd = process.cwd()) {
     const matches = entries.filter((entry) => entry.rule === finding.rule && entry.pattern.test(finding.path));
     for (const entry of matches) entry.used = true;
     if (matches.length) continue;
-    console.error(`${finding.path}:${finding.line} ${finding.rule}: usa Select, Disclosure o Menu de agcs-ui`);
+    console.error(`${finding.path}:${finding.line} ${finding.rule}: ${ruleHints[finding.rule] ?? defaultHint}`);
     failed = true;
   }
   for (const entry of entries.filter((entry) => !entry.used)) {

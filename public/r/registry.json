@@ -110,7 +110,7 @@
       "registryDependencies": [
         "@agcs/tokens"
       ],
-      "docs": "Importa en tu CSS global, después de tokens/colors.css: @import \"<ruta a src>/agcs-ui/ui/button.css\";",
+      "docs": "Importa en tu CSS global, después de tokens/colors.css (rutas desde src/app/globals.css): @import \"../agcs-ui/ui/button.css\";",
       "files": [
         {
           "path": "ui/button.css",
@@ -127,7 +127,7 @@
       "registryDependencies": [
         "@agcs/tokens"
       ],
-      "docs": "Importa en tu CSS global, después de tokens/colors.css: @import \"<ruta a src>/agcs-ui/ui/link.css\";",
+      "docs": "Importa en tu CSS global, después de tokens/colors.css (rutas desde src/app/globals.css): @import \"../agcs-ui/ui/link.css\";",
       "files": [
         {
           "path": "ui/link.css",
@@ -144,7 +144,7 @@
       "registryDependencies": [
         "@agcs/tokens"
       ],
-      "docs": "Importa en tu CSS global, después de tokens/colors.css: @import \"<ruta a src>/agcs-ui/ui/open.css\";",
+      "docs": "Importa en tu CSS global, después de tokens/colors.css (rutas desde src/app/globals.css): @import \"../agcs-ui/ui/open.css\";",
       "files": [
         {
           "path": "ui/open.css",
@@ -161,7 +161,7 @@
       "registryDependencies": [
         "@agcs/tokens"
       ],
-      "docs": "Importa en tu CSS global, después de tokens/colors.css: @import \"<ruta a src>/agcs-ui/ui/segmented.css\";",
+      "docs": "Importa en tu CSS global, después de tokens/colors.css (rutas desde src/app/globals.css): @import \"../agcs-ui/ui/segmented.css\";",
       "files": [
         {
           "path": "ui/segmented.css",
@@ -178,7 +178,7 @@
       "registryDependencies": [
         "@agcs/tokens"
       ],
-      "docs": "Importa en tu CSS global, después de tokens/colors.css: @import \"<ruta a src>/agcs-ui/ui/switch.css\";",
+      "docs": "Importa en tu CSS global, después de tokens/colors.css (rutas desde src/app/globals.css): @import \"../agcs-ui/ui/switch.css\";",
       "files": [
         {
           "path": "ui/switch.jsx",
@@ -200,7 +200,7 @@
       "registryDependencies": [
         "@agcs/tokens"
       ],
-      "docs": "Importa en tu CSS global, después de tokens/colors.css: @import \"<ruta a src>/agcs-ui/ui/disclosure.css\";",
+      "docs": "Importa en tu CSS global, después de tokens/colors.css (rutas desde src/app/globals.css): @import \"../agcs-ui/ui/disclosure.css\";",
       "files": [
         {
           "path": "ui/disclosure.jsx",
@@ -223,7 +223,7 @@
         "@agcs/disclosure",
         "@agcs/tokens"
       ],
-      "docs": "Importa en tu CSS global, después de tokens/colors.css: @import \"<ruta a src>/agcs-ui/ui/select.css\";",
+      "docs": "Importa en tu CSS global, después de tokens/colors.css (rutas desde src/app/globals.css): @import \"../agcs-ui/ui/select.css\";",
       "files": [
         {
           "path": "ui/select.jsx",
@@ -245,7 +245,7 @@
       "registryDependencies": [
         "@agcs/tokens"
       ],
-      "docs": "Importa en tu CSS global, después de tokens/colors.css: @import \"<ruta a src>/agcs-ui/ui/date-field.css\";",
+      "docs": "Importa en tu CSS global, después de tokens/colors.css (rutas desde src/app/globals.css): @import \"../agcs-ui/ui/date-field.css\";",
       "files": [
         {
           "path": "ui/date-field.jsx",
@@ -350,7 +350,7 @@
         "@agcs/tokens",
         "@agcs/utils"
       ],
-      "docs": "Importa en tu CSS global, después de tokens/colors.css: @import \"<ruta a src>/agcs-ui/ui/checkbox.css\";",
+      "docs": "Importa en tu CSS global, después de tokens/colors.css (rutas desde src/app/globals.css): @import \"../agcs-ui/ui/checkbox.css\";",
       "files": [
         {
           "path": "ui/checkbox.jsx",
@@ -377,7 +377,7 @@
         "@agcs/tokens",
         "@agcs/utils"
       ],
-      "docs": "Importa en tu CSS global, después de tokens/colors.css: @import \"<ruta a src>/agcs-ui/ui/dialog.css\";\n\nExcepción a las reglas de AGCS: las apps no abren modales para contenido (ux-rules.md §6). Usarlo en una app pide una entrada en «allow» de agcs-toggles.json (regla agcs-exception) con su motivo.",
+      "docs": "Importa en tu CSS global, después de tokens/colors.css (rutas desde src/app/globals.css): @import \"../agcs-ui/ui/dialog.css\";\n\nExcepción a las reglas de AGCS: las apps no abren modales para contenido (ux-rules.md §6). Usarlo en una app pide una entrada en «allow» de agcs-toggles.json (regla agcs-exception) con su motivo.",
       "meta": {
         "exception": "las apps no abren modales para contenido (ux-rules.md §6)."
       },
@@ -420,7 +420,7 @@
         "@agcs/tokens",
         "@agcs/utils"
       ],
-      "docs": "Importa en tu CSS global, después de tokens/colors.css: @import \"<ruta a src>/agcs-ui/ui/index.css\";",
+      "docs": "Importa en tu CSS global, después de tokens/colors.css (rutas desde src/app/globals.css): @import \"../agcs-ui/ui/index.css\";",
       "files": [
         {
           "path": "ui/index.css",

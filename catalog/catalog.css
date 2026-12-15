@@ -1,0 +1,71 @@
+/* Catálogo de AGCS UI: el marco de la página. Los componentes traen su CSS. */
+@import "../tokens/fonts.css";
+@import "../tokens/colors.css";
+@import "../tokens/grid.css";
+@import "../ui/index.css";
+
+html, body { margin: 0; padding: 0; }
+body {
+  font-family: var(--font-mono);
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--ink);
+  background: var(--surface);
+  -webkit-font-smoothing: antialiased;
+}
+*, *::before, *::after { box-sizing: border-box; }
+
+.catalog { display: grid; grid-template-columns: 240px minmax(0, 1fr); min-height: 100vh; }
+.catalog__nav {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  overflow: auto;
+  padding: 24px 0;
+  border-right: 1px solid var(--rule);
+}
+.catalog__brand { padding: 0 16px 16px; }
+.catalog__brand h1 { margin: 0; font-family: var(--font-title); font-size: 20px; font-weight: 700; line-height: 1.2; }
+.catalog__brand p { margin: 4px 0 0; color: var(--ink-3); font-size: 12px; }
+.catalog__nav ol { margin: 0; padding: 0; list-style: none; }
+.catalog__nav a {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 32px;
+  padding: 0 16px;
+  color: var(--ink);
+  text-decoration: none;
+}
+.catalog__nav a:hover, .catalog__nav a:focus-visible { color: var(--surface); background: var(--ink); outline: none; }
+.catalog__nav small { color: inherit; opacity: 0.6; font-size: 10px; text-transform: uppercase; letter-spacing: 0.08em; }
+.catalog__main { min-width: 0; padding: 32px 40px 96px; }
+.catalog__bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 32px; }
+.catalog__intro { max-width: 72ch; color: var(--ink-2); }
+.catalog__intro code, .catalog__install code { font-family: var(--font-mono); background: var(--surface-2); padding: 2px 6px; border: 1px solid var(--rule); }
+
+.catalog__item { padding: 32px 0; border-top: 1px solid var(--rule); scroll-margin-top: 16px; }
+.catalog__head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 12px; }
+.catalog__head h2 { margin: 0; font-family: var(--font-title); font-size: 24px; font-weight: 700; line-height: 1.2; }
+.catalog__tag { font-size: 10px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-2); border: 1px solid var(--rule); padding: 2px 6px; }
+.catalog__tag--exception { color: var(--state-warn-ink); background: var(--state-warn-bg); border-color: var(--state-warn-bg); }
+.catalog__desc { margin: 8px 0 0; max-width: 72ch; color: var(--ink-2); }
+.catalog__install { margin: 8px 0 16px; font-size: 12px; color: var(--ink-3); }
+.catalog__demo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 24px;
+  padding: 24px;
+  border: 1px solid var(--rule);
+  background: var(--surface);
+}
+.catalog__demo--column { flex-direction: column; align-items: stretch; }
+.catalog__note { margin: 8px 0 0; color: var(--ink-3); font-size: 12px; max-width: 72ch; }
+
+@media (max-width: 800px) {
+  .catalog { grid-template-columns: 1fr; }
+  .catalog__nav { position: static; height: auto; max-height: 40vh; border-right: 0; border-bottom: 1px solid var(--rule); }
+  .catalog__main { padding: 24px 16px 64px; }
+}

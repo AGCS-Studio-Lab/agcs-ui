@@ -25,5 +25,5 @@
       "target": "~/src/agcs-ui/ui/checkbox.css"
     }
   ],
-  "docs": "Importa en tu CSS global, después de tokens/colors.css: @import \"<ruta a src>/agcs-ui/ui/checkbox.css\";"
+  "docs": "Importa en tu CSS global, después de tokens/colors.css (rutas desde src/app/globals.css): @import \"../agcs-ui/ui/checkbox.css\";"
 }
