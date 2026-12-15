@@ -88,7 +88,8 @@ async function compile(version, modules) {
     format: "esm",
     platform: "browser",
     jsx: "automatic",
-    alias: version.alias,
+    // Chevron, BrandFooter, BrandIcon y LabStamp importan `cn` de la app.
+    alias: { "@/lib/utils": join(root, "catalog/shims/lib-utils.js"), ...version.alias },
     define: { "process.env.NODE_ENV": '"development"' },
     logLevel: "silent",
   });

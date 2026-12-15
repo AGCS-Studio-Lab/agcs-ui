@@ -163,7 +163,7 @@
       "name": "disclosure",
       "type": "registry:ui",
       "title": "Disclosure y Menu",
-      "description": "Disclosure en el flujo de la página y Menu anclado para enlaces y acciones de cuenta. Cubre Accordion, Collapsible y Dropdown Menu de shadcn.",
+      "description": "Disclosure en el flujo de la página y Menu anclado para enlaces y acciones de cuenta. Cubre Dropdown Menu de shadcn; Collapsible y Trace se arman sobre Disclosure.",
       "files": [
         {
           "path": "ui/disclosure.jsx",
@@ -179,7 +179,7 @@
       "name": "select",
       "type": "registry:ui",
       "title": "Select",
-      "description": "Campo de elección con búsqueda, creación, texto libre y selección múltiple. Cubre Select, Combobox y Native Select de shadcn.",
+      "description": "Campo de elección con búsqueda, creación, texto libre y selección múltiple. Cubre Select y Combobox de shadcn.",
       "files": [
         {
           "path": "ui/select.jsx",

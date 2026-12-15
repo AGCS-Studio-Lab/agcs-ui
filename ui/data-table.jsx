@@ -40,7 +40,7 @@ import { cx } from "./utils.js";
 
 /** @typedef {{ key: string, direction: "asc" | "desc" } | null} DataTableSorting */
 
-const NUMBER = new Intl.NumberFormat("es");
+const NUMBER = new Intl.NumberFormat("es", { useGrouping: "always" });
 const COLLATOR = new Intl.Collator("es", { numeric: true, sensitivity: "base" });
 
 function useControllable(value, defaultValue, onChange) {

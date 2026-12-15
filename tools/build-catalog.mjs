@@ -25,6 +25,8 @@ const [js, css] = await Promise.all([
     minify: true,
     define: { "process.env.NODE_ENV": '"production"' },
     loader: { ".json": "json" },
+    // Chevron, BrandFooter, BrandIcon y LabStamp importan `cn` de la app.
+    alias: { "@/lib/utils": join(root, "catalog/shims/lib-utils.js") },
     logLevel: "warning",
   }),
   build({

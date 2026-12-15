@@ -112,7 +112,7 @@ export function formatFileSize(bytes) {
     unit += 1;
   }
   const digits = unit === 0 || value >= 10 ? 0 : 1;
-  return `${value.toLocaleString("es", { maximumFractionDigits: digits, minimumFractionDigits: digits })} ${units[unit]}`;
+  return `${value.toLocaleString("es", { maximumFractionDigits: digits, minimumFractionDigits: digits, useGrouping: "always" })} ${units[unit]}`;
 }
 
 function RemoveIcon() {

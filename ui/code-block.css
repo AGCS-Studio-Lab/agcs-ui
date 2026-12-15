@@ -104,7 +104,6 @@
 }
 .agcs-code-block__line[data-variant="removed"] {
   color: var(--ink-2);
-  text-decoration: line-through;
 }
 .agcs-code-block__sign {
   display: inline-block;
@@ -112,6 +111,11 @@
   color: var(--ink);
   text-decoration: none;
   user-select: none;
+}
+/* En un diff, las líneas sin signo le dejan su lugar: el código queda
+   alineado. */
+.agcs-code-block__content:has(.agcs-code-block__sign) > code > .agcs-code-block__line:not(:has(> .agcs-code-block__sign)) {
+  text-indent: 2ch;
 }
 
 /* Números de línea: no se copian ni se leen. */
@@ -124,6 +128,11 @@
   text-decoration: none;
   content: counter(agcs-line);
   user-select: none;
+}
+.agcs-code-block__content[data-line-numbers]:has(.agcs-code-block__sign) > code > .agcs-code-block__line:not(:has(> .agcs-code-block__sign))::before {
+  margin-left: -2ch;
+  margin-right: 4ch;
+  text-indent: 0;
 }
 
 .agcs-code-block__footer {

@@ -11,13 +11,13 @@
   "files": [
     {
       "path": "ui/skeleton.jsx",
-      "content": "// Copiado de AGCS-Studio-Lab/agcs-ui (ui/skeleton.jsx) por el registro @agcs, v0.6.0. No editar aquí: el cambio va en agcs-ui.\n// AGCS UI — Skeleton v0.1. El estado de carga por defecto: un bloque gris\n// (--grid) con la forma de lo que viene. Sin animación: ni shimmer ni pulso\n// (ux-rules.md §4). Es decorativo; el contenedor que carga lleva\n// aria-busy=\"true\". Importa ui/skeleton.css después de tokens/colors.css.\nimport { cx } from \"./utils.js\";\n\n/** @param {import(\"react\").HTMLAttributes<HTMLDivElement>} props */\nexport function Skeleton({ className, ...props }) {\n  return <div aria-hidden=\"true\" {...props} className={cx(\"agcs-skeleton\", className)} />;\n}\n",
+      "content": "// Copiado de AGCS-Studio-Lab/agcs-ui (ui/skeleton.jsx) por el registro @agcs, v0.14.0. No editar aquí: el cambio va en agcs-ui.\n// AGCS UI — Skeleton v0.1. El estado de carga por defecto: un bloque gris\n// (--grid) con la forma de lo que viene. Sin animación: ni shimmer ni pulso\n// (ux-rules.md §4). Es decorativo; el contenedor que carga lleva\n// aria-busy=\"true\". Importa ui/skeleton.css después de tokens/colors.css.\nimport { cx } from \"./utils.js\";\n\n/** @param {import(\"react\").HTMLAttributes<HTMLDivElement>} props */\nexport function Skeleton({ className, ...props }) {\n  return <div aria-hidden=\"true\" {...props} className={cx(\"agcs-skeleton\", className)} />;\n}\n",
       "type": "registry:ui",
       "target": "~/src/agcs-ui/ui/skeleton.jsx"
     },
     {
       "path": "ui/skeleton.css",
-      "content": "/* Copiado de AGCS-Studio-Lab/agcs-ui (ui/skeleton.css) por el registro @agcs, v0.6.0. No editar aquí: el cambio va en agcs-ui. */\n/* AGCS UI — Skeleton v0.1. Importa después de tokens/colors.css.\n   Bloque en --grid, radio 0, sin animación (ux-rules.md §4). El tamaño lo da\n   la app; por defecto, una línea de texto. */\n.agcs-skeleton {\n  display: block;\n  min-height: 1em;\n  background: var(--grid);\n  border-radius: 0;\n}\n",
+      "content": "/* Copiado de AGCS-Studio-Lab/agcs-ui (ui/skeleton.css) por el registro @agcs, v0.14.0. No editar aquí: el cambio va en agcs-ui. */\n/* AGCS UI — Skeleton v0.1. Importa después de tokens/colors.css.\n   Bloque en --grid, radio 0, sin animación (ux-rules.md §4). El tamaño lo da\n   la app; por defecto, una línea de texto. */\n.agcs-skeleton {\n  display: block;\n  min-height: 1em;\n  background: var(--grid);\n  border-radius: 0;\n}\n",
       "type": "registry:file",
       "target": "~/src/agcs-ui/ui/skeleton.css"
     }

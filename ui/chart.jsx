@@ -108,7 +108,7 @@ export const ChartTooltip = Tooltip;
 /** La Legend de Recharts; su contenido va con content={<ChartLegendContent />}. */
 export const ChartLegend = Legend;
 
-const NUMBER = new Intl.NumberFormat("es");
+const NUMBER = new Intl.NumberFormat("es", { useGrouping: "always" });
 
 function formatValue(value) {
   return typeof value === "number" ? NUMBER.format(value) : value;

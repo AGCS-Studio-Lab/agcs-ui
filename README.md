@@ -29,15 +29,20 @@ y reglas de UX. Donde algo de aquí choque con la marca, se corrige aquí.
 | `src/color-math.js` | Distancia entre colores, simulación de daltonismo, contraste WCAG y APCA. |
 | `tools/check-palette.mjs` | Prueba toda la paleta. Ningún color cambia sin pasarla. |
 | `tools/check-motion.mjs` | Marca hover, transición y duración hechos a mano fuera de los componentes. Cada app lo copia para su CI. |
-| `tests/` | Pruebas del menú y el disclosure con React 18 y 19, de las reglas de `ui/disclosure.css` y `ui/link.css`, del interruptor y el selector de vista (`ui/switch.css`, `ui/segmented.css`), de la fila que abre algo (`ui/open.css`), de los botones (`ui/button.css`), y del tema BPMN (`ui/bpmn/`) (`npm test`). |
+| `tests/` | Pruebas de cada componente de `ui/` con React 18 y 19, de las reglas de su CSS (`ui-css-rules.test.mjs`), del registro y del catálogo, del tema BPMN (`ui/bpmn/`) y de los checkers (`npm test`). |
 | `.github/workflows/pruebas.yml` | Corre `npm test` y `npm run check` en cada PR a `main` y en cada push a `main`. |
+| `registry.json` | El registro `@agcs` para el CLI de shadcn: un ítem por componente, con sus archivos y, en las excepciones, el motivo. |
+| `public/r/` | El registro armado: un JSON por ítem con los archivos adentro. Lo genera `npm run registry`; no se edita a mano. |
+| `tools/build-registry.mjs` | Arma `public/r/` y `ui/index.css` desde `registry.json`, con las dependencias que lee de los imports. |
+| `catalog/` | El catálogo: una muestra viva por componente, en claro y oscuro. `npm run catalog` lo arma en `catalog/dist/index.html`. |
+| `docs/libreria.md` | Cómo instalar la librería en una app, las excepciones y cómo sumar un componente. |
 | `docs/color.md` | Las reglas de color y las decisiones del 24 de septiembre de 2026. |
 | `docs/grid.md` | Dónde va el grid en una app y las condiciones para ponerlo detrás de un gráfico. |
 | `ux-rules.md` | Reglas de UX y accesibilidad para apps. |
 | `SKILL.md` | Instrucciones para agentes: reglas duras y archivos clave. |
 | `preview/` | Tarjetas del panel del design system en Claude Design. |
 | `fonts/` | Las cinco caras que usan las apps, copiadas de agcs-design-system. |
-| `ui/` | Primitivos de marca para copiar en cada app: chevron, footer, stamp de Lab, ícono, el menú y disclosure (`disclosure.jsx` con `disclosure.css`), Select (`select.jsx` con `select.css`), el campo de fecha (`date-field.jsx` con `date-field.css`), el interruptor (`switch.jsx` con `switch.css`), el selector de vista (`segmented.css`), la fila o tarjeta que abre algo (`open.css`), los botones (`button.css`), los enlaces (`link.css`) y el tema BPMN (`bpmn/`). |
+| `ui/` | La librería de componentes: el catálogo de shadcn/ui con la marca, sobre Base UI y CSS plano, más los primitivos de marca: chevron, footer, stamp de Lab, ícono, el menú y disclosure (`disclosure.jsx` con `disclosure.css`), Select (`select.jsx` con `select.css`), el campo de fecha (`date-field.jsx` con `date-field.css`), el interruptor (`switch.jsx` con `switch.css`), el selector de vista (`segmented.css`), la fila o tarjeta que abre algo (`open.css`), los botones (`button.css`), los enlaces (`link.css`) y el tema BPMN (`bpmn/`). |
 | `reference/paleta-dashboards.html` | La página con la que se decidió la paleta: dashboard de muestra, simulación de daltonismo y pruebas. Se abre en el navegador. |
 | `reference/grid-apps.html` | La página con la que se decidió el grid: los cuatro lugares, tres densidades y el gráfico alineado. |
 | `reference/menu-disclosure.html` | La página con la que se decidió el menú y el disclosure: cuándo es cada uno, sus estados y el móvil. |
@@ -67,8 +72,10 @@ presets: [require("./agcs-ui/tokens/tailwind-v3.cjs")],
 
 y `tokens/colors.css`, `tokens/shadcn.css` y `tokens/grid.css` en el CSS de entrada.
 
-Por ahora cada app copia los archivos que necesita, como ya hacían con `ui/`.
-Cuando haya una tercera app se revisa si conviene publicarlo como paquete.
+Los componentes se instalan con el CLI de shadcn desde el registro `@agcs`:
+`npx shadcn add @agcs/button`, o `@agcs/all` para todo. Cada app recibe los
+archivos en `src/agcs-ui/` y los importa desde ahí. Cómo configurarlo, las
+excepciones y cómo sumar un componente: [`docs/libreria.md`](docs/libreria.md).
 
 ## Menú y disclosure
 
@@ -508,5 +515,10 @@ Revisa también el grid. Si algo falla, el cambio no entra.
   el de ícono con tooltip (#957 de DRIs).
 - **v0.13 (9 dic 2026):** `tools/check-motion.mjs`, el checker que marca
   hover, transición y duración hechos a mano fuera de los componentes (#957 de DRIs).
-- **Pendiente:** tipografía de pantalla, espaciado, el resto de los componentes
-  y pantallas base.
+- **v0.14 (15 dic 2026):** la librería de componentes. Los 66 componentes de
+  shadcn/ui más los de conversación e IA, sobre Base UI y con las reglas de
+  AGCS, en el registro `@agcs` para el CLI de shadcn. Los popups que las apps
+  no usan quedan como excepciones: la regla `agcs-exception` de
+  `tools/check-toggles.mjs` los marca. Catálogo en `catalog/`.
+- **Pendiente:** tipografía de pantalla (la escala de `ui/typography.css` es una
+  propuesta), espaciado, el sitio de documentación y pantallas base.

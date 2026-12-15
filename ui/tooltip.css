@@ -2,7 +2,8 @@
    Igual que el data-tip de ui/button.css: fondo de tinta, texto en
    superficie, 11 px, padding 6 × 10, sin flecha. Radio 0, sin sombra.
    Entra y sale con opacidad en 160 ms. */
-.agcs-tooltip-trigger {
+/* Sin especificidad: si el disparador lleva .agcs-button, mandan sus estilos. */
+:where(.agcs-tooltip-trigger) {
   font: inherit;
   color: inherit;
 }

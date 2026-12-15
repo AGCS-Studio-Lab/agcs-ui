@@ -61,8 +61,28 @@ body {
   border: 1px solid var(--rule);
   background: var(--surface);
 }
-.catalog__demo--column { flex-direction: column; align-items: stretch; }
+.catalog__demo--column { flex-direction: column; flex-wrap: nowrap; align-items: stretch; }
 .catalog__note { margin: 8px 0 0; color: var(--ink-3); font-size: 12px; max-width: 72ch; }
+
+.catalog__search { padding: 0 16px 16px; }
+.catalog__search .agcs-input { width: 100%; }
+.catalog__group { margin-bottom: 16px; }
+.catalog__group-title { margin: 0; padding: 8px 16px 4px; color: var(--ink-3); font-size: 10px; letter-spacing: 0.08em; text-transform: uppercase; }
+.catalog__section { margin: 48px 0 0; }
+.catalog__swatches { display: flex; flex-wrap: wrap; gap: 16px; }
+.catalog__swatches figure { margin: 0; display: grid; gap: 4px; }
+.catalog__swatches figcaption { font-size: 10px; color: var(--ink-2); }
+
+/* Chevron, BrandFooter, BrandIcon y LabStamp traen clases de Tailwind de las
+   apps. El catálogo no usa Tailwind: aquí van solo las que necesitan. */
+.catalog__demo .flex { display: flex; }
+.catalog__demo .items-center { align-items: center; }
+.catalog__demo .justify-between { justify-content: space-between; }
+.catalog__demo .border-t { border-top: 1px solid var(--rule); }
+.catalog__demo .px-6 { padding-left: 24px; padding-right: 24px; }
+.catalog__demo .py-4 { padding-top: 16px; padding-bottom: 16px; }
+.catalog__demo .text-xs { font-size: 12px; line-height: 16px; }
+.catalog__demo .block { display: block; }
 
 @media (max-width: 800px) {
   .catalog { grid-template-columns: 1fr; }

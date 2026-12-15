@@ -32,7 +32,7 @@ for (const version of REACT_VERSIONS) {
         assert.deepEqual(firstColumn(view), ["México", "Colombia", "Argentina", "Chile", "Perú"]);
         const cell = view.container.querySelector("tbody tr:nth-child(4) td:nth-child(2)");
         assert.ok(cell.hasAttribute("data-numeric"));
-        assert.equal(cell.textContent, new Intl.NumberFormat("es").format(4500.5));
+        assert.equal(cell.textContent, "4.500,5");
         assert.equal(view.$(".agcs-data-table__footer"), null);
       } finally { view.unmount(); }
     });

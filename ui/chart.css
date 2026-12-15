@@ -25,8 +25,10 @@
   font-size: 12px;
   font-variant-numeric: tabular-nums;
 }
+/* Recharts 3 escribe el color de la barra en el style de su etiqueta: sin
+   !important, la cifra de la barra en lime quedaría en lime sobre blanco. */
 .agcs-chart .recharts-label-list text {
-  fill: var(--ink);
+  fill: var(--ink) !important;
   font-family: var(--font-mono);
   font-size: 12px;
   font-variant-numeric: tabular-nums;
