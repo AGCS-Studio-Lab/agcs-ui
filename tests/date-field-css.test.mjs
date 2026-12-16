@@ -19,6 +19,7 @@ describe("ui/date-field.css", () => {
   });
   it("objetivos de 44 px", () => {
     assert.match(block(".agcs-date__field"), /min-height: 44px/);
+    assert.match(block(".agcs-date__field"), /border: 1px solid var\(--field-edge\)/);
     assert.match(block(".agcs-date__day"), /height: 44px/);
     assert.match(block(".agcs-date__nav"), /width: 44px/);
     assert.match(block(".agcs-date__action"), /min-height: 44px/);

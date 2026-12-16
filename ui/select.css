@@ -1,5 +1,7 @@
-/* AGCS UI — Select v0.7. Importa después de tokens/colors.css.
-   Los roles se heredan del campo, también en la capa superior y en oscuro. */
+/* AGCS UI — Select v0.8. Importa después de tokens/colors.css.
+   Los roles se heredan del campo, también en la capa superior y en oscuro.
+   El borde del campo es --field-edge, 3:1 contra el fondo, como el resto de
+   los campos (Max, 16.12.2026). */
 .agcs-select {
   position: relative;
   min-width: 0;
@@ -15,7 +17,7 @@
   box-sizing: border-box;
   color: var(--ink);
   background: var(--surface);
-  border: 1px solid var(--rule);
+  border: 1px solid var(--field-edge);
   border-radius: 0;
   box-shadow: none;
 }

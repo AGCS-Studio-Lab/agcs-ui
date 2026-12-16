@@ -1,5 +1,6 @@
-/* AGCS UI — DateField v0.1 (09.12.2026). Importa después de tokens/colors.css.
-   Campo como el Select; calendario con bordes rectos, sin sombra, todo en roles. */
+/* AGCS UI — DateField v0.2 (16.12.2026). Importa después de tokens/colors.css.
+   Campo como el Select, con borde --field-edge (3:1 contra el fondo);
+   calendario con bordes rectos, sin sombra, todo en roles. */
 .agcs-date {
   position: relative;
   min-width: 0;
@@ -13,7 +14,7 @@
   box-sizing: border-box;
   color: var(--ink);
   background: var(--surface);
-  border: 1px solid var(--rule);
+  border: 1px solid var(--field-edge);
   border-radius: 0;
   box-shadow: none;
 }

@@ -40,7 +40,7 @@ describe("ui/select.css", () => {
     assert.match(focus, /outline: 2px solid var\(--ink\)/);
     assert.match(focus, /outline-offset: 2px/);
     assert.match(block(".agcs-select__input:focus-visible"), /outline: none/);
-    assert.match(css, /border: 1px solid var\(--rule\)/);
+    assert.match(block(".agcs-select__field"), /border: 1px solid var\(--field-edge\)/);
     assert.match(block('.agcs-select__field:has([aria-invalid="true"])'), /border-color: var\(--text-error\)/);
     assert.doesNotMatch(focus, /border-color:/);
     assert.match(block(".agcs-select__input::placeholder"), /color: var\(--ink-3\)/);
