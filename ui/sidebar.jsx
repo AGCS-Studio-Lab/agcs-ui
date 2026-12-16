@@ -9,12 +9,17 @@
 //
 // Se contrae a 56 px: quedan los íconos, el texto pasa a ser solo para el
 // lector de pantalla y el nombre aparece como tooltip. Borde derecho de 1 px.
-// En móvil no hay panel lateral superpuesto: bajo 768 px el lateral se oculta
-// y la barra usa el Menu de ui/disclosure.jsx con anchor="parent".
+//
+// En móvil (bajo 768 px) el lateral se oculta y SidebarTrigger pasa a ser el
+// botón «Menú» de la barra móvil (ux-rules.md §6): abre el lateral como un
+// panel anclado debajo de la barra, a todo el ancho, y se cierra como Menu de
+// ui/disclosure.jsx: con su botón, Escape, un clic fuera, salir con Tab o
+// elegir un destino. Escape y elegir devuelven el foco al botón. No hay
+// panel deslizante ni fondo atenuado.
 //
 // Botón de contraer: botón de ícono de ui/button.css. Importa ui/sidebar.css y
 // ui/button.css después de tokens/colors.css.
-import { createContext, forwardRef, useCallback, useContext, useId, useState } from "react";
+import { createContext, forwardRef, useCallback, useContext, useEffect, useId, useLayoutEffect, useRef, useState, useSyncExternalStore } from "react";
 import { cx } from "./utils.js";
 
 /**
@@ -24,12 +29,32 @@ import { cx } from "./utils.js";
  * @property {(next: boolean) => void} setOpen
  * @property {() => void} toggle
  * @property {string} sidebarId
+ * @property {boolean} isMobile Bajo 768 px.
+ * @property {boolean} openMobile El panel móvil está abierto.
+ * @property {(next: boolean) => void} setOpenMobile
+ * @property {import("react").MutableRefObject<HTMLButtonElement | null>} triggerRef
  */
+
+const MOBILE = "(max-width: 767px)";
+// Del lado del servidor no hay ventana: se dibuja como escritorio.
+const noWindow = () => false;
+/** @param {() => void} notify */
+function subscribe(notify) {
+  if (typeof window === "undefined" || !window.matchMedia) return () => {};
+  const query = window.matchMedia(MOBILE);
+  query.addEventListener?.("change", notify);
+  return () => query.removeEventListener?.("change", notify);
+}
+function isMobileNow() {
+  return typeof window !== "undefined" && Boolean(window.matchMedia?.(MOBILE).matches);
+}
+// useLayoutEffect avisa en el servidor; allí no hace falta medir.
+const useIsoLayoutEffect = typeof window === "undefined" ? useEffect : useLayoutEffect;
 
 /** @type {import("react").Context<SidebarState | null>} */
 const SidebarContext = createContext(/** @type {SidebarState | null} */ (null));
 
-/** El estado del lateral: open, state ("expanded" | "collapsed"), setOpen y toggle. */
+/** El estado del lateral: open, state ("expanded" | "collapsed"), setOpen, toggle, isMobile, openMobile y setOpenMobile. */
 export function useSidebar() {
   const state = useContext(SidebarContext);
   if (!state) throw new Error("useSidebar va dentro de <SidebarProvider>.");
@@ -53,9 +78,16 @@ export const SidebarProvider = forwardRef(
       if (!controlled) setOwn(next);
       onOpenChange?.(next);
     }, [controlled, onOpenChange]);
-    const state = open ? "expanded" : "collapsed";
+    const isMobile = useSyncExternalStore(subscribe, isMobileNow, noWindow);
+    const [openMobile, setOpenMobile] = useState(false);
+    const triggerRef = useRef(/** @type {HTMLButtonElement | null} */ (null));
+    // Al pasar a escritorio, el panel móvil se cierra.
+    useEffect(() => { if (!isMobile) setOpenMobile(false); }, [isMobile]);
+    // En móvil el lateral siempre muestra el texto: contraer es cosa de escritorio.
+    const state = open || isMobile ? "expanded" : "collapsed";
+    const toggle = () => (isMobile ? setOpenMobile(!openMobile) : setOpen(!open));
     return (
-      <SidebarContext.Provider value={{ open, state, setOpen, toggle: () => setOpen(!open), sidebarId }}>
+      <SidebarContext.Provider value={{ open, state, setOpen, toggle, sidebarId, isMobile, openMobile, setOpenMobile, triggerRef }}>
         <div {...rest} ref={ref} className={cx("agcs-sidebar-wrapper", className)} data-state={state}>{children}</div>
       </SidebarContext.Provider>
     );
@@ -64,10 +96,83 @@ export const SidebarProvider = forwardRef(
 
 export const Sidebar = forwardRef(
   /** @param {import("react").HTMLAttributes<HTMLElement>} props @param {import("react").ForwardedRef<HTMLElement>} ref */
-  function Sidebar({ className, children, ...rest }, ref) {
-    const { state, sidebarId } = useSidebar();
+  function Sidebar({ className, style, onClick, children, ...rest }, ref) {
+    const { state, sidebarId, isMobile, openMobile, setOpenMobile, triggerRef } = useSidebar();
+    const own = useRef(/** @type {HTMLElement | null} */ (null));
+    const [top, setTop] = useState(0);
+    const mobileOpen = isMobile && openMobile;
+
+    // El panel móvil se ancla bajo la barra del botón «Menú».
+    useIsoLayoutEffect(() => {
+      if (!mobileOpen) return undefined;
+      const place = () => {
+        const aside = own.current;
+        const bar = triggerRef.current?.parentElement ?? triggerRef.current;
+        const holder = aside?.offsetParent;
+        if (!aside || !bar || !holder) return;
+        setTop(Math.max(0, Math.round(bar.getBoundingClientRect().bottom - holder.getBoundingClientRect().top)));
+      };
+      place();
+      // Si el botón cambió en el mismo render, su ref llega después de este
+      // efecto: se vuelve a medir en el siguiente cuadro.
+      const frame = requestAnimationFrame(place);
+      window.addEventListener("resize", place);
+      return () => {
+        cancelAnimationFrame(frame);
+        window.removeEventListener("resize", place);
+      };
+    }, [mobileOpen, triggerRef]);
+
+    // Se cierra como Menu: Escape y clic fuera.
+    useEffect(() => {
+      if (!mobileOpen) return undefined;
+      /** @param {Event} event */
+      const onPointerDown = (event) => {
+        const target = event.target;
+        if (!(target instanceof Node)) return;
+        if (own.current?.contains(target) || triggerRef.current?.contains(target)) return;
+        setOpenMobile(false);
+      };
+      /** @param {KeyboardEvent} event */
+      const onKeyDown = (event) => {
+        if (event.key !== "Escape") return;
+        setOpenMobile(false);
+        triggerRef.current?.focus();
+      };
+      document.addEventListener("pointerdown", onPointerDown);
+      document.addEventListener("keydown", onKeyDown);
+      return () => {
+        document.removeEventListener("pointerdown", onPointerDown);
+        document.removeEventListener("keydown", onKeyDown);
+      };
+    }, [mobileOpen, setOpenMobile, triggerRef]);
+
     return (
-      <aside id={sidebarId} {...rest} ref={ref} className={cx("agcs-sidebar", className)} data-state={state}>
+      <aside id={sidebarId} {...rest}
+        ref={(node) => {
+          own.current = node;
+          if (typeof ref === "function") ref(node);
+          else if (ref) ref.current = node;
+        }}
+        className={cx("agcs-sidebar", className)} data-state={state}
+        data-mobile-open={mobileOpen || undefined}
+        style={mobileOpen ? { ...style, "--sidebar-panel-top": `${top}px` } : style}
+        onClick={(event) => {
+          onClick?.(event);
+          // Elegir un destino cierra el panel y devuelve el foco al botón.
+          if (!mobileOpen || event.defaultPrevented) return;
+          if (event.target instanceof Element && event.target.closest(".agcs-sidebar__button")) {
+            setOpenMobile(false);
+            triggerRef.current?.focus();
+          }
+        }}
+        onBlur={(event) => {
+          rest.onBlur?.(event);
+          const next = event.relatedTarget;
+          if (mobileOpen && next instanceof Node && !event.currentTarget.contains(next) && !triggerRef.current?.contains(next)) {
+            setOpenMobile(false);
+          }
+        }}>
         {children}
       </aside>
     );
@@ -149,16 +254,50 @@ function PanelIcon() {
   );
 }
 
-/** Contrae o expande el lateral. Botón de ícono de 44 × 44 con tooltip. */
+function ChevronIcon() {
+  return (
+    <svg className="agcs-sidebar__chevron" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor"
+      strokeWidth="1.5" strokeLinecap="square" aria-hidden="true" focusable="false">
+      <path d="M6 9l6 6 6-6" />
+    </svg>
+  );
+}
+
+/**
+ * En escritorio, contrae o expande el lateral: botón de ícono de 44 × 44 con
+ * tooltip. En móvil es el botón «Menú» de la barra, con texto y chevron, que
+ * abre y cierra el panel. Va dentro de la barra de SidebarInset.
+ */
 export const SidebarTrigger = forwardRef(
   /** @param {import("react").ButtonHTMLAttributes<HTMLButtonElement>} props @param {import("react").ForwardedRef<HTMLButtonElement>} ref */
   function SidebarTrigger({ className, onClick, ...rest }, ref) {
-    const { open, toggle, sidebarId } = useSidebar();
+    const { open, toggle, sidebarId, isMobile, openMobile, triggerRef } = useSidebar();
+    // Estable: un ref nuevo en cada render se suelta y se vuelve a poner, y
+    // el lateral lo leería vacío al medir.
+    const setRef = useCallback((/** @type {HTMLButtonElement | null} */ node) => {
+      triggerRef.current = node;
+      if (typeof ref === "function") ref(node);
+      else if (ref) ref.current = node;
+    }, [ref, triggerRef]);
+    const handle = (/** @type {import("react").MouseEvent<HTMLButtonElement>} */ event) => {
+      onClick?.(event);
+      if (!event.defaultPrevented) toggle();
+    };
+    if (isMobile) {
+      return (
+        <button type="button" {...rest} ref={setRef} aria-expanded={openMobile} aria-controls={sidebarId}
+          className={cx("agcs-button agcs-button--ghost agcs-sidebar__trigger agcs-sidebar__trigger--mobile", className)}
+          onClick={handle}>
+          Menú
+          <ChevronIcon />
+        </button>
+      );
+    }
     const label = open ? "Contraer menú" : "Expandir menú";
     return (
-      <button type="button" {...rest} ref={ref} aria-label={label} data-tip={label} aria-expanded={open}
+      <button type="button" {...rest} ref={setRef} aria-label={label} data-tip={label} aria-expanded={open}
         aria-controls={sidebarId} className={cx("agcs-button agcs-button--icon agcs-button--ghost agcs-sidebar__trigger", className)}
-        onClick={(event) => { onClick?.(event); if (!event.defaultPrevented) toggle(); }}>
+        onClick={handle}>
         <PanelIcon />
       </button>
     );
@@ -167,7 +306,8 @@ export const SidebarTrigger = forwardRef(
 
 /** Borde del lateral que también contrae y expande, para el puntero. Fuera del orden de Tab: el SidebarTrigger ya lo hace. */
 export function SidebarRail({ className }) {
-  const { open, toggle } = useSidebar();
+  const { open, setOpen } = useSidebar();
+  const toggle = () => setOpen(!open);
   return (
     <button type="button" tabIndex={-1} aria-label={open ? "Contraer menú" : "Expandir menú"}
       className={cx("agcs-sidebar__rail", className)} onClick={toggle} />

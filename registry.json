@@ -952,7 +952,7 @@
       "name": "sidebar",
       "type": "registry:ui",
       "title": "Sidebar",
-      "description": "Menú lateral de la app que se contrae a íconos, con grupos e ítem elegido en lime con su marca negra.",
+      "description": "Menú lateral de la app que se contrae a íconos, con grupos e ítem elegido en lime con su marca negra. En móvil se abre con el botón «Menú» de la barra.",
       "registryDependencies": [
         "@agcs/button",
         "@agcs/typography"
@@ -1254,9 +1254,10 @@
       "name": "attachment",
       "type": "registry:ui",
       "title": "Attachment",
-      "description": "Tarjeta de archivo adjunto con su estado escrito, acciones de ícono y un disparador que la abre.",
+      "description": "Tarjeta de archivo adjunto con su estado escrito, acciones de ícono y un disparador que la abre; con el disparador se invierte entera en hover y foco.",
       "registryDependencies": [
-        "@agcs/button"
+        "@agcs/button",
+        "@agcs/open"
       ],
       "files": [
         {

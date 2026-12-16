@@ -63,7 +63,8 @@
 }
 .agcs-toggle[data-variant="field"] {
   width: 100%;
-  border: 1px solid var(--rule);
+  /* Borde de campo, 3:1 contra el fondo, como Select y los botones (16.12.2026). */
+  border: 1px solid var(--field-edge);
 }
 .agcs-toggle[data-variant="field"][aria-expanded="true"] {
   border-color: var(--ink);

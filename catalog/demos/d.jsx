@@ -466,6 +466,6 @@ export const demos = {
   sidebar: {
     render: () => <SidebarDemo />,
     column: true,
-    note: "Se contrae con el botón de la barra o con el borde del lateral. Bajo 768 px el lateral se oculta.",
+    note: "Se contrae con el botón de la barra o con el borde del lateral. Bajo 768 px el botón pasa a «Menú» y abre el lateral bajo la barra.",
   },
 };

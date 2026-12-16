@@ -611,7 +611,7 @@ export const demos = {
   typography: {
     render: () => <TypographyDemo />,
     column: true,
-    note: "Escala propuesta: la tipografía de pantalla sigue pendiente.",
+    note: "Escala de pantalla: 12 · 14 · 16 · 18 · 20 · 24 · 32 · 40 px, en rem. Display y título 1 se ajustan al ancho; el texto corre a 70 caracteres como máximo.",
   },
   empty: { render: () => <EmptyDemo />, column: true },
   item: { render: () => <ItemDemo /> },

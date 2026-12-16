@@ -519,6 +519,8 @@ Revisa también el grid. Si algo falla, el cambio no entra.
   shadcn/ui más los de conversación e IA, sobre Base UI y con las reglas de
   AGCS, en el registro `@agcs` para el CLI de shadcn. Los popups que las apps
   no usan quedan como excepciones: la regla `agcs-exception` de
-  `tools/check-toggles.mjs` los marca. Catálogo en `catalog/`.
-- **Pendiente:** tipografía de pantalla (la escala de `ui/typography.css` es una
-  propuesta), espaciado, el sitio de documentación y pantallas base.
+  `tools/check-toggles.mjs` los marca. Catálogo en `catalog/`. La escala de
+  pantalla queda en `ui/typography.css` (12 a 40 px, en rem); el Sidebar se
+  abre con «Menú» en móvil; la tarjeta de Attachment que abre se invierte
+  como `.agcs-open`.
+- **Pendiente:** espaciado, el sitio de documentación y pantallas base.

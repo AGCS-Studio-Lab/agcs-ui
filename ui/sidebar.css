@@ -2,9 +2,14 @@
    ui/button.css. Lateral de 256 px que se contrae a 56 px, con borde derecho
    de 1 px. Ítem de navegación de 44 px: en hover y foco se invierte en
    160 ms; el elegido va en lime con marca negra de 4 px a la izquierda y no
-   cambia. Radio 0, sin sombra. Bajo 768 px el lateral se oculta: la barra
-   móvil usa el Menu de ui/disclosure.css. */
+   cambia. Radio 0, sin sombra.
+
+   Bajo 768 px el lateral se oculta y SidebarTrigger es el botón «Menú» de la
+   barra móvil: abre el lateral como panel anclado bajo la barra, a todo el
+   ancho, con borde de tinta abajo, como el Menu de ui/disclosure.css. Sin
+   panel deslizante ni fondo atenuado. */
 .agcs-sidebar-wrapper {
+  position: relative;
   display: flex;
   width: 100%;
   min-height: 100dvh;
@@ -261,15 +266,46 @@
     background: var(--ink);
   }
 }
+/* ---- Móvil: botón «Menú» y panel anclado ------------------------- */
+.agcs-sidebar__trigger--mobile {
+  gap: 8px;
+  padding: 0 12px;
+}
+.agcs-sidebar__chevron {
+  flex: none;
+  transition: transform 160ms cubic-bezier(0.2, 0, 0, 1);
+}
+.agcs-sidebar__trigger--mobile[aria-expanded="true"] .agcs-sidebar__chevron {
+  transform: rotate(180deg);
+}
 @media (max-width: 767px) {
   .agcs-sidebar {
+    display: none;
+  }
+  .agcs-sidebar[data-mobile-open] {
+    position: absolute;
+    top: var(--sidebar-panel-top, 0);
+    right: 0;
+    left: 0;
+    z-index: 20;
+    display: flex;
+    width: auto;
+    height: auto;
+    max-height: min(calc(100dvh - var(--sidebar-panel-top, 0px)), calc(100% - var(--sidebar-panel-top, 0px)));
+    overflow-y: auto;
+    border-right: 0;
+    border-bottom: 1px solid var(--ink);
+    transition: none;
+  }
+  .agcs-sidebar__rail {
     display: none;
   }
 }
 @media (prefers-reduced-motion: reduce) {
   .agcs-sidebar,
   .agcs-sidebar__button,
-  .agcs-sidebar__rail::after {
+  .agcs-sidebar__rail::after,
+  .agcs-sidebar__chevron {
     transition: none;
   }
 }

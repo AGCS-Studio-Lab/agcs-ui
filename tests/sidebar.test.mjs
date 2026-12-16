@@ -1,5 +1,5 @@
 // Contrato de Sidebar: contraer y expandir, el ítem de navegación (botón o
-// enlace, elegido con aria-current) y su tooltip. React 18 y 19.
+// enlace, elegido con aria-current), su tooltip y el panel móvil. React 18 y 19.
 import assert from "node:assert/strict";
 import { before, describe, it } from "node:test";
 import { REACT_VERSIONS, loadWith, mount } from "./helpers/react-dom-env.mjs";
@@ -82,6 +82,124 @@ for (const version of REACT_VERSIONS) {
         assert.equal(item.dataset.router, "yes");
         assert.equal(item.dataset.tip, "Labs");
       } finally { view.unmount(); }
+    });
+
+    // Simula una pantalla angosta: matchMedia responde al query móvil y avisa
+    // cuando cambia.
+    function narrow() {
+      const original = window.matchMedia;
+      const listeners = new Set();
+      let matches = true;
+      window.matchMedia = (query) => ({
+        get matches() { return query === "(max-width: 767px)" ? matches : false; },
+        media: query, onchange: null,
+        addEventListener: (_, fn) => listeners.add(fn), removeEventListener: (_, fn) => listeners.delete(fn),
+        addListener() {}, removeListener() {}, dispatchEvent() { return false; },
+      });
+      return {
+        widen(view) { matches = false; view.act(() => { for (const fn of listeners) fn(); }); },
+        restore() { window.matchMedia = original; },
+      };
+    }
+
+    function mobileTree() {
+      const h = lib.createElement;
+      return h(lib.SidebarProvider, { defaultOpen: false },
+        h(lib.Sidebar, null,
+          h(lib.SidebarContent, null,
+            h(lib.SidebarMenu, null,
+              h(lib.SidebarMenuItem, null, h(lib.SidebarMenuButton, { isActive: true }, "Monitor")),
+              h(lib.SidebarMenuItem, null, h(lib.SidebarMenuButton, null, "Pendientes"))))),
+        h(lib.SidebarInset, null, h("header", { className: "barra" }, h(lib.SidebarTrigger)), "Contenido"));
+    }
+
+    it("en móvil el botón es «Menú» y abre el lateral como panel, expandido aunque esté contraído", () => {
+      const screen = narrow();
+      const view = mount(lib, mobileTree());
+      try {
+        const aside = view.$("aside");
+        const trigger = view.$(".agcs-sidebar__trigger");
+        assert.ok(trigger.classList.contains("agcs-sidebar__trigger--mobile"));
+        assert.ok(!trigger.classList.contains("agcs-button--icon"));
+        assert.equal(trigger.textContent, "Menú");
+        assert.equal(trigger.getAttribute("aria-label"), null);
+        assert.equal(trigger.getAttribute("aria-expanded"), "false");
+        assert.equal(trigger.getAttribute("aria-controls"), aside.id);
+        assert.equal(aside.dataset.state, "expanded");
+        assert.ok(!aside.hasAttribute("data-mobile-open"));
+        view.act(() => trigger.click());
+        assert.equal(trigger.getAttribute("aria-expanded"), "true");
+        assert.ok(aside.hasAttribute("data-mobile-open"));
+        assert.match(aside.getAttribute("style"), /--sidebar-panel-top: \d+px/);
+        view.act(() => trigger.click());
+        assert.ok(!aside.hasAttribute("data-mobile-open"));
+      } finally { view.unmount(); screen.restore(); }
+    });
+
+    it("en móvil se cierra como Menu: Escape, clic fuera y elegir un destino", () => {
+      const screen = narrow();
+      const view = mount(lib, mobileTree());
+      try {
+        const aside = view.$("aside");
+        const trigger = view.$(".agcs-sidebar__trigger");
+        const open = () => view.act(() => trigger.click());
+
+        open();
+        view.$(".agcs-sidebar__button").focus();
+        view.act(() => document.dispatchEvent(new window.KeyboardEvent("keydown", { key: "Escape", bubbles: true })));
+        assert.ok(!aside.hasAttribute("data-mobile-open"));
+        assert.equal(document.activeElement, trigger);
+
+        open();
+        view.act(() => view.outside.dispatchEvent(new PointerEvent("pointerdown", { bubbles: true })));
+        assert.ok(!aside.hasAttribute("data-mobile-open"));
+
+        open();
+        view.act(() => view.container.querySelectorAll(".agcs-sidebar__button")[1].click());
+        assert.ok(!aside.hasAttribute("data-mobile-open"));
+        assert.equal(document.activeElement, trigger);
+        assert.equal(trigger.getAttribute("aria-expanded"), "false");
+      } finally { view.unmount(); screen.restore(); }
+    });
+
+    it("en móvil el panel se ancla bajo la barra en el mismo render en que abre", () => {
+      const screen = narrow();
+      const calls = [];
+      const h = lib.createElement;
+      const stableRef = (node) => calls.push(node);
+      const view = mount(lib, h(lib.SidebarProvider, { defaultOpen: false },
+        h(lib.Sidebar, null, h(lib.SidebarContent, null, "Destinos")),
+        h(lib.SidebarInset, null, h("header", { className: "barra" }, h(lib.SidebarTrigger, { ref: stableRef })), "Contenido")));
+      try {
+        const aside = view.$("aside");
+        const bar = view.$(".barra");
+        const holder = view.$(".agcs-sidebar-wrapper");
+        // jsdom no hace layout: la barra termina a 61 px del borde del marco.
+        Object.defineProperty(aside, "offsetParent", { configurable: true, get: () => holder });
+        bar.getBoundingClientRect = () => ({ top: 10, bottom: 71, left: 0, right: 390, width: 390, height: 61 });
+        holder.getBoundingClientRect = () => ({ top: 10, bottom: 810, left: 0, right: 390, width: 390, height: 800 });
+        assert.equal(calls.length, 1);
+        view.act(() => view.$(".agcs-sidebar__trigger").click());
+        assert.equal(aside.style.getPropertyValue("--sidebar-panel-top"), "61px");
+        view.act(() => view.$(".agcs-sidebar__trigger").click());
+        // El ref del botón no se suelta al volver a renderizar.
+        assert.deepEqual(calls.map((node) => node?.tagName ?? null), ["BUTTON"]);
+      } finally { view.unmount(); screen.restore(); }
+    });
+
+    it("al pasar a escritorio el panel se cierra y vuelve el botón de ícono", () => {
+      const screen = narrow();
+      const view = mount(lib, mobileTree());
+      try {
+        view.act(() => view.$(".agcs-sidebar__trigger").click());
+        screen.widen(view);
+        const aside = view.$("aside");
+        const trigger = view.$(".agcs-sidebar__trigger");
+        assert.ok(!aside.hasAttribute("data-mobile-open"));
+        assert.equal(aside.dataset.state, "collapsed");
+        assert.ok(trigger.classList.contains("agcs-button--icon"));
+        assert.equal(trigger.getAttribute("aria-label"), "Expandir menú");
+      } finally { view.unmount(); screen.restore(); }
     });
   });
 }

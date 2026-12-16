@@ -52,6 +52,7 @@ describe("ui/disclosure.css", () => {
   it("lines a row's text up with the menu items: no side borders on a row", () => {
     assert.match(block(".agcs-toggle"), /border:\s*0;/);
     assert.match(block('.agcs-toggle[data-variant="row"]'), /border-bottom:\s*1px solid var\(--rule\)/);
+    assert.match(block('.agcs-toggle[data-variant="field"]'), /border:\s*1px solid var\(--field-edge\)/);
   });
 
   it("stops the chevron turning under prefers-reduced-motion", () => {

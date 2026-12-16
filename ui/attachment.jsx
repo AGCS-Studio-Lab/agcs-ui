@@ -9,7 +9,10 @@
 // Con error, el borde va en --text-error y la descripción dice por qué: el
 // color nunca va solo. AttachmentTrigger cubre la tarjeta con un botón (o el
 // elemento de `render`) para abrir el archivo; las acciones quedan encima.
-// Importa ui/attachment.css y ui/button.css después de tokens/colors.css.
+// Con el trigger, la tarjeta se invierte entera en hover y foco, como toda
+// fila o tarjeta que abre algo (ui/open.css).
+// Importa ui/attachment.css, ui/button.css y ui/open.css después de
+// tokens/colors.css.
 import { forwardRef } from "react";
 import { useRender } from "@base-ui/react/use-render";
 import { mergeProps } from "@base-ui/react/merge-props";

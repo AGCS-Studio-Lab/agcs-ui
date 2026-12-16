@@ -1,9 +1,10 @@
-/* AGCS UI — Attachment v0.1. Importa después de tokens/colors.css y
-   ui/button.css. Tarjeta con hairline: ícono o imagen, nombre, tipo y
-   tamaño, y sus acciones de 44 × 44. Error: borde en --text-error y el
-   motivo escrito. Subiendo: sin brillos ni animación. Abrir (trigger):
-   borde de tinta en hover y contorno con el foco. Radio 0, sin sombra,
-   sin lime. */
+/* AGCS UI — Attachment v0.2. Importa después de tokens/colors.css,
+   ui/button.css y ui/open.css. Tarjeta con hairline: ícono o imagen,
+   nombre, tipo y tamaño, y sus acciones de 44 × 44. Error: borde en
+   --text-error y el motivo escrito. Subiendo: sin brillos ni animación.
+   Abrir (trigger): la tarjeta se invierte entera en hover y foco, como
+   toda fila o tarjeta que abre algo (ui/open.css), y el foco se marca
+   dentro. Radio 0, sin sombra, sin lime. */
 .agcs-attachment {
   position: relative;
   display: flex;
@@ -127,10 +128,7 @@
 }
 .agcs-attachment__trigger:focus-visible {
   outline: 2px solid var(--ink);
-  outline-offset: 2px;
-}
-.agcs-attachment:has(> .agcs-attachment__trigger:focus-visible) {
-  border-color: var(--ink);
+  outline-offset: -4px;
 }
 
 .agcs-attachment-group {
@@ -149,10 +147,4 @@
 .agcs-attachment-group:focus-visible {
   outline: 2px solid var(--ink);
   outline-offset: 2px;
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .agcs-attachment:has(> .agcs-attachment__trigger:hover) {
-    border-color: var(--ink);
-  }
 }
