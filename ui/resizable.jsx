@@ -62,6 +62,27 @@ const round = (/** @type {number} */ n) => Math.round(n * 100) / 100;
  * @property {Direction} [direction] horizontal (paneles lado a lado, por defecto) o vertical.
  * @property {(sizes: number[]) => void} [onLayout] Recibe los tamaños, en %, en el orden de los paneles.
  */
+/**
+ * Lleva cada tamaño a su minSize y maxSize y reparte la diferencia entre los
+ * paneles que tienen lugar: primero los que no traen defaultSize.
+ * @param {PanelInfo[]} list @param {number[]} sizes en %, suman 100
+ */
+function fit(list, sizes) {
+  let out = sizes.slice();
+  for (let pass = 0; pass <= list.length; pass++) {
+    out = out.map((size, index) => Math.min(list[index].max, Math.max(list[index].min, size)));
+    const diff = 100 - out.reduce((sum, size) => sum + size, 0);
+    if (Math.abs(diff) < 0.01) break;
+    const room = (/** @type {number} */ index) => (diff > 0 ? out[index] < list[index].max : out[index] > list[index].min);
+    const all = list.map((_, index) => index).filter(room);
+    const loose = all.filter((index) => list[index].def === null);
+    const takers = loose.length ? loose : all;
+    if (!takers.length) break;
+    for (const index of takers) out[index] += diff / takers.length;
+  }
+  return out;
+}
+
 export const ResizablePanelGroup = forwardRef(
   /** @param {GroupOwnProps & import("react").HTMLAttributes<HTMLDivElement>} props @param {import("react").ForwardedRef<HTMLDivElement>} ref */
   function ResizablePanelGroup({ direction = "horizontal", onLayout, className, children, ...rest }, ref) {
@@ -95,7 +116,8 @@ export const ResizablePanelGroup = forwardRef(
       const share = loose ? Math.max(0, 100 - fixed) / loose : 0;
       const raw = list.map((panel) => panel.def ?? share);
       const total = raw.reduce((sum, size) => sum + size, 0) || 1;
-      commit(Object.fromEntries(list.map((panel, index) => [panel.id, round((raw[index] / total) * 100)])));
+      const fitted = fit(list, raw.map((size) => (size / total) * 100));
+      commit(Object.fromEntries(list.map((panel, index) => [panel.id, round(fitted[index])])));
     }, [members, panels, commit]);
 
     const register = useCallback(() => {

@@ -69,6 +69,33 @@ for (const version of REACT_VERSIONS) {
       } finally { view.unmount(); }
     });
 
+    it("el reparto inicial respeta minSize y maxSize", () => {
+      const h = lib.createElement;
+      const layouts = [];
+      const two = mount(lib, h(lib.ResizablePanelGroup, { onLayout: (sizes) => layouts.push(sizes) },
+        h(lib.ResizablePanel, { minSize: 70 }, "Mapa"),
+        h(lib.ResizableHandle),
+        h(lib.ResizablePanel, {}, "Detalle")));
+      try {
+        assert.deepEqual(layouts.at(-1), [70, 30]);
+        assert.equal(two.$('[role="separator"]').getAttribute("aria-valuenow"), "70");
+      } finally { two.unmount(); }
+      const limits = [{ minSize: 70 }, { maxSize: 40 }, { maxSize: 10 }];
+      const three = mount(lib, h(lib.ResizablePanelGroup, { onLayout: (sizes) => layouts.push(sizes) },
+        h(lib.ResizablePanel, limits[0], "Mapa"),
+        h(lib.ResizableHandle),
+        h(lib.ResizablePanel, limits[1], "Detalle"),
+        h(lib.ResizableHandle),
+        h(lib.ResizablePanel, limits[2], "Notas")));
+      try {
+        const sizes = layouts.at(-1);
+        assert.ok(Math.abs(sizes.reduce((sum, size) => sum + size, 0) - 100) < 0.05, String(sizes));
+        sizes.forEach((size, index) => {
+          assert.ok(size >= (limits[index].minSize ?? 0) && size <= (limits[index].maxSize ?? 100), `${index}: ${size}`);
+        });
+      } finally { three.unmount(); }
+    });
+
     it("se arrastra con el puntero", () => {
       const view = mount(lib, tree());
       try {

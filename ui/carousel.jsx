@@ -20,7 +20,7 @@
 // Las CarouselItem van como hijos directos de CarouselContent. Importa
 // ui/carousel.css y ui/button.css después de tokens/colors.css.
 import { Children, createContext, forwardRef, isValidElement, useCallback, useContext, useEffect, useImperativeHandle,
-  useRef, useState } from "react";
+  useMemo, useRef, useState } from "react";
 import { cx } from "./utils.js";
 
 /**
@@ -106,14 +106,21 @@ export const Carousel = forwardRef(
     const scrollPrev = useCallback(() => scrollTo(indexRef.current - 1), [scrollTo]);
     const scrollNext = useCallback(() => scrollTo(indexRef.current + 1), [scrollTo]);
 
-    const api = useRef(/** @type {CarouselApi | null} */ (null));
-    api.current = {
-      scrollPrev, scrollNext, scrollTo,
+    // Los métodos leen siempre lo último (loop, orientación, conteo): una API
+    // guardada afuera no se queda con las opciones de antes. Se publica de
+    // nuevo cuando cambia algo que se ve desde afuera.
+    const latest = useRef({ scrollTo, scrollPrev, scrollNext, canPrev, canNext });
+    latest.current = { scrollTo, scrollPrev, scrollNext, canPrev, canNext };
+    const api = useMemo(() => /** @type {CarouselApi} */ ({
+      scrollPrev: () => latest.current.scrollPrev(),
+      scrollNext: () => latest.current.scrollNext(),
+      scrollTo: (target) => latest.current.scrollTo(target),
       selectedScrollSnap: () => indexRef.current,
-      canScrollPrev: () => canPrev,
-      canScrollNext: () => canNext,
-    };
-    useEffect(() => { if (api.current) setApi?.(api.current); }, [setApi, index, count]);
+      canScrollPrev: () => latest.current.canPrev,
+      canScrollNext: () => latest.current.canNext,
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    }), [index, count, loop, orientation]);
+    useEffect(() => { setApi?.(api); }, [setApi, api]);
 
     const rootRef = useRef(/** @type {HTMLDivElement | null} */ (null));
     useImperativeHandle(ref, () => /** @type {HTMLDivElement} */ (rootRef.current));

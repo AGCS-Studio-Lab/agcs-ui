@@ -63,6 +63,30 @@ for (const version of REACT_VERSIONS) {
       } finally { view.unmount(); }
     });
 
+    it("teclado: las flechas saltan los días deshabilitados y siguen en su dirección", () => {
+      const weekend = (iso) => [0, 6].includes(new Date(`${iso}T12:00:00`).getDay());
+      const view = mount(lib, lib.createElement(lib.Calendar, {
+        today, max: "2026-12-31", isDisabled: (iso) => iso === "2026-12-16" || weekend(iso),
+      }));
+      const at = () => document.activeElement.getAttribute("aria-label");
+      try {
+        day(view, "martes 15 de diciembre de 2026").focus();
+        view.act(() => keyDown(document.activeElement, "ArrowRight"));
+        assert.equal(at(), "jueves 17 de diciembre de 2026");
+        view.act(() => keyDown(document.activeElement, "ArrowRight"));
+        view.act(() => keyDown(document.activeElement, "ArrowRight"));
+        assert.equal(at(), "lunes 21 de diciembre de 2026");
+        view.act(() => keyDown(document.activeElement, "ArrowLeft"));
+        assert.equal(at(), "viernes 18 de diciembre de 2026");
+        view.act(() => keyDown(document.activeElement, "End"));
+        assert.equal(at(), "viernes 18 de diciembre de 2026");
+        // Después del 31 no hay días: el foco se queda.
+        view.act(() => day(view, "jueves 31 de diciembre de 2026").focus());
+        view.act(() => keyDown(document.activeElement, "ArrowRight"));
+        assert.equal(at(), "jueves 31 de diciembre de 2026");
+      } finally { view.unmount(); }
+    });
+
     it("teclado: flechas mueven el día y Re Pág cambia de mes", () => {
       const months = [];
       const view = mount(lib, lib.createElement(lib.Calendar, { today, onMonthChange: (m) => months.push(m) }));

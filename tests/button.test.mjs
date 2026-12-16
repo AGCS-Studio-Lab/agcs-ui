@@ -52,6 +52,15 @@ for (const version of REACT_VERSIONS) {
       } finally { view.unmount(); }
     });
 
+    it("un enlace deshabilitado no corre su onClick", () => {
+      const calls = [];
+      const view = mount(lib, lib.createElement(lib.Button, { href: "/x", disabled: true, onClick: () => calls.push(1) }, "Siguiente"));
+      try {
+        view.act(() => view.$("a").click());
+        assert.deepEqual(calls, []);
+      } finally { view.unmount(); }
+    });
+
     it("deshabilitado no avisa el clic", () => {
       const calls = [];
       const view = mount(lib, lib.createElement(lib.Button, { disabled: true, onClick: () => calls.push(1) }, "Guardar"));

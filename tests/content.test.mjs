@@ -221,6 +221,21 @@ for (const version of REACT_VERSIONS) {
       } finally { view.unmount(); }
     });
 
+    it("Pagination: deshabilitado no navega con el Link del router ni corre su onClick", () => {
+      const calls = [];
+      // Un Link de router mínimo: navega con `to` al hacer clic.
+      const Link = ({ to, onClick, ...props }) => h("a", { ...props, href: to, "data-router": "", onClick: (event) => { onClick?.(event); calls.push(`ir ${to}`); } });
+      const view = mount(lib, h(lib.PaginationNext, { as: Link, to: "/p/9", disabled: true, onClick: () => calls.push("clic") }));
+      try {
+        const next = view.$("a");
+        assert.equal(next.hasAttribute("data-router"), false);
+        assert.equal(next.hasAttribute("href"), false);
+        assert.equal(next.hasAttribute("to"), false);
+        view.act(() => next.click());
+        assert.deepEqual(calls, []);
+      } finally { view.unmount(); }
+    });
+
     it("Pagination: un enlace deshabilitado pierde el href y el foco", () => {
       const view = mount(lib, h(lib.PaginationNext, { href: "?p=9", disabled: true }));
       try {

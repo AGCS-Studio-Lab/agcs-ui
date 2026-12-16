@@ -38,9 +38,10 @@ export const Button = forwardRef(
   function Button({ variant = "secondary", size = "default", className, href, type, disabled, ...props }, ref) {
     const classes = buttonClass({ variant, size, className });
     if (href !== undefined) {
-      // Un enlace deshabilitado no navega ni recibe el foco.
+      // Un enlace deshabilitado no navega, no recibe el foco y no corre su onClick.
       if (disabled) {
-        return <a {...props} ref={ref} className={classes} aria-disabled="true" tabIndex={-1} role="link" />;
+        const { onClick: _onClick, ...still } = props;
+        return <a {...still} ref={ref} className={classes} aria-disabled="true" tabIndex={-1} role="link" />;
       }
       return <a {...props} ref={ref} href={href} className={classes} />;
     }

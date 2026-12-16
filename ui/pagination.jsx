@@ -49,8 +49,13 @@ export const PaginationItem = forwardRef(
  */
 function control({ as, href, disabled = false, type, ...props }, ref) {
   if (as !== undefined || href !== undefined) {
+    if (disabled) {
+      // Un <a> sin destino: sin el Link del router, su `to` ni su onClick, no navega ni corre nada.
+      const { onClick: _onClick, to: _to, replace: _replace, state: _state, prefetch: _prefetch, scroll: _scroll,
+        relative: _relative, reloadDocument: _reload, preventScrollReset: _keep, ...still } = props;
+      return <a {...still} ref={ref} role="link" aria-disabled="true" tabIndex={-1} />;
+    }
     const Component = as ?? "a";
-    if (disabled) return <Component {...props} ref={ref} role="link" aria-disabled="true" tabIndex={-1} />;
     return <Component {...props} ref={ref} href={href} />;
   }
   return <button {...props} ref={ref} type={type ?? "button"} disabled={disabled} />;

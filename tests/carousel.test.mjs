@@ -64,6 +64,28 @@ for (const version of REACT_VERSIONS) {
       } finally { view.unmount(); }
     });
 
+    it("la API guardada afuera sigue las opciones nuevas", () => {
+      const h = lib.createElement;
+      let api = null;
+      let setLoop = null;
+      const keep = (value) => { api = value; };
+      function Host() {
+        const [loop, set] = lib.useState(false);
+        setLoop = set;
+        return tree({ setApi: keep, opts: { loop } });
+      }
+      const view = mount(lib, h(Host));
+      try {
+        const saved = api;
+        assert.equal(saved.canScrollPrev(), false);
+        view.act(() => setLoop(true));
+        assert.equal(saved.canScrollPrev(), true);
+        view.act(() => saved.scrollPrev());
+        assert.equal(saved.selectedScrollSnap(), 2);
+        assert.notEqual(api, saved, "se publica de nuevo al cambiar las opciones");
+      } finally { view.unmount(); }
+    });
+
     it("setApi entrega los métodos para moverlo desde afuera", () => {
       let api = null;
       const view = mount(lib, tree({ setApi: (value) => { api = value; } }));

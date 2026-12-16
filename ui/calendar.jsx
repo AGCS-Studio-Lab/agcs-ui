@@ -89,11 +89,22 @@ export const Calendar = forwardRef(
       setView(date);
       onSelect?.(value);
     }
-    /** @param {Date} date */
-    function moveFocus(date) {
-      date = clamp(date);
-      setFocusDay(date);
-      setView(date);
+    /**
+     * Mueve el foco y salta los días deshabilitados: sigue en la dirección de
+     * la tecla (`step`, en días) hasta un día elegible, sin salir de min y max.
+     * Si no hay ninguno, el foco se queda donde estaba.
+     * @param {Date} date @param {number} step
+     */
+    function moveFocus(date, step) {
+      let next = clamp(date);
+      for (let tries = 0; off(next) && tries < 400; tries++) {
+        const ahead = make(next.getFullYear(), next.getMonth(), next.getDate() + step);
+        if (clamp(ahead).getTime() !== ahead.getTime()) break;
+        next = ahead;
+      }
+      if (off(next)) return;
+      setFocusDay(next);
+      setView(next);
       focusPending.current = true;
     }
     /** @param {number} step */
@@ -140,17 +151,18 @@ export const Calendar = forwardRef(
         const m = d.getMonth() + monthsStep;
         return make(y, m, Math.min(d.getDate(), make(y, m + 1, 0).getDate()));
       };
-      const moves = {
-        ArrowLeft: () => make(d.getFullYear(), d.getMonth(), d.getDate() - 1),
-        ArrowRight: () => make(d.getFullYear(), d.getMonth(), d.getDate() + 1),
-        ArrowUp: () => make(d.getFullYear(), d.getMonth(), d.getDate() - 7),
-        ArrowDown: () => make(d.getFullYear(), d.getMonth(), d.getDate() + 7),
-        Home: () => make(d.getFullYear(), d.getMonth(), d.getDate() - ((d.getDay() + 6) % 7)),
-        End: () => make(d.getFullYear(), d.getMonth(), d.getDate() + (6 - ((d.getDay() + 6) % 7))),
-        PageUp: () => (event.shiftKey ? page(-1, 0) : page(0, -1)),
-        PageDown: () => (event.shiftKey ? page(1, 0) : page(0, 1)),
-      }[event.key];
-      if (moves) { event.preventDefault(); moveFocus(moves()); }
+      // Destino de cada tecla y hacia dónde seguir si ese día está deshabilitado.
+      const moves = /** @type {Record<string, () => [Date, number]>} */ ({
+        ArrowLeft: () => [make(d.getFullYear(), d.getMonth(), d.getDate() - 1), -1],
+        ArrowRight: () => [make(d.getFullYear(), d.getMonth(), d.getDate() + 1), 1],
+        ArrowUp: () => [make(d.getFullYear(), d.getMonth(), d.getDate() - 7), -7],
+        ArrowDown: () => [make(d.getFullYear(), d.getMonth(), d.getDate() + 7), 7],
+        Home: () => [make(d.getFullYear(), d.getMonth(), d.getDate() - ((d.getDay() + 6) % 7)), 1],
+        End: () => [make(d.getFullYear(), d.getMonth(), d.getDate() + (6 - ((d.getDay() + 6) % 7))), -1],
+        PageUp: () => [event.shiftKey ? page(-1, 0) : page(0, -1), 1],
+        PageDown: () => [event.shiftKey ? page(1, 0) : page(0, 1), 1],
+      })[event.key];
+      if (moves) { event.preventDefault(); moveFocus(...moves()); }
     }
 
     const year = view.getFullYear();
