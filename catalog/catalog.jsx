@@ -11,11 +11,12 @@ import { demos as b } from "./demos/b.jsx";
 import { demos as c } from "./demos/c.jsx";
 import { demos as d } from "./demos/d.jsx";
 import { demos as e } from "./demos/e.jsx";
+import { demos as f } from "./demos/f.jsx";
 
 /** @typedef {{ render: () => import("react").ReactNode, column?: boolean, note?: string }} Demo */
 
 /** @type {Record<string, Demo>} */
-const DEMOS = { ...base, ...a, ...b, ...c, ...d, ...e, tokens: { render: () => <Tokens />, column: true, note: "Roles de color y de espacio. Los roles de espacio crecen con la pantalla: section a 48 px desde 768 px, page a 24 y 32 px." } };
+const DEMOS = { ...base, ...a, ...b, ...c, ...d, ...e, ...f, tokens: { render: () => <Tokens />, column: true, note: "Roles de color y de espacio. Los roles de espacio crecen con la pantalla: section a 48 px desde 768 px, page a 24 y 32 px." } };
 
 // Grupos de la navegación. Lo que no esté aquí cae en «Otros», para que un
 // ítem nuevo del registro aparezca aunque nadie actualice esta lista.
@@ -29,6 +30,8 @@ const GROUPS = [
   ["Navegación", ["breadcrumb", "pagination", "sidebar", "navigation-menu", "menubar", "context-menu", "popup-menu", "command"]],
   ["Ventanas y avisos", ["dialog", "alert-dialog", "sheet", "drawer", "popover", "hover-card", "tooltip", "toast"]],
   ["Conversación e IA", ["message", "bubble", "marker", "message-scroller", "attachment", "code-block", "trace", "questionnaire"]],
+  ["Maquetación de pantalla", ["page", "stat", "filter-chips", "description-list"]],
+  ["Pantallas base", ["app-shell", "dashboard", "list", "detail", "form", "settings", "sign-in", "states"]],
 ];
 
 const items = registry.items.filter((item) => item.name !== "all");

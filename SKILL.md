@@ -30,6 +30,7 @@ Read `README.md`, then `docs/color.md`, `docs/grid.md` and `ux-rules.md`. This s
 
 - `docs/libreria.md` -- the component library: install components with the shadcn CLI from the `@agcs` registry (`npx shadcn add @agcs/<name>`), never from shadcn's default registry; the exceptions; how to add a component
 - `registry.json` -> `public/r/` (`npm run registry`), `catalog/` (`npm run catalog`) -- the registry and the live catalog of every component
+- `docs/pantallas.md`, `blocks/` -- base screens (app shell, dashboard, list, detail, form, settings, sign-in, states) built only from `ui/`; start a new screen from one (`npx shadcn add @agcs/list`), copy it to the app's routes and change it there. A screen writes no CSS: layout and spacing come from `ui/page.jsx` (PageBar, PageBody, PageHeader, PageSection, PageToolbar, PageColumns, PageCentered), `ui/stat.jsx`, `ui/filter-chips.jsx` and `ui/description-list.jsx`
 - `tokens/colors.css`, `tokens/shadcn.css`, `tokens/tailwind-v4.css`, `tokens/tailwind-v3.cjs`, `tokens/grid.css`, `tokens/spacing.css`, `tokens/fonts.css`
 - `src/palette.js`, `src/series.js`, `src/grid-chart.js`, `src/color-math.js`
 - `tools/check-palette.mjs` -- the tests every change passes

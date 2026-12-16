@@ -63,6 +63,11 @@ body {
   background: var(--surface);
 }
 .catalog__demo--column { flex-direction: column; flex-wrap: nowrap; align-items: stretch; }
+/* El marco de una pantalla base: su propio scroll, el lateral a su alto. */
+.catalog__screen { overflow: auto; border: 1px solid var(--rule); background: var(--surface); }
+.catalog__screen .agcs-sidebar-wrapper { min-height: 100%; }
+.catalog__screen .agcs-sidebar { height: 758px; }
+.catalog__screen .agcs-page-centered[data-screen] { min-height: 100%; }
 .catalog__note { margin: 8px 0 0; color: var(--ink-3); font-size: 12px; max-width: 72ch; }
 
 .catalog__search { padding: 0 16px 16px; }

@@ -1,0 +1,258 @@
+/* AGCS UI — Page v0.1 (16.12.2026). Importa después de tokens/colors.css,
+   tokens/spacing.css, tokens/grid.css, ui/typography.css y ui/button.css.
+
+   El marco de una pantalla con los roles de espacio (docs/espaciado.md):
+   borde lateral --space-page, --space-section entre bloques y
+   --space-group dentro de una sección. Sin radio ni sombra: la jerarquía
+   la dan el espacio, las hairlines y la tipografía.
+
+   PageBody es el contenedor (container query) de lo que va adentro:
+   PageColumns pasa a dos columnas cuando el contenido mide 960 px o más,
+   con el lateral abierto o contraído. */
+
+/* ---- Barra superior ---------------------------------------------------- */
+.agcs-page-bar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 64px;
+  padding: 0 var(--space-page);
+  box-sizing: border-box;
+  color: var(--ink);
+  background: var(--surface);
+  border-bottom: 1px solid var(--rule);
+}
+/* El nombre de la sección cede su ancho antes que los botones: en un
+   teléfono se corta con puntos suspensivos y no empuja la barra. */
+.agcs-page-bar__title {
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.agcs-page-bar__end {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 8px;
+  margin-left: auto;
+}
+
+/* ---- Contenido ---------------------------------------------------------- */
+.agcs-page-body {
+  container-type: inline-size;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-section);
+  min-width: 0;
+  padding: var(--space-section) var(--space-page);
+  box-sizing: border-box;
+  color: var(--ink);
+}
+.agcs-page-body[data-width="narrow"] > * {
+  width: 100%;
+  max-inline-size: 720px;
+}
+
+/* ---- Encabezado de patrón fijo (ux-rules.md §2) -------------------------- */
+.agcs-page-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--space-group);
+}
+.agcs-page-header__content {
+  display: flex;
+  flex: 1 1 480px;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  min-width: 0;
+}
+.agcs-page-header__title,
+.agcs-page-header__subtitle {
+  max-inline-size: 32ch;
+}
+.agcs-page-header__meta {
+  margin: 0;
+  font-size: 0.875rem;
+  line-height: 1.5;
+  color: var(--ink-2);
+}
+.agcs-page-header__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+/* Un enlace suelto, fuera de una frase («Ver todos», «Olvidé mi
+   contraseña»), es un objetivo de 44 px de alto como los botones
+   (ux-rules.md §1). La banda del hover sigue a la línea de texto. */
+.agcs-page-header__actions > .agcs-link,
+.agcs-page-section > .agcs-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}
+.agcs-page-section > .agcs-link {
+  align-self: flex-start;
+}
+
+/* ---- Entrada de módulo: el encabezado sobre el grid (docs/grid.md §2) ----
+   12 pasos de alto como mínimo y 2 de relleno arriba y abajo: con un texto
+   que cabe, la línea inferior cae sobre una línea del grid. */
+.agcs-module-entry {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-group);
+  min-height: 192px;
+  padding: 32px var(--space-page);
+  box-sizing: border-box;
+  color: var(--ink);
+  background-color: var(--surface);
+  border-bottom: 1px solid var(--rule);
+}
+.agcs-module-entry .agcs-page-header__content {
+  flex-basis: 320px;
+}
+.agcs-module-entry__icon {
+  display: flex;
+  flex: none;
+  width: 128px;
+  height: 128px;
+}
+.agcs-module-entry__icon > img,
+.agcs-module-entry__icon > svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+@media (max-width: 767.98px) {
+  .agcs-module-entry__icon {
+    width: 96px;
+    height: 96px;
+  }
+}
+
+/* ---- Volver ---------------------------------------------------------------
+   Botón secundario con la flecha y el nombre corto del destino. El lector de
+   pantalla oye «Volver a Bets». */
+.agcs-page-back {
+  align-self: flex-start;
+  margin-bottom: 16px;
+}
+.agcs-page-back__hint {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* ---- Secciones ------------------------------------------------------------ */
+.agcs-page-section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-group);
+  min-width: 0;
+}
+.agcs-page-section__header {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: end;
+  gap: 4px 16px;
+}
+.agcs-page-section__header > * {
+  grid-column: 1;
+}
+.agcs-page-section__title {
+  margin: 0;
+}
+.agcs-page-section__description {
+  max-inline-size: 70ch;
+  margin: 0;
+  font-size: 0.875rem;
+  line-height: 1.5;
+  color: var(--ink-2);
+}
+.agcs-page-section__header > .agcs-page-section__actions {
+  grid-column: 2;
+  grid-row: 1 / span 2;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+@container (max-width: 479.98px) {
+  .agcs-page-section__header {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .agcs-page-section__header > .agcs-page-section__actions {
+    grid-column: 1;
+    grid-row: auto;
+  }
+}
+
+/* ---- Barra de búsqueda y filtros ---------------------------------------- */
+.agcs-page-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 16px;
+}
+.agcs-page-toolbar > * {
+  flex: 1 1 240px;
+  min-width: 0;
+}
+.agcs-page-toolbar > .agcs-button {
+  flex: none;
+}
+
+/* ---- Al centro: acceso y página que no existe ---------------------------- */
+.agcs-page-centered {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-section);
+  min-height: 480px;
+  padding: var(--space-section) var(--space-page);
+  box-sizing: border-box;
+  color: var(--ink);
+  background: var(--surface);
+}
+.agcs-page-centered[data-screen] {
+  min-height: 100dvh;
+}
+.agcs-page-centered > * {
+  width: 100%;
+  max-inline-size: 400px;
+}
+
+/* ---- Columnas: contenido y lateral ---------------------------------------- */
+.agcs-page-columns {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-section);
+  align-items: start;
+}
+.agcs-page-columns > * {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-section);
+  min-width: 0;
+}
+@container (min-width: 960px) {
+  .agcs-page-columns {
+    grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+  }
+}

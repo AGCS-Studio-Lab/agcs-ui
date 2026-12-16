@@ -9,7 +9,7 @@ import { REACT_VERSIONS, loadWith, mount } from "./helpers/react-dom-env.mjs";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const registry = JSON.parse(readFileSync(join(root, "registry.json"), "utf8"));
-const FILES = ["base", "a", "b", "c", "d", "e"]
+const FILES = ["base", "a", "b", "c", "d", "e", "f"]
   .map((name) => `catalog/demos/${name}.jsx`)
   .filter((path) => existsSync(join(root, path)));
 // Ítems sin muestra propia: código, configuración o el conjunto entero.

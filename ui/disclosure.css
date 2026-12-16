@@ -125,6 +125,13 @@
 .agcs-menu[data-align="end"] > .agcs-menu__panel {
   right: 0;
 }
+/* Anclado a un lado, el panel toma el ancho de su texto: un botón corto
+   («Ana Torres») no parte en dos líneas «Ajustes de la cuenta». Nunca
+   pasa del ancho de la pantalla menos sus bordes. */
+.agcs-menu:is([data-align="start"], [data-align="end"]):not([data-anchor="parent"]) > .agcs-menu__panel {
+  width: max-content;
+  max-width: calc(100vw - 2 * var(--space-page, 16px));
+}
 .agcs-menu[data-align="stretch"] > .agcs-menu__panel {
   right: 0;
   left: 0;

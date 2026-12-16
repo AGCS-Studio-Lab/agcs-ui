@@ -29,9 +29,23 @@ describe("registro @agcs", () => {
     assert.deepEqual(extra, [], "sobran archivos en public/r/");
   });
 
-  it("cada archivo de ui/ está en un ítem", () => {
-    const missing = walk("ui").filter((path) => !listed.has(path));
+  it("cada archivo de ui/ y de blocks/ está en un ítem", () => {
+    const missing = [...walk("ui"), ...walk("blocks")].filter((path) => !listed.has(path));
     assert.deepEqual(missing, []);
+  });
+
+  it("las pantallas base son registry:block, fuera de @agcs/all, con su cabecera", () => {
+    const out = build();
+    const all = JSON.parse(out.get("public/r/all.json"));
+    for (const item of registry.items.filter((entry) => entry.files.some((file) => file.path.startsWith("blocks/")))) {
+      assert.equal(item.type, "registry:block", item.name);
+      assert.ok(!all.registryDependencies.includes(`@agcs/${item.name}`), `${item.name} en @agcs/all`);
+      const built = JSON.parse(out.get(`public/r/${item.name}.json`));
+      assert.match(built.files[0].content, /^\/\/ Pantalla base de AGCS-Studio-Lab\/agcs-ui \(blocks\/[\w-]+\.jsx\), registro @agcs v[\d.]+\. Cópiala a tus rutas y cámbiala ahí\.\n"use client";\n/);
+      assert.equal(built.files[0].target, `~/src/agcs-ui/blocks/${item.name}.jsx`);
+      assert.match(built.docs, /Cópiala a tus rutas/);
+    }
+    assert.ok(all.registryDependencies.includes("@agcs/page"));
   });
 
   it("nombres únicos, en minúscula, con título y descripción", () => {
@@ -57,7 +71,7 @@ describe("registro @agcs", () => {
   });
 
   it("todo JSX con Base UI o estado empieza con \"use client\"", () => {
-    for (const path of walk("ui").filter((file) => file.endsWith(".jsx"))) {
+    for (const path of [...walk("ui"), ...walk("blocks")].filter((file) => file.endsWith(".jsx"))) {
       const source = readFileSync(join(root, path), "utf8");
       if (!/@base-ui\/react|\buse(?:State|Effect|Ref|Context|Id|LayoutEffect|Reducer|SyncExternalStore)\b/.test(source)) continue;
       assert.match(source, /^"use client";\n/, `${path} sin "use client"`);

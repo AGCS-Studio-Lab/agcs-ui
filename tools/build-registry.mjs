@@ -11,7 +11,9 @@
 // archivo. Un paquete de npm se fija con la versión de package.json; un
 // archivo de otro ítem se vuelve `@agcs/<ítem>`. Todo ítem con CSS depende de
 // @agcs/tokens. Cada archivo se instala en src/agcs-ui/, con la misma ruta
-// que tiene aquí, y lleva una cabecera que dice de dónde viene.
+// que tiene aquí, y lleva una cabecera que dice de dónde viene. Las pantallas
+// base de blocks/ son registry:block: quedan fuera de @agcs/all y su cabecera
+// dice que se copian a las rutas de la app.
 // Sin dependencias.
 import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join, posix, relative, resolve } from "node:path";
@@ -51,7 +53,10 @@ export function packageOf(spec) {
 }
 
 function header(path, version) {
-  const text = `Copiado de ${REPO} (${path}) por el registro ${NAMESPACE}, v${version}. No editar aquí: el cambio va en agcs-ui.`;
+  // Una pantalla base es un punto de partida: la app la copia a sus rutas y la cambia ahí.
+  const text = path.startsWith("blocks/")
+    ? `Pantalla base de ${REPO} (${path}), registro ${NAMESPACE} v${version}. Cópiala a tus rutas y cámbiala ahí.`
+    : `Copiado de ${REPO} (${path}) por el registro ${NAMESPACE}, v${version}. No editar aquí: el cambio va en agcs-ui.`;
   if (path.endsWith(".css")) return `/* ${text} */\n`;
   if (/\.(?:[cm]?jsx?|tsx?)$/.test(path)) return `// ${text}\n`;
   return "";
@@ -91,8 +96,11 @@ export function build() {
   for (const item of registry.items) {
     const deps = new Set(item.dependencies ?? []);
     const registryDeps = new Set(item.registryDependencies ?? []);
+    // @agcs/all es la librería: las pantallas base se instalan una por una.
     if (item.name === "all") {
-      for (const other of registry.items) if (other.name !== "all") registryDeps.add(`${NAMESPACE}/${other.name}`);
+      for (const other of registry.items) {
+        if (other.name !== "all" && other.type !== "registry:block") registryDeps.add(`${NAMESPACE}/${other.name}`);
+      }
     }
     let hasCss = false;
     const files = [];

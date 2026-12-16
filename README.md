@@ -38,6 +38,8 @@ y reglas de UX. Donde algo de aquí choque con la marca, se corrige aquí.
 | `tools/build-registry.mjs` | Arma `public/r/` y `ui/index.css` desde `registry.json`, con las dependencias que lee de los imports. |
 | `catalog/` | El catálogo: una muestra viva por componente, en claro y oscuro. `npm run catalog` lo arma en `catalog/dist/index.html`. |
 | `docs/libreria.md` | Cómo instalar la librería en una app, las excepciones y cómo sumar un componente. |
+| `blocks/` | Las pantallas base: marco de la app, dashboard, lista, detalle, formulario, ajustes, acceso y estados, armadas solo con `ui/`. Se instalan una por una (`@agcs/list`) y se copian a las rutas. |
+| `docs/pantallas.md` | Qué resuelve cada pantalla base, cómo se instala y cambia, y las piezas de maquetación (`ui/page.jsx`, `ui/stat.jsx`, `ui/filter-chips.jsx`, `ui/description-list.jsx`). |
 | `docs/color.md` | Las reglas de color y las decisiones del 24 de septiembre de 2026. |
 | `docs/grid.md` | Dónde va el grid en una app y las condiciones para ponerlo detrás de un gráfico. |
 | `ux-rules.md` | Reglas de UX y accesibilidad para apps. |
@@ -545,4 +547,8 @@ Revisa también el grid. Si algo falla, el cambio no entra.
   abre con «Menú» en móvil; la tarjeta de Attachment que abre se invierte
   como `.agcs-open`. El espaciado queda en `tokens/spacing.css` (4 a 96 px y
   cuatro roles), con `tools/check-spacing.mjs` para las apps.
-- **Pendiente:** el sitio de documentación y pantallas base.
+- **v0.15 (16 dic 2026):** pantallas base en `blocks/`, ocho ítems
+  `registry:block` fuera de `@agcs/all`, y las piezas de maquetación con las
+  que se arman sin CSS propio: Page, Stat, FilterChips y DescriptionList.
+  Guía en `docs/pantallas.md`.
+- **Pendiente:** el sitio de documentación.

@@ -1334,6 +1334,204 @@
       ]
     },
     {
+      "name": "page",
+      "type": "registry:ui",
+      "title": "Page",
+      "description": "El marco de una pantalla: barra superior, encabezado de patrón fijo, entrada de módulo sobre el grid, Volver, secciones, barra de filtros, columnas y la columna al centro.",
+      "registryDependencies": [
+        "@agcs/typography"
+      ],
+      "files": [
+        {
+          "path": "ui/page.jsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "ui/page.css",
+          "type": "registry:file"
+        }
+      ]
+    },
+    {
+      "name": "stat",
+      "type": "registry:ui",
+      "title": "Stat",
+      "description": "Indicadores de una vista, cuatro o cinco como mucho: cifra en formato de México, su comparación y su estado escrito.",
+      "registryDependencies": [
+        "@agcs/typography"
+      ],
+      "files": [
+        {
+          "path": "ui/stat.jsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "ui/stat.css",
+          "type": "registry:file"
+        }
+      ]
+    },
+    {
+      "name": "filter-chips",
+      "type": "registry:ui",
+      "title": "Filter Chips",
+      "description": "Los filtros activos de una lista como chips cuadrados que se quitan, con el foco al siguiente.",
+      "files": [
+        {
+          "path": "ui/filter-chips.jsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "ui/filter-chips.css",
+          "type": "registry:file"
+        }
+      ]
+    },
+    {
+      "name": "description-list",
+      "type": "registry:ui",
+      "title": "Description List",
+      "description": "Los datos de un registro como pares de término y valor, en filas o en columna.",
+      "files": [
+        {
+          "path": "ui/description-list.jsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "ui/description-list.css",
+          "type": "registry:file"
+        }
+      ]
+    },
+    {
+      "name": "app-shell",
+      "type": "registry:block",
+      "title": "Pantalla · Marco de la app",
+      "description": "El lateral con el ítem de navegación, la barra con el nombre de la sección y el menú de cuenta y workspace, y el contenido de cada pantalla.",
+      "docs": "Pantalla base: llega a src/agcs-ui/blocks/ como punto de partida. Cópiala a tus rutas, cambia los datos de ejemplo y los <a> por el Link de tu router. En tus rutas la revisan check-toggles, check-motion y check-spacing. Guía en docs/pantallas.md de agcs-ui.",
+      "categories": [
+        "pantallas"
+      ],
+      "files": [
+        {
+          "path": "blocks/app-shell.jsx",
+          "type": "registry:block"
+        }
+      ]
+    },
+    {
+      "name": "dashboard",
+      "type": "registry:block",
+      "title": "Pantalla · Dashboard",
+      "description": "La entrada de un módulo sobre el grid, cuatro indicadores con su comparación, un gráfico con un dato en lime y lo que requiere atención.",
+      "docs": "Pantalla base: llega a src/agcs-ui/blocks/ como punto de partida. Cópiala a tus rutas, cambia los datos de ejemplo y los <a> por el Link de tu router. En tus rutas la revisan check-toggles, check-motion y check-spacing. Guía en docs/pantallas.md de agcs-ui.",
+      "categories": [
+        "pantallas"
+      ],
+      "files": [
+        {
+          "path": "blocks/dashboard.jsx",
+          "type": "registry:block"
+        }
+      ]
+    },
+    {
+      "name": "list",
+      "type": "registry:block",
+      "title": "Pantalla · Lista",
+      "description": "El índice de un módulo: búsqueda, filtros con chips, tabla ordenable y los dos vacíos, sin resultados y sin registros.",
+      "docs": "Pantalla base: llega a src/agcs-ui/blocks/ como punto de partida. Cópiala a tus rutas, cambia los datos de ejemplo y los <a> por el Link de tu router. En tus rutas la revisan check-toggles, check-motion y check-spacing. Guía en docs/pantallas.md de agcs-ui.",
+      "categories": [
+        "pantallas"
+      ],
+      "files": [
+        {
+          "path": "blocks/list.jsx",
+          "type": "registry:block"
+        }
+      ]
+    },
+    {
+      "name": "detail",
+      "type": "registry:block",
+      "title": "Pantalla · Detalle",
+      "description": "Un registro con Volver, su estado escrito, el aviso de guardrail, métricas, check-ins, sus datos al lado y Archivar con confirmación.",
+      "docs": "Pantalla base: llega a src/agcs-ui/blocks/ como punto de partida. Cópiala a tus rutas, cambia los datos de ejemplo y los <a> por el Link de tu router. En tus rutas la revisan check-toggles, check-motion y check-spacing. Guía en docs/pantallas.md de agcs-ui.",
+      "categories": [
+        "pantallas"
+      ],
+      "files": [
+        {
+          "path": "blocks/detail.jsx",
+          "type": "registry:block"
+        }
+      ]
+    },
+    {
+      "name": "form",
+      "type": "registry:block",
+      "title": "Pantalla · Formulario",
+      "description": "Crear un registro: grupos con leyenda, ayuda bajo cada campo y, al enviar, un resumen de lo que falta que enlaza a cada campo.",
+      "docs": "Pantalla base: llega a src/agcs-ui/blocks/ como punto de partida. Cópiala a tus rutas, cambia los datos de ejemplo y los <a> por el Link de tu router. En tus rutas la revisan check-toggles, check-motion y check-spacing. Guía en docs/pantallas.md de agcs-ui.",
+      "categories": [
+        "pantallas"
+      ],
+      "files": [
+        {
+          "path": "blocks/form.jsx",
+          "type": "registry:block"
+        }
+      ]
+    },
+    {
+      "name": "settings",
+      "type": "registry:block",
+      "title": "Pantalla · Ajustes",
+      "description": "Perfil con su botón de guardar, avisos con interruptores, opciones excluyentes y salir del workspace con confirmación.",
+      "docs": "Pantalla base: llega a src/agcs-ui/blocks/ como punto de partida. Cópiala a tus rutas, cambia los datos de ejemplo y los <a> por el Link de tu router. En tus rutas la revisan check-toggles, check-motion y check-spacing. Guía en docs/pantallas.md de agcs-ui.",
+      "categories": [
+        "pantallas"
+      ],
+      "files": [
+        {
+          "path": "blocks/settings.jsx",
+          "type": "registry:block"
+        }
+      ]
+    },
+    {
+      "name": "sign-in",
+      "type": "registry:block",
+      "title": "Pantalla · Acceso",
+      "description": "Entrar a la app: correo y contraseña con autocompletado, errores en el campo, aviso sin pistas y envío que no se repite.",
+      "docs": "Pantalla base: llega a src/agcs-ui/blocks/ como punto de partida. Cópiala a tus rutas, cambia los datos de ejemplo y los <a> por el Link de tu router. En tus rutas la revisan check-toggles, check-motion y check-spacing. Guía en docs/pantallas.md de agcs-ui.",
+      "categories": [
+        "pantallas"
+      ],
+      "files": [
+        {
+          "path": "blocks/sign-in.jsx",
+          "type": "registry:block"
+        }
+      ]
+    },
+    {
+      "name": "states",
+      "type": "registry:block",
+      "title": "Pantalla · Estados",
+      "description": "Vista vacía sobre el grid, sección que carga, sección que falla con Reintentar y página que no existe.",
+      "docs": "Pantalla base: llega a src/agcs-ui/blocks/ como punto de partida. Cópiala a tus rutas, cambia los datos de ejemplo y los <a> por el Link de tu router. En tus rutas la revisan check-toggles, check-motion y check-spacing. Guía en docs/pantallas.md de agcs-ui.",
+      "categories": [
+        "pantallas"
+      ],
+      "files": [
+        {
+          "path": "blocks/states.jsx",
+          "type": "registry:block"
+        }
+      ]
+    },
+    {
       "name": "all",
       "type": "registry:item",
       "title": "Toda la librería",

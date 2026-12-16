@@ -1,0 +1,44 @@
+/* AGCS UI — FilterChips v0.1 (16.12.2026). Importa después de
+   tokens/colors.css y ui/button.css.
+
+   Chips cuadrados de 44 px con borde de tinta: el texto del filtro en mono y
+   el botón de ícono para quitarlo, separado por una hairline. El botón mide
+   42 px por dentro del borde del chip; con el borde, el chip mide 44.
+   «Quitar filtros» va al final, como botón sin borde. */
+.agcs-filter-chips {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.agcs-filter-chips__list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.agcs-filter-chip {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 0 0 12px;
+  box-sizing: border-box;
+  font-family: var(--font-mono);
+  font-size: 0.875rem;
+  line-height: 1.3;
+  color: var(--ink);
+  background: var(--surface);
+  border: 1px solid var(--ink);
+  border-radius: 0;
+}
+.agcs-filter-chip__text {
+  padding-right: 8px;
+}
+.agcs-filter-chip__remove.agcs-button--icon {
+  width: 42px;
+  min-width: 42px;
+  min-height: 42px;
+  border-left: 1px solid var(--rule);
+}

@@ -2,6 +2,20 @@
    líneas finas, cifras mono, tooltip plano con borde de tinta. Sin radio,
    sin sombra, sin relleno decorativo. */
 
+/* La figura del gráfico: el gráfico y, abajo, la conclusión escrita. */
+.agcs-chart-figure {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+  margin: 0;
+}
+.agcs-chart-figure > figcaption {
+  font-size: 0.875rem;
+  line-height: 1.5;
+  color: var(--ink-2);
+}
+
 .agcs-chart {
   width: 100%;
   aspect-ratio: 16 / 9;

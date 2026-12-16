@@ -17,6 +17,10 @@
 .agcs-sidebar {
   position: sticky;
   top: 0;
+  /* sticky crea su propio contexto de apilamiento: sin z-index, un
+     elemento posicionado del contenido (el gráfico) tapa el tooltip del
+     lateral contraído y el menú de cuenta que abre hacia la derecha. */
+  z-index: 30;
   display: flex;
   flex: none;
   flex-direction: column;

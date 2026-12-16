@@ -4,7 +4,7 @@
 //
 //   columns     [{ key, header, cell?, numeric?, sortable?, sortValue? }].
 //               Sin `cell`, la celda muestra row[key]; una cifra en columna
-//               numeric sale con el formato español.
+//               numeric sale con el formato de México.
 //   sorting     { key, direction: "asc" | "desc" } o null. El encabezado de
 //               una columna sortable es un botón que pasa de ascendente a
 //               descendente y a sin orden; el <th> lleva aria-sort. Las

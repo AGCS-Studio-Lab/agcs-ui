@@ -11,8 +11,9 @@
 //   Sin pie ni donut: barras horizontales ordenadas. Eje desde cero.
 //
 // ChartTooltipContent y ChartLegendContent leen los nombres del config y
-// formatean las cifras en español. Importa ui/chart.css después de
-// tokens/colors.css.
+// formatean las cifras en el formato de México. Envuelve el gráfico en
+// <figure className="agcs-chart-figure"> con la conclusión en <figcaption>.
+// Importa ui/chart.css después de tokens/colors.css.
 import { createContext, forwardRef, useContext, useId } from "react";
 import { Legend, ResponsiveContainer, Tooltip } from "recharts";
 import { cx } from "./utils.js";

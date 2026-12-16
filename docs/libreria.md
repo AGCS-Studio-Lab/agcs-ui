@@ -58,6 +58,9 @@ npx shadcn@latest view @agcs/dialog               # ver un ítem antes de instal
   `src/agcs-ui/fonts/` una vez.
 - Para actualizar un componente: `npx shadcn@latest add @agcs/<nombre> --overwrite`.
   No se edita en la app: el cambio va en agcs-ui.
+- Las pantallas base (`@agcs/app-shell`, `@agcs/list`…) se piden una por
+  una y no vienen en `@agcs/all`: llegan a `src/agcs-ui/blocks/` y se copian
+  a las rutas de la app. Ver `docs/pantallas.md`.
 - Los checkers de CI también se instalan desde el registro:
   `npx shadcn@latest add @agcs/checks` deja `tools/check-toggles.mjs`,
   `tools/check-motion.mjs` y `tools/check-spacing.mjs`.

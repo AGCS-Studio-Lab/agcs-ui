@@ -1,0 +1,60 @@
+/* AGCS UI — Stat v0.1 (16.12.2026). Importa después de tokens/colors.css y
+   ui/typography.css.
+
+   Un recuadro con hairlines entre los indicadores. Cada uno ocupa 192 px como
+   mínimo; si no caben en una fila, pasan a la siguiente. La línea de la
+   izquierda y la de arriba se corren 1 px hacia afuera y el grupo las recorta:
+   la primera de cada fila y la primera fila no llevan línea propia.
+
+   Cifra en N27 700 de 32 px, etiqueta en mono mayúsculas y comparación en
+   --ink-2. Sin color por subir o bajar: el estado va escrito en un Badge. */
+.agcs-stat-group {
+  display: flex;
+  flex-wrap: wrap;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  color: var(--ink);
+  background: var(--surface);
+  border: 1px solid var(--rule);
+  border-radius: 0;
+}
+.agcs-stat {
+  display: flex;
+  flex: 1 1 192px;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+  margin: -1px 0 0 -1px;
+  padding: 16px 24px;
+  box-sizing: border-box;
+  border-top: 1px solid var(--rule);
+  border-left: 1px solid var(--rule);
+}
+.agcs-stat > dt,
+.agcs-stat > dd {
+  margin: 0;
+}
+.agcs-stat__value {
+  font-family: var(--font-title);
+  font-size: 2rem;
+  font-weight: 700;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
+}
+.agcs-stat__comparison {
+  font-size: 0.875rem;
+  line-height: 1.4;
+  color: var(--ink-2);
+}
+.agcs-stat__delta {
+  font-weight: 500;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+.agcs-stat__state {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
