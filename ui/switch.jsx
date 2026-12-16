@@ -1,3 +1,4 @@
+"use client";
 // AGCS UI — Switch v0.1. Interruptor de encendido (role="switch") para un
 // ajuste que se activa o desactiva. Pista de 52 × 28 con borde de tinta y un
 // cuadrado de 20 px; activado, la pista en tinta y el cuadrado a la derecha.

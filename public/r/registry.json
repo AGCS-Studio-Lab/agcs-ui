@@ -121,7 +121,7 @@
         "@agcs/tokens",
         "@agcs/utils"
       ],
-      "docs": "Importa en tu CSS global, después de tokens/colors.css (rutas desde src/app/globals.css): @import \"../agcs-ui/ui/button.css\";",
+      "docs": "Importa en tu CSS global, después de tokens/colors.css. Desde src/app/globals.css (Next): @import \"../agcs-ui/ui/button.css\"; Desde src/index.css (Vite): @import \"./agcs-ui/ui/button.css\";",
       "files": [
         {
           "path": "ui/button.css",
@@ -143,7 +143,7 @@
       "registryDependencies": [
         "@agcs/tokens"
       ],
-      "docs": "Importa en tu CSS global, después de tokens/colors.css (rutas desde src/app/globals.css): @import \"../agcs-ui/ui/link.css\";",
+      "docs": "Importa en tu CSS global, después de tokens/colors.css. Desde src/app/globals.css (Next): @import \"../agcs-ui/ui/link.css\"; Desde src/index.css (Vite): @import \"./agcs-ui/ui/link.css\";",
       "files": [
         {
           "path": "ui/link.css",
@@ -160,7 +160,7 @@
       "registryDependencies": [
         "@agcs/tokens"
       ],
-      "docs": "Importa en tu CSS global, después de tokens/colors.css (rutas desde src/app/globals.css): @import \"../agcs-ui/ui/open.css\";",
+      "docs": "Importa en tu CSS global, después de tokens/colors.css. Desde src/app/globals.css (Next): @import \"../agcs-ui/ui/open.css\"; Desde src/index.css (Vite): @import \"./agcs-ui/ui/open.css\";",
       "files": [
         {
           "path": "ui/open.css",
@@ -177,7 +177,7 @@
       "registryDependencies": [
         "@agcs/tokens"
       ],
-      "docs": "Importa en tu CSS global, después de tokens/colors.css (rutas desde src/app/globals.css): @import \"../agcs-ui/ui/segmented.css\";",
+      "docs": "Importa en tu CSS global, después de tokens/colors.css. Desde src/app/globals.css (Next): @import \"../agcs-ui/ui/segmented.css\"; Desde src/index.css (Vite): @import \"./agcs-ui/ui/segmented.css\";",
       "files": [
         {
           "path": "ui/segmented.css",
@@ -194,7 +194,7 @@
       "registryDependencies": [
         "@agcs/tokens"
       ],
-      "docs": "Importa en tu CSS global, después de tokens/colors.css (rutas desde src/app/globals.css): @import \"../agcs-ui/ui/switch.css\";",
+      "docs": "Importa en tu CSS global, después de tokens/colors.css. Desde src/app/globals.css (Next): @import \"../agcs-ui/ui/switch.css\"; Desde src/index.css (Vite): @import \"./agcs-ui/ui/switch.css\";",
       "files": [
         {
           "path": "ui/switch.jsx",
@@ -216,7 +216,7 @@
       "registryDependencies": [
         "@agcs/tokens"
       ],
-      "docs": "Importa en tu CSS global, después de tokens/colors.css (rutas desde src/app/globals.css): @import \"../agcs-ui/ui/disclosure.css\";",
+      "docs": "Importa en tu CSS global, después de tokens/colors.css. Desde src/app/globals.css (Next): @import \"../agcs-ui/ui/disclosure.css\"; Desde src/index.css (Vite): @import \"./agcs-ui/ui/disclosure.css\";",
       "files": [
         {
           "path": "ui/disclosure.jsx",
@@ -239,7 +239,7 @@
         "@agcs/disclosure",
         "@agcs/tokens"
       ],
-      "docs": "Importa en tu CSS global, después de tokens/colors.css (rutas desde src/app/globals.css): @import \"../agcs-ui/ui/select.css\";",
+      "docs": "Importa en tu CSS global, después de tokens/colors.css. Desde src/app/globals.css (Next): @import \"../agcs-ui/ui/select.css\"; Desde src/index.css (Vite): @import \"./agcs-ui/ui/select.css\";",
       "files": [
         {
           "path": "ui/select.jsx",
@@ -261,7 +261,7 @@
       "registryDependencies": [
         "@agcs/tokens"
       ],
-      "docs": "Importa en tu CSS global, después de tokens/colors.css (rutas desde src/app/globals.css): @import \"../agcs-ui/ui/date-field.css\";",
+      "docs": "Importa en tu CSS global, después de tokens/colors.css. Desde src/app/globals.css (Next): @import \"../agcs-ui/ui/date-field.css\"; Desde src/index.css (Vite): @import \"./agcs-ui/ui/date-field.css\";",
       "files": [
         {
           "path": "ui/date-field.jsx",
@@ -366,7 +366,7 @@
         "@agcs/tokens",
         "@agcs/utils"
       ],
-      "docs": "Importa en tu CSS global, después de tokens/colors.css (rutas desde src/app/globals.css): @import \"../agcs-ui/ui/checkbox.css\";",
+      "docs": "Importa en tu CSS global, después de tokens/colors.css. Desde src/app/globals.css (Next): @import \"../agcs-ui/ui/checkbox.css\"; Desde src/index.css (Vite): @import \"./agcs-ui/ui/checkbox.css\";",
       "files": [
         {
           "path": "ui/checkbox.jsx",
@@ -389,7 +389,7 @@
         "@agcs/tokens",
         "@agcs/utils"
       ],
-      "docs": "Importa en tu CSS global, después de tokens/colors.css (rutas desde src/app/globals.css): @import \"../agcs-ui/ui/input.css\";",
+      "docs": "Importa en tu CSS global, después de tokens/colors.css. Desde src/app/globals.css (Next): @import \"../agcs-ui/ui/input.css\"; Desde src/index.css (Vite): @import \"./agcs-ui/ui/input.css\";",
       "files": [
         {
           "path": "ui/input.jsx",
@@ -412,7 +412,7 @@
         "@agcs/tokens",
         "@agcs/utils"
       ],
-      "docs": "Importa en tu CSS global, después de tokens/colors.css (rutas desde src/app/globals.css): @import \"../agcs-ui/ui/textarea.css\";",
+      "docs": "Importa en tu CSS global, después de tokens/colors.css. Desde src/app/globals.css (Next): @import \"../agcs-ui/ui/textarea.css\"; Desde src/index.css (Vite): @import \"./agcs-ui/ui/textarea.css\";",
       "files": [
         {
           "path": "ui/textarea.jsx",
@@ -435,7 +435,7 @@
         "@agcs/tokens",
         "@agcs/utils"
       ],
-      "docs": "Importa en tu CSS global, después de tokens/colors.css (rutas desde src/app/globals.css): @import \"../agcs-ui/ui/label.css\";",
+      "docs": "Importa en tu CSS global, después de tokens/colors.css. Desde src/app/globals.css (Next): @import \"../agcs-ui/ui/label.css\"; Desde src/index.css (Vite): @import \"./agcs-ui/ui/label.css\";",
       "files": [
         {
           "path": "ui/label.jsx",
@@ -459,7 +459,7 @@
         "@agcs/tokens",
         "@agcs/utils"
       ],
-      "docs": "Importa en tu CSS global, después de tokens/colors.css (rutas desde src/app/globals.css): @import \"../agcs-ui/ui/field.css\";",
+      "docs": "Importa en tu CSS global, después de tokens/colors.css. Desde src/app/globals.css (Next): @import \"../agcs-ui/ui/field.css\"; Desde src/index.css (Vite): @import \"./agcs-ui/ui/field.css\";",
       "files": [
         {
           "path": "ui/field.jsx",
@@ -483,7 +483,7 @@
         "@agcs/tokens",
         "@agcs/utils"
       ],
-      "docs": "Importa en tu CSS global, después de tokens/colors.css (rutas desde src/app/globals.css): @import \"../agcs-ui/ui/input-group.css\";",
+      "docs": "Importa en tu CSS global, después de tokens/colors.css. Desde src/app/globals.css (Next): @import \"../agcs-ui/ui/input-group.css\"; Desde src/index.css (Vite): @import \"./agcs-ui/ui/input-group.css\";",
       "files": [
         {
           "path": "ui/input-group.jsx",
@@ -507,7 +507,7 @@
         "@agcs/tokens",
         "@agcs/utils"
       ],
-      "docs": "Importa en tu CSS global, después de tokens/colors.css (rutas desde src/app/globals.css): @import \"../agcs-ui/ui/button-group.css\";",
+      "docs": "Importa en tu CSS global, después de tokens/colors.css. Desde src/app/globals.css (Next): @import \"../agcs-ui/ui/button-group.css\"; Desde src/index.css (Vite): @import \"./agcs-ui/ui/button-group.css\";",
       "files": [
         {
           "path": "ui/button-group.jsx",
@@ -530,7 +530,7 @@
         "@agcs/tokens",
         "@agcs/utils"
       ],
-      "docs": "Importa en tu CSS global, después de tokens/colors.css (rutas desde src/app/globals.css): @import \"../agcs-ui/ui/kbd.css\";",
+      "docs": "Importa en tu CSS global, después de tokens/colors.css. Desde src/app/globals.css (Next): @import \"../agcs-ui/ui/kbd.css\"; Desde src/index.css (Vite): @import \"./agcs-ui/ui/kbd.css\";",
       "files": [
         {
           "path": "ui/kbd.jsx",
@@ -556,7 +556,7 @@
         "@agcs/tokens",
         "@agcs/utils"
       ],
-      "docs": "Importa en tu CSS global, después de tokens/colors.css (rutas desde src/app/globals.css): @import \"../agcs-ui/ui/separator.css\";",
+      "docs": "Importa en tu CSS global, después de tokens/colors.css. Desde src/app/globals.css (Next): @import \"../agcs-ui/ui/separator.css\"; Desde src/index.css (Vite): @import \"./agcs-ui/ui/separator.css\";",
       "files": [
         {
           "path": "ui/separator.jsx",
@@ -579,7 +579,7 @@
         "@agcs/tokens",
         "@agcs/utils"
       ],
-      "docs": "Importa en tu CSS global, después de tokens/colors.css (rutas desde src/app/globals.css): @import \"../agcs-ui/ui/badge.css\";",
+      "docs": "Importa en tu CSS global, después de tokens/colors.css. Desde src/app/globals.css (Next): @import \"../agcs-ui/ui/badge.css\"; Desde src/index.css (Vite): @import \"./agcs-ui/ui/badge.css\";",
       "files": [
         {
           "path": "ui/badge.jsx",
@@ -602,7 +602,7 @@
         "@agcs/tokens",
         "@agcs/utils"
       ],
-      "docs": "Importa en tu CSS global, después de tokens/colors.css (rutas desde src/app/globals.css): @import \"../agcs-ui/ui/card.css\";",
+      "docs": "Importa en tu CSS global, después de tokens/colors.css. Desde src/app/globals.css (Next): @import \"../agcs-ui/ui/card.css\"; Desde src/index.css (Vite): @import \"./agcs-ui/ui/card.css\";",
       "files": [
         {
           "path": "ui/card.jsx",
@@ -625,7 +625,7 @@
         "@agcs/tokens",
         "@agcs/utils"
       ],
-      "docs": "Importa en tu CSS global, después de tokens/colors.css (rutas desde src/app/globals.css): @import \"../agcs-ui/ui/alert.css\";",
+      "docs": "Importa en tu CSS global, después de tokens/colors.css. Desde src/app/globals.css (Next): @import \"../agcs-ui/ui/alert.css\"; Desde src/index.css (Vite): @import \"./agcs-ui/ui/alert.css\";",
       "files": [
         {
           "path": "ui/alert.jsx",
@@ -648,7 +648,7 @@
         "@agcs/tokens",
         "@agcs/utils"
       ],
-      "docs": "Importa en tu CSS global, después de tokens/colors.css (rutas desde src/app/globals.css): @import \"../agcs-ui/ui/aspect-ratio.css\";",
+      "docs": "Importa en tu CSS global, después de tokens/colors.css. Desde src/app/globals.css (Next): @import \"../agcs-ui/ui/aspect-ratio.css\"; Desde src/index.css (Vite): @import \"./agcs-ui/ui/aspect-ratio.css\";",
       "files": [
         {
           "path": "ui/aspect-ratio.jsx",
@@ -671,7 +671,7 @@
         "@agcs/tokens",
         "@agcs/utils"
       ],
-      "docs": "Importa en tu CSS global, después de tokens/colors.css (rutas desde src/app/globals.css): @import \"../agcs-ui/ui/skeleton.css\";",
+      "docs": "Importa en tu CSS global, después de tokens/colors.css. Desde src/app/globals.css (Next): @import \"../agcs-ui/ui/skeleton.css\"; Desde src/index.css (Vite): @import \"./agcs-ui/ui/skeleton.css\";",
       "files": [
         {
           "path": "ui/skeleton.jsx",
@@ -694,7 +694,7 @@
         "@agcs/tokens",
         "@agcs/utils"
       ],
-      "docs": "Importa en tu CSS global, después de tokens/colors.css (rutas desde src/app/globals.css): @import \"../agcs-ui/ui/spinner.css\";",
+      "docs": "Importa en tu CSS global, después de tokens/colors.css. Desde src/app/globals.css (Next): @import \"../agcs-ui/ui/spinner.css\"; Desde src/index.css (Vite): @import \"./agcs-ui/ui/spinner.css\";",
       "files": [
         {
           "path": "ui/spinner.jsx",
@@ -716,7 +716,7 @@
       "registryDependencies": [
         "@agcs/tokens"
       ],
-      "docs": "Importa en tu CSS global, después de tokens/colors.css (rutas desde src/app/globals.css): @import \"../agcs-ui/ui/typography.css\";",
+      "docs": "Importa en tu CSS global, después de tokens/colors.css. Desde src/app/globals.css (Next): @import \"../agcs-ui/ui/typography.css\"; Desde src/index.css (Vite): @import \"./agcs-ui/ui/typography.css\";",
       "files": [
         {
           "path": "ui/typography.css",
@@ -734,7 +734,7 @@
         "@agcs/tokens",
         "@agcs/utils"
       ],
-      "docs": "Importa en tu CSS global, después de tokens/colors.css (rutas desde src/app/globals.css): @import \"../agcs-ui/ui/empty.css\";",
+      "docs": "Importa en tu CSS global, después de tokens/colors.css. Desde src/app/globals.css (Next): @import \"../agcs-ui/ui/empty.css\"; Desde src/index.css (Vite): @import \"./agcs-ui/ui/empty.css\";",
       "files": [
         {
           "path": "ui/empty.jsx",
@@ -758,7 +758,7 @@
         "@agcs/tokens",
         "@agcs/utils"
       ],
-      "docs": "Importa en tu CSS global, después de tokens/colors.css (rutas desde src/app/globals.css): @import \"../agcs-ui/ui/item.css\";",
+      "docs": "Importa en tu CSS global, después de tokens/colors.css. Desde src/app/globals.css (Next): @import \"../agcs-ui/ui/item.css\"; Desde src/index.css (Vite): @import \"./agcs-ui/ui/item.css\";",
       "files": [
         {
           "path": "ui/item.jsx",
@@ -781,7 +781,7 @@
         "@agcs/tokens",
         "@agcs/utils"
       ],
-      "docs": "Importa en tu CSS global, después de tokens/colors.css (rutas desde src/app/globals.css): @import \"../agcs-ui/ui/table.css\";",
+      "docs": "Importa en tu CSS global, después de tokens/colors.css. Desde src/app/globals.css (Next): @import \"../agcs-ui/ui/table.css\"; Desde src/index.css (Vite): @import \"./agcs-ui/ui/table.css\";",
       "files": [
         {
           "path": "ui/table.jsx",
@@ -805,7 +805,7 @@
         "@agcs/tokens",
         "@agcs/utils"
       ],
-      "docs": "Importa en tu CSS global, después de tokens/colors.css (rutas desde src/app/globals.css): @import \"../agcs-ui/ui/breadcrumb.css\";",
+      "docs": "Importa en tu CSS global, después de tokens/colors.css. Desde src/app/globals.css (Next): @import \"../agcs-ui/ui/breadcrumb.css\"; Desde src/index.css (Vite): @import \"./agcs-ui/ui/breadcrumb.css\";",
       "files": [
         {
           "path": "ui/breadcrumb.jsx",
@@ -829,7 +829,7 @@
         "@agcs/tokens",
         "@agcs/utils"
       ],
-      "docs": "Importa en tu CSS global, después de tokens/colors.css (rutas desde src/app/globals.css): @import \"../agcs-ui/ui/pagination.css\";",
+      "docs": "Importa en tu CSS global, después de tokens/colors.css. Desde src/app/globals.css (Next): @import \"../agcs-ui/ui/pagination.css\"; Desde src/index.css (Vite): @import \"./agcs-ui/ui/pagination.css\";",
       "files": [
         {
           "path": "ui/pagination.jsx",
@@ -855,7 +855,7 @@
         "@agcs/tokens",
         "@agcs/utils"
       ],
-      "docs": "Importa en tu CSS global, después de tokens/colors.css (rutas desde src/app/globals.css): @import \"../agcs-ui/ui/radio-group.css\";",
+      "docs": "Importa en tu CSS global, después de tokens/colors.css. Desde src/app/globals.css (Next): @import \"../agcs-ui/ui/radio-group.css\"; Desde src/index.css (Vite): @import \"./agcs-ui/ui/radio-group.css\";",
       "files": [
         {
           "path": "ui/radio-group.jsx",
@@ -881,7 +881,7 @@
         "@agcs/tokens",
         "@agcs/utils"
       ],
-      "docs": "Importa en tu CSS global, después de tokens/colors.css (rutas desde src/app/globals.css): @import \"../agcs-ui/ui/slider.css\";",
+      "docs": "Importa en tu CSS global, después de tokens/colors.css. Desde src/app/globals.css (Next): @import \"../agcs-ui/ui/slider.css\"; Desde src/index.css (Vite): @import \"./agcs-ui/ui/slider.css\";",
       "files": [
         {
           "path": "ui/slider.jsx",
@@ -908,7 +908,7 @@
         "@agcs/tokens",
         "@agcs/utils"
       ],
-      "docs": "Importa en tu CSS global, después de tokens/colors.css (rutas desde src/app/globals.css): @import \"../agcs-ui/ui/toggle.css\";",
+      "docs": "Importa en tu CSS global, después de tokens/colors.css. Desde src/app/globals.css (Next): @import \"../agcs-ui/ui/toggle.css\"; Desde src/index.css (Vite): @import \"./agcs-ui/ui/toggle.css\";",
       "files": [
         {
           "path": "ui/toggle.jsx",
@@ -935,7 +935,7 @@
         "@agcs/tokens",
         "@agcs/utils"
       ],
-      "docs": "Importa en tu CSS global, después de tokens/colors.css (rutas desde src/app/globals.css): @import \"../agcs-ui/ui/toggle-group.css\";",
+      "docs": "Importa en tu CSS global, después de tokens/colors.css. Desde src/app/globals.css (Next): @import \"../agcs-ui/ui/toggle-group.css\"; Desde src/index.css (Vite): @import \"./agcs-ui/ui/toggle-group.css\";",
       "files": [
         {
           "path": "ui/toggle-group.jsx",
@@ -962,7 +962,7 @@
         "@agcs/tokens",
         "@agcs/utils"
       ],
-      "docs": "Importa en tu CSS global, después de tokens/colors.css (rutas desde src/app/globals.css): @import \"../agcs-ui/ui/tabs.css\";",
+      "docs": "Importa en tu CSS global, después de tokens/colors.css. Desde src/app/globals.css (Next): @import \"../agcs-ui/ui/tabs.css\"; Desde src/index.css (Vite): @import \"./agcs-ui/ui/tabs.css\";",
       "files": [
         {
           "path": "ui/tabs.jsx",
@@ -988,7 +988,7 @@
         "@agcs/tokens",
         "@agcs/utils"
       ],
-      "docs": "Importa en tu CSS global, después de tokens/colors.css (rutas desde src/app/globals.css): @import \"../agcs-ui/ui/input-otp.css\";",
+      "docs": "Importa en tu CSS global, después de tokens/colors.css. Desde src/app/globals.css (Next): @import \"../agcs-ui/ui/input-otp.css\"; Desde src/index.css (Vite): @import \"./agcs-ui/ui/input-otp.css\";",
       "files": [
         {
           "path": "ui/input-otp.jsx",
@@ -1014,7 +1014,7 @@
         "@agcs/tokens",
         "@agcs/utils"
       ],
-      "docs": "Importa en tu CSS global, después de tokens/colors.css (rutas desde src/app/globals.css): @import \"../agcs-ui/ui/progress.css\";",
+      "docs": "Importa en tu CSS global, después de tokens/colors.css. Desde src/app/globals.css (Next): @import \"../agcs-ui/ui/progress.css\"; Desde src/index.css (Vite): @import \"./agcs-ui/ui/progress.css\";",
       "files": [
         {
           "path": "ui/progress.jsx",
@@ -1040,7 +1040,7 @@
         "@agcs/tokens",
         "@agcs/utils"
       ],
-      "docs": "Importa en tu CSS global, después de tokens/colors.css (rutas desde src/app/globals.css): @import \"../agcs-ui/ui/tooltip.css\";",
+      "docs": "Importa en tu CSS global, después de tokens/colors.css. Desde src/app/globals.css (Next): @import \"../agcs-ui/ui/tooltip.css\"; Desde src/index.css (Vite): @import \"./agcs-ui/ui/tooltip.css\";",
       "files": [
         {
           "path": "ui/tooltip.jsx",
@@ -1066,7 +1066,7 @@
         "@agcs/tokens",
         "@agcs/utils"
       ],
-      "docs": "Importa en tu CSS global, después de tokens/colors.css (rutas desde src/app/globals.css): @import \"../agcs-ui/ui/scroll-area.css\";",
+      "docs": "Importa en tu CSS global, después de tokens/colors.css. Desde src/app/globals.css (Next): @import \"../agcs-ui/ui/scroll-area.css\"; Desde src/index.css (Vite): @import \"./agcs-ui/ui/scroll-area.css\";",
       "files": [
         {
           "path": "ui/scroll-area.jsx",
@@ -1092,7 +1092,7 @@
         "@agcs/tokens",
         "@agcs/utils"
       ],
-      "docs": "Importa en tu CSS global, después de tokens/colors.css (rutas desde src/app/globals.css): @import \"../agcs-ui/ui/avatar.css\";",
+      "docs": "Importa en tu CSS global, después de tokens/colors.css. Desde src/app/globals.css (Next): @import \"../agcs-ui/ui/avatar.css\"; Desde src/index.css (Vite): @import \"./agcs-ui/ui/avatar.css\";",
       "files": [
         {
           "path": "ui/avatar.jsx",
@@ -1116,7 +1116,7 @@
         "@agcs/tokens",
         "@agcs/utils"
       ],
-      "docs": "Importa en tu CSS global, después de tokens/colors.css (rutas desde src/app/globals.css): @import \"../agcs-ui/ui/accordion.css\";",
+      "docs": "Importa en tu CSS global, después de tokens/colors.css. Desde src/app/globals.css (Next): @import \"../agcs-ui/ui/accordion.css\"; Desde src/index.css (Vite): @import \"./agcs-ui/ui/accordion.css\";",
       "files": [
         {
           "path": "ui/accordion.jsx",
@@ -1156,7 +1156,7 @@
         "@agcs/tokens",
         "@agcs/utils"
       ],
-      "docs": "Importa en tu CSS global, después de tokens/colors.css (rutas desde src/app/globals.css): @import \"../agcs-ui/ui/calendar.css\";",
+      "docs": "Importa en tu CSS global, después de tokens/colors.css. Desde src/app/globals.css (Next): @import \"../agcs-ui/ui/calendar.css\"; Desde src/index.css (Vite): @import \"./agcs-ui/ui/calendar.css\";",
       "files": [
         {
           "path": "ui/calendar.jsx",
@@ -1195,7 +1195,7 @@
         "@agcs/tokens",
         "@agcs/utils"
       ],
-      "docs": "Importa en tu CSS global, después de tokens/colors.css (rutas desde src/app/globals.css): @import \"../agcs-ui/ui/resizable.css\";",
+      "docs": "Importa en tu CSS global, después de tokens/colors.css. Desde src/app/globals.css (Next): @import \"../agcs-ui/ui/resizable.css\"; Desde src/index.css (Vite): @import \"./agcs-ui/ui/resizable.css\";",
       "files": [
         {
           "path": "ui/resizable.jsx",
@@ -1219,7 +1219,7 @@
         "@agcs/tokens",
         "@agcs/utils"
       ],
-      "docs": "Importa en tu CSS global, después de tokens/colors.css (rutas desde src/app/globals.css): @import \"../agcs-ui/ui/carousel.css\";",
+      "docs": "Importa en tu CSS global, después de tokens/colors.css. Desde src/app/globals.css (Next): @import \"../agcs-ui/ui/carousel.css\"; Desde src/index.css (Vite): @import \"./agcs-ui/ui/carousel.css\";",
       "files": [
         {
           "path": "ui/carousel.jsx",
@@ -1245,7 +1245,7 @@
         "@agcs/tokens",
         "@agcs/utils"
       ],
-      "docs": "Importa en tu CSS global, después de tokens/colors.css (rutas desde src/app/globals.css): @import \"../agcs-ui/ui/chart.css\";",
+      "docs": "Importa en tu CSS global, después de tokens/colors.css. Desde src/app/globals.css (Next): @import \"../agcs-ui/ui/chart.css\"; Desde src/index.css (Vite): @import \"./agcs-ui/ui/chart.css\";",
       "files": [
         {
           "path": "ui/chart.jsx",
@@ -1271,7 +1271,7 @@
         "@agcs/tokens",
         "@agcs/utils"
       ],
-      "docs": "Importa en tu CSS global, después de tokens/colors.css (rutas desde src/app/globals.css): @import \"../agcs-ui/ui/data-table.css\";",
+      "docs": "Importa en tu CSS global, después de tokens/colors.css. Desde src/app/globals.css (Next): @import \"../agcs-ui/ui/data-table.css\"; Desde src/index.css (Vite): @import \"./agcs-ui/ui/data-table.css\";",
       "files": [
         {
           "path": "ui/data-table.jsx",
@@ -1296,7 +1296,7 @@
         "@agcs/typography",
         "@agcs/utils"
       ],
-      "docs": "Importa en tu CSS global, después de tokens/colors.css (rutas desde src/app/globals.css): @import \"../agcs-ui/ui/sidebar.css\";",
+      "docs": "Importa en tu CSS global, después de tokens/colors.css. Desde src/app/globals.css (Next): @import \"../agcs-ui/ui/sidebar.css\"; Desde src/index.css (Vite): @import \"./agcs-ui/ui/sidebar.css\";",
       "files": [
         {
           "path": "ui/sidebar.jsx",
@@ -1323,7 +1323,7 @@
         "@agcs/tokens",
         "@agcs/utils"
       ],
-      "docs": "Importa en tu CSS global, después de tokens/colors.css (rutas desde src/app/globals.css): @import \"../agcs-ui/ui/alert-dialog.css\";",
+      "docs": "Importa en tu CSS global, después de tokens/colors.css. Desde src/app/globals.css (Next): @import \"../agcs-ui/ui/alert-dialog.css\"; Desde src/index.css (Vite): @import \"./agcs-ui/ui/alert-dialog.css\";",
       "files": [
         {
           "path": "ui/alert-dialog.jsx",
@@ -1346,7 +1346,7 @@
         "@agcs/tokens",
         "@agcs/utils"
       ],
-      "docs": "Importa en tu CSS global, después de tokens/colors.css (rutas desde src/app/globals.css): @import \"../agcs-ui/ui/message.css\";",
+      "docs": "Importa en tu CSS global, después de tokens/colors.css. Desde src/app/globals.css (Next): @import \"../agcs-ui/ui/message.css\"; Desde src/index.css (Vite): @import \"./agcs-ui/ui/message.css\";",
       "files": [
         {
           "path": "ui/message.jsx",
@@ -1372,7 +1372,7 @@
         "@agcs/tokens",
         "@agcs/utils"
       ],
-      "docs": "Importa en tu CSS global, después de tokens/colors.css (rutas desde src/app/globals.css): @import \"../agcs-ui/ui/bubble.css\";",
+      "docs": "Importa en tu CSS global, después de tokens/colors.css. Desde src/app/globals.css (Next): @import \"../agcs-ui/ui/bubble.css\"; Desde src/index.css (Vite): @import \"./agcs-ui/ui/bubble.css\";",
       "files": [
         {
           "path": "ui/bubble.jsx",
@@ -1398,7 +1398,7 @@
         "@agcs/tokens",
         "@agcs/utils"
       ],
-      "docs": "Importa en tu CSS global, después de tokens/colors.css (rutas desde src/app/globals.css): @import \"../agcs-ui/ui/marker.css\";",
+      "docs": "Importa en tu CSS global, después de tokens/colors.css. Desde src/app/globals.css (Next): @import \"../agcs-ui/ui/marker.css\"; Desde src/index.css (Vite): @import \"./agcs-ui/ui/marker.css\";",
       "files": [
         {
           "path": "ui/marker.jsx",
@@ -1422,7 +1422,7 @@
         "@agcs/tokens",
         "@agcs/utils"
       ],
-      "docs": "Importa en tu CSS global, después de tokens/colors.css (rutas desde src/app/globals.css): @import \"../agcs-ui/ui/message-scroller.css\";",
+      "docs": "Importa en tu CSS global, después de tokens/colors.css. Desde src/app/globals.css (Next): @import \"../agcs-ui/ui/message-scroller.css\"; Desde src/index.css (Vite): @import \"./agcs-ui/ui/message-scroller.css\";",
       "files": [
         {
           "path": "ui/message-scroller.jsx",
@@ -1450,7 +1450,7 @@
         "@agcs/tokens",
         "@agcs/utils"
       ],
-      "docs": "Importa en tu CSS global, después de tokens/colors.css (rutas desde src/app/globals.css): @import \"../agcs-ui/ui/attachment.css\";",
+      "docs": "Importa en tu CSS global, después de tokens/colors.css. Desde src/app/globals.css (Next): @import \"../agcs-ui/ui/attachment.css\"; Desde src/index.css (Vite): @import \"./agcs-ui/ui/attachment.css\";",
       "files": [
         {
           "path": "ui/attachment.jsx",
@@ -1474,7 +1474,7 @@
         "@agcs/tokens",
         "@agcs/utils"
       ],
-      "docs": "Importa en tu CSS global, después de tokens/colors.css (rutas desde src/app/globals.css): @import \"../agcs-ui/ui/code-block.css\";",
+      "docs": "Importa en tu CSS global, después de tokens/colors.css. Desde src/app/globals.css (Next): @import \"../agcs-ui/ui/code-block.css\"; Desde src/index.css (Vite): @import \"./agcs-ui/ui/code-block.css\";",
       "files": [
         {
           "path": "ui/code-block.jsx",
@@ -1498,7 +1498,7 @@
         "@agcs/tokens",
         "@agcs/utils"
       ],
-      "docs": "Importa en tu CSS global, después de tokens/colors.css (rutas desde src/app/globals.css): @import \"../agcs-ui/ui/trace.css\";",
+      "docs": "Importa en tu CSS global, después de tokens/colors.css. Desde src/app/globals.css (Next): @import \"../agcs-ui/ui/trace.css\"; Desde src/index.css (Vite): @import \"./agcs-ui/ui/trace.css\";",
       "files": [
         {
           "path": "ui/trace.jsx",
@@ -1522,7 +1522,7 @@
         "@agcs/tokens",
         "@agcs/utils"
       ],
-      "docs": "Importa en tu CSS global, después de tokens/colors.css (rutas desde src/app/globals.css): @import \"../agcs-ui/ui/questionnaire.css\";",
+      "docs": "Importa en tu CSS global, después de tokens/colors.css. Desde src/app/globals.css (Next): @import \"../agcs-ui/ui/questionnaire.css\"; Desde src/index.css (Vite): @import \"./agcs-ui/ui/questionnaire.css\";",
       "files": [
         {
           "path": "ui/questionnaire.jsx",
@@ -1548,7 +1548,7 @@
         "@agcs/typography",
         "@agcs/utils"
       ],
-      "docs": "Importa en tu CSS global, después de tokens/colors.css (rutas desde src/app/globals.css): @import \"../agcs-ui/ui/page.css\";",
+      "docs": "Importa en tu CSS global, después de tokens/colors.css. Desde src/app/globals.css (Next): @import \"../agcs-ui/ui/page.css\"; Desde src/index.css (Vite): @import \"./agcs-ui/ui/page.css\";",
       "files": [
         {
           "path": "ui/page.jsx",
@@ -1572,7 +1572,7 @@
         "@agcs/typography",
         "@agcs/utils"
       ],
-      "docs": "Importa en tu CSS global, después de tokens/colors.css (rutas desde src/app/globals.css): @import \"../agcs-ui/ui/stat.css\";",
+      "docs": "Importa en tu CSS global, después de tokens/colors.css. Desde src/app/globals.css (Next): @import \"../agcs-ui/ui/stat.css\"; Desde src/index.css (Vite): @import \"./agcs-ui/ui/stat.css\";",
       "files": [
         {
           "path": "ui/stat.jsx",
@@ -1596,7 +1596,7 @@
         "@agcs/tokens",
         "@agcs/utils"
       ],
-      "docs": "Importa en tu CSS global, después de tokens/colors.css (rutas desde src/app/globals.css): @import \"../agcs-ui/ui/filter-chips.css\";",
+      "docs": "Importa en tu CSS global, después de tokens/colors.css. Desde src/app/globals.css (Next): @import \"../agcs-ui/ui/filter-chips.css\"; Desde src/index.css (Vite): @import \"./agcs-ui/ui/filter-chips.css\";",
       "files": [
         {
           "path": "ui/filter-chips.jsx",
@@ -1619,7 +1619,7 @@
         "@agcs/tokens",
         "@agcs/utils"
       ],
-      "docs": "Importa en tu CSS global, después de tokens/colors.css (rutas desde src/app/globals.css): @import \"../agcs-ui/ui/description-list.css\";",
+      "docs": "Importa en tu CSS global, después de tokens/colors.css. Desde src/app/globals.css (Next): @import \"../agcs-ui/ui/description-list.css\"; Desde src/index.css (Vite): @import \"./agcs-ui/ui/description-list.css\";",
       "files": [
         {
           "path": "ui/description-list.jsx",
@@ -1921,7 +1921,7 @@
         "@agcs/typography",
         "@agcs/utils"
       ],
-      "docs": "Importa en tu CSS global, después de tokens/colors.css (rutas desde src/app/globals.css): @import \"../agcs-ui/ui/index.css\";",
+      "docs": "Importa en tu CSS global, después de tokens/colors.css. Desde src/app/globals.css (Next): @import \"../agcs-ui/ui/index.css\"; Desde src/index.css (Vite): @import \"./agcs-ui/ui/index.css\";",
       "files": [
         {
           "path": "ui/index.css",

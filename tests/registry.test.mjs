@@ -70,10 +70,14 @@ describe("registro @agcs", () => {
     }
   });
 
-  it("todo JSX con Base UI o estado empieza con \"use client\"", () => {
+  it("todo JSX con Base UI, estado o un handler propio empieza con \"use client\"", () => {
+    // Un handler escrito en el componente (onClick={(event) => …}) no puede
+    // vivir en un Server Component de Next: Switch lo tenía (16.12.2026).
+    const handler = /\bon[A-Z]\w*=\{\s*(?:\(|async\b|function\b|\w+\s*=>)/;
     for (const path of [...walk("ui"), ...walk("blocks")].filter((file) => file.endsWith(".jsx"))) {
       const source = readFileSync(join(root, path), "utf8");
-      if (!/@base-ui\/react|\buse(?:State|Effect|Ref|Context|Id|LayoutEffect|Reducer|SyncExternalStore)\b/.test(source)) continue;
+      if (!/@base-ui\/react|\buse(?:State|Effect|Ref|Context|Id|LayoutEffect|Reducer|SyncExternalStore)\b/.test(source)
+        && !handler.test(source)) continue;
       assert.match(source, /^"use client";\n/, `${path} sin "use client"`);
     }
   });

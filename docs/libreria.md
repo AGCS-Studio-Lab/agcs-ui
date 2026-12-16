@@ -8,7 +8,7 @@ código, igual que con shadcn.
 - Los componentes con comportamiento (foco, teclado, ARIA, capas) se arman
   sobre [Base UI](https://base-ui.com) (`@base-ui/react` 1.9). Base UI no trae
   estilos: el aspecto es el CSS de `ui/`, con los roles de
-  `tokens/colors.css`. Sirve en React 18 (DRIs) y 19 (management).
+  `tokens/colors.css`. Sirve en React 18 y 19; DRIs y management usan 19.
 - Select, Menu y Disclosure, DateField y Switch siguen siendo los de siempre,
   sin dependencias.
 - El CSS es plano y no depende de la versión de Tailwind.
@@ -31,31 +31,47 @@ después agrega `registries`.
 ## Instalar
 
 ```bash
-npx shadcn@latest add @agcs/button @agcs/dialog   # componentes sueltos
+npx shadcn@latest add @agcs/button @agcs/select   # componentes sueltos
 npx shadcn@latest add @agcs/all                   # toda la librería
-npx shadcn@latest view @agcs/dialog               # ver un ítem antes de instalarlo
+npx shadcn@latest view @agcs/select               # ver un ítem antes de instalarlo
 ```
 
 - Cada archivo llega a `src/agcs-ui/` con la misma ruta que tiene en este repo
-  (`src/agcs-ui/ui/dialog.jsx`, `src/agcs-ui/tokens/colors.css`), con una
+  (`src/agcs-ui/ui/select.jsx`, `src/agcs-ui/tokens/colors.css`), con una
   cabecera que dice de dónde viene. Se importa como hasta ahora:
-  `@/agcs-ui/ui/dialog` en management y `@agcs-ui/ui/dialog` en DRIs.
+  `@/agcs-ui/ui/select` en management y `@agcs-ui/ui/select` en DRIs, donde
+  el alias `@agcs-ui` apunta a `src/agcs-ui/` (DRIs #1143).
 - El CLI instala las dependencias de npm (`@base-ui/react`, `recharts` para
   Chart) y los ítems de los que depende cada componente, incluido
   `@agcs/tokens`.
 - El CSS se importa en el CSS global, después de los tokens. Con `@agcs/all`
-  basta una línea:
+  basta una línea para los componentes. Desde `src/app/globals.css` (Next):
 
   ```css
   @import "../agcs-ui/tokens/colors.css";
+  @import "../agcs-ui/tokens/spacing.css";
   @import "../agcs-ui/tokens/shadcn.css";
   @import "../agcs-ui/ui/index.css";
   ```
 
-  Con componentes sueltos, uno por componente (`../agcs-ui/ui/dialog.css`). El
-  CLI muestra la línea al instalar.
+  Desde `src/index.css` (Vite), la misma ruta empieza con `./agcs-ui/`. Con
+  componentes sueltos, una línea por componente (`./agcs-ui/ui/select.css`).
+  El CLI muestra las dos formas al instalar.
+- Si la app ya define clases `agcs-*` con el mismo nombre que la librería
+  (DRIs tiene `agcs-subtitle`, `agcs-display` y `agcs-skeleton`), no importes
+  `ui/index.css` todavía: importa el CSS de los componentes que usas y suma
+  el resto al migrar cada pantalla.
 - Las fuentes son binarias y el registro no las lleva: copia `fonts/` a
   `src/agcs-ui/fonts/` una vez.
+- `@base-ui/react` pide `date-fns` 4 como dependencia opcional. Si la app usa
+  date-fns 3, npm se niega a instalar. La librería no importa la parte de
+  Base UI que usa date-fns, así que basta con aceptar la versión de la app en
+  `package.json`:
+
+  ```json
+  "overrides": { "@base-ui/react": { "date-fns": "$date-fns" } }
+  ```
+
 - Para actualizar un componente: `npx shadcn@latest add @agcs/<nombre> --overwrite`.
   No se edita en la app: el cambio va en agcs-ui.
 - Las pantallas base (`@agcs/app-shell`, `@agcs/list`…) se piden una por
@@ -83,7 +99,8 @@ de AGCS no está. En su lugar:
 | Command | `Select`, con búsqueda; cada acción, como botón. | Una paleta que solo abre con un atajo esconde lo que se puede hacer. |
 | Native Select | `Select`. | Su lista abierta la dibuja el sistema, no el design system. |
 
-`npx shadcn add @agcs/dialog` falla porque el ítem no existe. Si una app
+`npx shadcn add @agcs/dialog`, o cualquier otro de esta tabla, falla porque
+el ítem no existe. Si una app
 necesita algo de esta tabla, la decisión va en agcs-ui, no en la app.
 
 ## Mantener la librería
