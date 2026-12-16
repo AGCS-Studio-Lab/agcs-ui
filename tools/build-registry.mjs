@@ -140,7 +140,10 @@ export function build() {
 
     const docs = [];
     const css = (item.files ?? []).filter((file) => /^ui\/[^/]+\.css$/.test(file.path));
-    if (css.length) docs.push(`Importa en tu CSS global, después de tokens/colors.css (rutas desde src/app/globals.css): ${css.map((file) => `@import "../agcs-ui/${file.path}";`).join(" ")}`);
+    // La ruta depende de dónde está el CSS global: src/app/globals.css en Next
+    // (management) y src/index.css en Vite (DRIs).
+    const imports = (prefix) => css.map((file) => `@import "${prefix}agcs-ui/${file.path}";`).join(" ");
+    if (css.length) docs.push(`Importa en tu CSS global, después de tokens/colors.css. Desde src/app/globals.css (Next): ${imports("../")} Desde src/index.css (Vite): ${imports("./")}`);
     if (item.docs) docs.push(item.docs);
 
     const built = {

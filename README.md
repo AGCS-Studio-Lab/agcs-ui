@@ -87,7 +87,7 @@ lugar de lo que no está y cómo sumar un componente:
 
 `ui/disclosure.jsx` reúne los toggles de contenido y navegación de las apps.
 Cada app lo copia con `ui/disclosure.css`, sin editarlo, y no arma toggles propios. Es React sin
-dependencias y sirve en React 18 (DRIS) y 19 (management). Los tipos van en
+dependencias y sirve en React 18 y 19 (DRIs y management usan 19). Los tipos van en
 JSDoc: management los lee con `allowJs` y DRIS revisa el archivo con `checkJs`.
 El CSS es plano y usa los roles de `tokens/colors.css`, así que no depende de
 la versión de Tailwind ni de que Tailwind escanee `agcs-ui/`.
@@ -556,4 +556,9 @@ Revisa también el grid. Si algo falla, el cambio no entra.
   Command, Toast y Native Select salen; `docs/libreria.md` dice qué usar en
   su lugar.
   Guía en `docs/pantallas.md`.
+- **v0.15.1 (16 dic 2026):** Switch lleva `"use client"` y sirve en Next;
+  la prueba del registro lo exige a todo componente con un handler propio.
+  `docs/libreria.md` y el aviso del CLI dan la ruta del CSS para Next y para
+  Vite, y explican el `overrides` de date-fns que pide Base UI. Salió de
+  instalar la librería en DRIs (DRIs #1143).
 - **Pendiente:** el sitio de documentación.
