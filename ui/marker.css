@@ -1,0 +1,83 @@
+/* AGCS UI — Marker v0.1. Importa después de tokens/colors.css.
+   Mono 12 px en --ink-2. border: dentro de un hairline. separator: la
+   etiqueta entre dos hairlines. Como enlace o botón: opacidad 0.7 en hover,
+   en 160 ms. Sin lime, radio 0, sin sombra. */
+.agcs-marker {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  box-sizing: border-box;
+  min-width: 0;
+  padding: 4px 0;
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  line-height: 1.4;
+  color: var(--ink-2);
+  text-align: left;
+  text-decoration: none;
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+}
+.agcs-marker[data-variant="border"],
+.agcs-marker--border {
+  padding: 8px 12px;
+  border: 1px solid var(--rule);
+}
+.agcs-marker[data-variant="separator"],
+.agcs-marker--separator {
+  justify-content: center;
+  text-align: center;
+}
+.agcs-marker[data-variant="separator"]::before,
+.agcs-marker[data-variant="separator"]::after,
+.agcs-marker--separator::before,
+.agcs-marker--separator::after {
+  flex: 1 1 0;
+  height: 1px;
+  content: "";
+  background: var(--rule);
+}
+
+.agcs-marker__icon {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 16px;
+  height: 16px;
+}
+.agcs-marker__icon > svg {
+  width: 16px;
+  height: 16px;
+}
+.agcs-marker__content {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+/* Marca que responde: enlace o botón. */
+a.agcs-marker,
+button.agcs-marker {
+  cursor: pointer;
+  transition: opacity 160ms cubic-bezier(0.2, 0, 0, 1);
+}
+.agcs-marker:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  a.agcs-marker:hover,
+  button.agcs-marker:not(:disabled):hover {
+    opacity: 0.7;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  a.agcs-marker,
+  button.agcs-marker {
+    transition: none;
+  }
+}

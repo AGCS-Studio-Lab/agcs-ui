@@ -1,0 +1,54 @@
+/* AGCS UI — Alert v0.1. Importa después de tokens/colors.css.
+   Radio 0, sin sombra. Rojo y ámbar van de fondo, nunca como texto sobre
+   claro; el azul de sistema sí va como texto (--text-info). */
+.agcs-alert {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  row-gap: 4px;
+  width: 100%;
+  padding: 12px 16px;
+  box-sizing: border-box;
+  color: var(--ink);
+  background: var(--surface);
+  border: 1px solid var(--ink);
+  border-radius: 0;
+  box-shadow: none;
+}
+.agcs-alert:has(> svg) {
+  grid-template-columns: auto minmax(0, 1fr);
+  column-gap: 12px;
+}
+.agcs-alert > svg {
+  grid-row: 1 / span 2;
+  width: 16px;
+  height: 16px;
+  margin-top: 2px; /* geometría: baja el ícono de 16 px a la primera línea de texto */
+  color: currentColor;
+}
+.agcs-alert__title {
+  font-weight: 500;
+  line-height: 1.4;
+}
+.agcs-alert__description {
+  font-size: 14px;
+  line-height: 1.5;
+}
+.agcs-alert__description p {
+  margin: 0;
+}
+
+.agcs-alert--info {
+  color: var(--text-info);
+  border-color: var(--text-info);
+}
+.agcs-alert--warn {
+  color: var(--state-warn-ink);
+  background: var(--state-warn-bg);
+  border-color: var(--state-warn-bg);
+}
+.agcs-alert--destructive {
+  color: var(--state-risk-ink);
+  background: var(--state-risk-bg);
+  border-color: var(--state-risk-bg);
+}

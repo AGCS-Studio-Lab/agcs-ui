@@ -1,0 +1,20 @@
+/* AGCS UI — Toggle Group v0.1. Importa después de tokens/colors.css y
+   ui/segmented.css, que da el aspecto: presionada en tinta, gris 100 en hover,
+   44 px, 160 ms. Aquí, lo que el selector de vista no cubre: la opción
+   deshabilitada por atributo de datos y la orientación vertical. */
+.agcs-toggle-group__item[data-disabled] {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+.agcs-toggle-group[data-orientation="vertical"] {
+  flex-direction: column;
+  overflow-x: visible;
+}
+.agcs-toggle-group[data-orientation="vertical"] .agcs-toggle-group__item {
+  justify-content: flex-start;
+  border-right: 0;
+  border-bottom: 1px solid var(--rule);
+}
+.agcs-toggle-group[data-orientation="vertical"] .agcs-toggle-group__item:last-child {
+  border-bottom: 0;
+}

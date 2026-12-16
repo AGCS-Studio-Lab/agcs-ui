@@ -1,0 +1,74 @@
+/* AGCS UI — Empty v0.1. Importa después de tokens/colors.css y
+   tokens/grid.css. Sobre el grid de 16 px: el padding y el alto mínimo son
+   pasos enteros, así el borde cae sobre una línea cuando el contenido lo
+   permite. Texto centrado, título en N27. */
+.agcs-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 24px;
+  min-width: 0;
+  min-height: 320px;
+  padding: 48px 32px;
+  box-sizing: border-box;
+  color: var(--ink);
+  text-align: center;
+  background-color: var(--surface);
+  border: 1px solid var(--rule);
+  border-radius: 0;
+}
+.agcs-empty__header {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  max-width: 400px;
+}
+.agcs-empty__media {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 8px;
+}
+.agcs-empty__media[data-variant="icon"] {
+  width: 44px;
+  height: 44px;
+  box-sizing: border-box;
+  color: var(--ink);
+  background: var(--surface);
+  border: 1px solid var(--ink);
+}
+.agcs-empty__media[data-variant="icon"] svg {
+  width: 20px;
+  height: 20px;
+}
+.agcs-empty__title {
+  font-family: var(--font-title);
+  font-size: 20px;
+  font-weight: 700;
+  line-height: 1.25;
+}
+.agcs-empty__description {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--ink-2);
+}
+.agcs-empty__content {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+  max-width: 400px;
+}
+
+/* La acción principal de un vacío es el lime de su vista (ux-rules.md §4,
+   docs/grid.md §2; Max, 16.12.2026): relleno lime, texto en obsidiana y
+   borde negro (en oscuro, el lime basta). Un Button variant="primary"
+   dentro de Empty lo toma solo. Es el único botón en lime de la librería. */
+.agcs-empty .agcs-button--primary {
+  color: var(--highlight-ink);
+  background: var(--highlight);
+  border-color: var(--highlight-edge);
+}

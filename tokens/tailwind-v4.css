@@ -1,8 +1,9 @@
 /* ============================================================
-   AGCS UI -- Tailwind v4   v0.1 (2026-09-24)
+   AGCS UI -- Tailwind v4   v0.2 (2026-12-16)
    ============================================================
    Para agcs-management-system (Next + Tailwind v4). Se importa
-   despues de `@import "tailwindcss";` y de tokens/colors.css.
+   despues de `@import "tailwindcss";`, tokens/colors.css y
+   tokens/spacing.css.
 
    `inline` hace que las clases apunten a los roles, asi que
    cambian solas entre modo claro y oscuro.
@@ -78,6 +79,15 @@
   --color-series-6: var(--series-6);
   --color-series-7: var(--series-7);
   --color-series-other: var(--series-other);
+
+  /* espacio por rol: px-page, py-section, gap-group, gap-related.
+     La escala numerica de Tailwind (p-1 = 4 px) ya es la de AGCS:
+     tools/check-spacing.mjs marca los pasos que quedan fuera
+     (0.5, 1.5, 5, 7...) y los valores arbitrarios. */
+  --spacing-page:    var(--space-page);
+  --spacing-section: var(--space-section);
+  --spacing-group:   var(--space-group);
+  --spacing-related: var(--space-related);
 
   --radius: 0rem;
 }

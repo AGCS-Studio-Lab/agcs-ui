@@ -1,0 +1,23 @@
+/* AGCS UI — Label v0.1. Importa después de tokens/colors.css.
+   Tinta, 14 px, peso 500. El asterisco de obligatorio va en la misma tinta. */
+.agcs-form-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1.4;
+  color: var(--ink);
+  cursor: default;
+}
+.agcs-form-label[for] {
+  cursor: pointer;
+}
+.agcs-form-label__required {
+  color: var(--ink);
+}
+.agcs-form-label:has(+ :disabled),
+.agcs-form-label[data-disabled] {
+  opacity: 0.4;
+  cursor: not-allowed;
+}

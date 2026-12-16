@@ -1,5 +1,6 @@
 // Fila o tarjeta que abre algo (ui/open.css): la inversión usa los roles de
-// tokens/colors.css, conserva estados y lime, y es instantánea.
+// tokens/colors.css, conserva estados y lime, y es instantánea. La tarjeta de
+// Attachment con trigger se invierte con los mismos bloques.
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { describe, it } from "node:test";
@@ -8,11 +9,27 @@ const strip = (text) => text.replace(/\/\*[\s\S]*?\*\//g, "");
 const css = strip(readFileSync(new URL("../ui/open.css", import.meta.url), "utf8"));
 const colors = strip(readFileSync(new URL("../tokens/colors.css", import.meta.url), "utf8"));
 
-// Declaraciones del bloque cuyo selector termina justo antes de " {".
+// Reglas sin anidar: lista de selectores y cuerpo. Las de un @media salen
+// igual, porque se toma solo el bloque más interno.
+const parsed = new Map();
+const rules = (source) => {
+  if (!parsed.has(source)) {
+    parsed.set(source, [...source.matchAll(/([^{}]+)\{([^{}]*)\}/g)].map(([, head, body]) => ({
+      selectors: head.split(",").map((part) => part.trim().replace(/\s+/g, " ")),
+      body,
+    })));
+  }
+  return parsed.get(source);
+};
+const ruleFor = (source, selector) => {
+  const found = rules(source).find((rule) => rule.selectors.includes(selector));
+  assert.ok(found, selector);
+  return found;
+};
+
+// Declaraciones de custom properties del primer bloque que lista el selector.
 function vars(source, selector) {
-  const start = source.indexOf(`${selector} {`);
-  assert.notEqual(start, -1, selector);
-  const body = source.slice(start + selector.length + 2, source.indexOf("}", start));
+  const { body } = ruleFor(source, selector);
   return Object.fromEntries([...body.matchAll(/(--[\w-]+):\s*([^;]+);/g)].map(([, name, value]) => [name, value.trim()]));
 }
 
@@ -21,8 +38,9 @@ const lightRoles = vars(colors.slice(colors.indexOf(":root {\n  --surface:")), "
 const darkRoles = vars(colors, '[data-mode="dark"]');
 const onInk = vars(css, ".agcs-open:focus-visible");
 const onPaper = vars(css, '[data-mode="dark"] .agcs-open:focus-visible');
-const hoverOnInk = vars(css, "  .agcs-open:hover");
-const hoverOnPaper = vars(css, '  [data-mode="dark"] .agcs-open:hover');
+const hoverOnInk = vars(css, ".agcs-open:hover");
+const hoverOnPaper = vars(css, '[data-mode="dark"] .agcs-open:hover');
+const card = (state) => `.agcs-attachment:has(> .agcs-attachment__trigger:${state})`;
 
 describe("ui/open.css", () => {
   it("cambia todos los roles del modo oscuro menos los estados", () => {
@@ -59,5 +77,28 @@ describe("ui/open.css", () => {
 
   it("el foco queda dentro de la fila, en el color del texto invertido", () => {
     assert.match(css, /\.agcs-open:focus-visible \{[^}]*outline: 2px solid var\(--ink\);\s*outline-offset: -4px;/);
+  });
+
+  it("la tarjeta de Attachment con trigger se invierte con los mismos bloques", () => {
+    for (const [own, other] of [
+      [".agcs-open:focus-visible", card("focus-visible")],
+      ['[data-mode="dark"] .agcs-open:focus-visible', `[data-mode="dark"] ${card("focus-visible")}`],
+      [".dark .agcs-open:focus-visible", `.dark ${card("focus-visible")}`],
+      [".agcs-open:hover", card("hover")],
+      ['[data-mode="dark"] .agcs-open:hover', `[data-mode="dark"] ${card("hover")}`],
+      [".dark .agcs-open:hover", `.dark ${card("hover")}`],
+    ]) {
+      assert.equal(ruleFor(css, other), ruleFor(css, own), other);
+    }
+    assert.match(css, /@media \(hover: hover\) and \(pointer: fine\) \{[^@]*\.agcs-attachment:has\(> \.agcs-attachment__trigger:hover\)/);
+  });
+
+  it("la tarjeta no se lleva el contorno: lo pone su trigger, dentro", () => {
+    for (const rule of rules(css)) {
+      if (rule.selectors.some((selector) => selector.includes("agcs-attachment"))) assert.doesNotMatch(rule.body, /outline/);
+    }
+    const attachment = strip(readFileSync(new URL("../ui/attachment.css", import.meta.url), "utf8"));
+    assert.match(attachment, /\.agcs-attachment__trigger:focus-visible \{\s*outline: 2px solid var\(--ink\);\s*outline-offset: -4px;/);
+    assert.doesNotMatch(attachment, /border-color: var\(--ink\)/);
   });
 });

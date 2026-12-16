@@ -1,0 +1,29 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "input-otp",
+  "type": "registry:ui",
+  "title": "Input OTP",
+  "description": "Campo de código de un solo uso, un carácter por casilla.",
+  "dependencies": [
+    "@base-ui/react@1.9.0"
+  ],
+  "registryDependencies": [
+    "@agcs/tokens",
+    "@agcs/utils"
+  ],
+  "files": [
+    {
+      "path": "ui/input-otp.jsx",
+      "content": "// Copiado de AGCS-Studio-Lab/agcs-ui (ui/input-otp.jsx) por el registro @agcs, v0.15.0. No editar aquí: el cambio va en agcs-ui.\n\"use client\";\n// AGCS UI — Input OTP v0.1. Código de un solo uso sobre OTP Field de Base UI\n// (@base-ui/react). Una casilla de 44 × 44 por carácter, con borde de campo;\n// la que tiene el foco, con borde de tinta. Pegar el código lo reparte en las\n// casillas. Sin lime, radio 0, sin sombra.\n// Importa ui/input-otp.css después de tokens/colors.css.\nimport { createContext, forwardRef, useContext } from \"react\";\nimport { OTPField } from \"@base-ui/react/otp-field\";\nimport { cx, withClass } from \"./utils.js\";\n\n/** @type {import(\"react\").Context<{ length: number }>} */\nconst OTPContext = createContext({ length: 0 });\n\n/**\n * `maxLength` (o `length`) es el número de caracteres. `value` y\n * `onValueChange(value)`, o `defaultValue`. `onValueComplete(value)` avisa\n * cuando están todos. Con `id`, un `<label htmlFor>` nombra la primera\n * casilla; las demás se nombran solas («Carácter 2 de 6»).\n * @typedef {Omit<import(\"@base-ui/react/otp-field\").OTPField.Root.Props, \"length\"> & {\n *   maxLength?: number,\n *   length?: number,\n * }} InputOTPProps\n */\nexport const InputOTP = forwardRef(\n  /** @param {InputOTPProps} props @param {import(\"react\").ForwardedRef<HTMLDivElement>} ref */\n  function InputOTP({ className, maxLength, length, ...props }, ref) {\n    const total = length ?? maxLength ?? 6;\n    return (\n      <OTPContext.Provider value={{ length: total }}>\n        <OTPField.Root {...props} ref={ref} length={total} className={withClass(\"agcs-input-otp\", className)} />\n      </OTPContext.Provider>\n    );\n  },\n);\n\n/** Un bloque de casillas juntas, como «123» en «123-456». */\nexport const InputOTPGroup = forwardRef(\n  /** @param {import(\"react\").HTMLAttributes<HTMLDivElement>} props @param {import(\"react\").ForwardedRef<HTMLDivElement>} ref */\n  function InputOTPGroup({ className, ...props }, ref) {\n    return <div {...props} ref={ref} className={cx(\"agcs-input-otp__group\", className)} />;\n  },\n);\n\n/**\n * Una casilla. `index` (desde 0) solo sirve para nombrarla; el orden lo da\n * su lugar en el árbol.\n * @typedef {import(\"@base-ui/react/otp-field\").OTPField.Input.Props & { index?: number }} InputOTPSlotProps\n */\nexport const InputOTPSlot = forwardRef(\n  /** @param {InputOTPSlotProps} props @param {import(\"react\").ForwardedRef<HTMLInputElement>} ref */\n  function InputOTPSlot({ className, index, ...props }, ref) {\n    const { length } = useContext(OTPContext);\n    const label = index != null && index > 0 ? `Carácter ${index + 1} de ${length}` : undefined;\n    return <OTPField.Input aria-label={label} {...props} ref={ref} className={withClass(\"agcs-input-otp__slot\", className)} />;\n  },\n);\n\n/** El guion entre bloques. */\nexport const InputOTPSeparator = forwardRef(\n  /** @param {import(\"@base-ui/react/otp-field\").OTPField.Separator.Props} props @param {import(\"react\").ForwardedRef<HTMLDivElement>} ref */\n  function InputOTPSeparator({ className, ...props }, ref) {\n    return <OTPField.Separator {...props} ref={ref} className={withClass(\"agcs-input-otp__separator\", className)} />;\n  },\n);\n",
+      "type": "registry:ui",
+      "target": "~/src/agcs-ui/ui/input-otp.jsx"
+    },
+    {
+      "path": "ui/input-otp.css",
+      "content": "/* Copiado de AGCS-Studio-Lab/agcs-ui (ui/input-otp.css) por el registro @agcs, v0.15.0. No editar aquí: el cambio va en agcs-ui. */\n/* AGCS UI — Input OTP v0.1. Importa después de tokens/colors.css.\n   Casillas de 44 × 44 en mono, con borde de campo (3:1); la que tiene el foco,\n   borde de tinta y el outline de 2 px. Error: borde rojo de texto. Separador:\n   un guion de hairline. Sin lime, radio 0, sin sombra. */\n.agcs-input-otp {\n  display: inline-flex;\n  flex-wrap: wrap;\n  align-items: center;\n  gap: 8px;\n}\n.agcs-input-otp__group {\n  display: inline-flex;\n  gap: 8px;\n}\n.agcs-input-otp__slot {\n  width: 44px;\n  height: 44px;\n  padding: 0;\n  margin: 0;\n  box-sizing: border-box;\n  font-family: var(--font-mono);\n  font-size: 1.125rem;\n  line-height: 1;\n  color: var(--ink);\n  text-align: center;\n  background: var(--surface);\n  border: 1px solid var(--field-edge);\n  border-radius: 0;\n  box-shadow: none;\n  caret-color: var(--ink);\n}\n.agcs-input-otp__slot:focus {\n  border-color: var(--ink);\n  outline: none;\n}\n.agcs-input-otp__slot:focus-visible {\n  outline: 2px solid var(--ink);\n  outline-offset: 2px;\n}\n.agcs-input-otp__slot[data-invalid],\n.agcs-input-otp__slot[aria-invalid=\"true\"] {\n  border-color: var(--text-error);\n}\n.agcs-input-otp[data-disabled] {\n  opacity: 0.4;\n}\n.agcs-input-otp__slot:disabled {\n  cursor: not-allowed;\n}\n.agcs-input-otp__separator {\n  display: block;\n  width: 12px;\n  height: 1px;\n  background: var(--ink-3);\n}\n",
+      "type": "registry:file",
+      "target": "~/src/agcs-ui/ui/input-otp.css"
+    }
+  ],
+  "docs": "Importa en tu CSS global, después de tokens/colors.css (rutas desde src/app/globals.css): @import \"../agcs-ui/ui/input-otp.css\";"
+}

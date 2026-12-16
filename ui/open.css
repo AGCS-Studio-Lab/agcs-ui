@@ -1,4 +1,4 @@
-/* AGCS UI — Fila o tarjeta que abre algo v0.1. Importa después de
+/* AGCS UI — Fila o tarjeta que abre algo v0.2. Importa después de
    tokens/colors.css.
 
    `.agcs-open` en el <a>, el Link del router o el <button> que ocupa toda la
@@ -6,6 +6,12 @@
    lateral (`.agcs-menu__item`): fondo de tinta y texto en superficie. En modo
    oscuro, fondo Paper y texto Carbon. Decisión de Max del 09.12.2026 (DRIs
    #957, ux-rules.md §6).
+
+   La tarjeta de Attachment con AttachmentTrigger se invierte igual cuando su
+   trigger, que la cubre, tiene hover o foco (16.12.2026). Sus acciones quedan
+   encima del trigger: con el puntero sobre una acción, la tarjeta no se
+   invierte, porque esa acción no abre el archivo. El contorno del foco lo
+   pone el trigger, dentro de la tarjeta (ui/attachment.css).
 
    La inversión cambia los roles dentro del elemento, así que lo de adentro que
    use roles (`text-ink-2`, `border-rule`, `--chart-rest`, enlaces) se lee sobre
@@ -26,7 +32,8 @@
   cursor: pointer;
 }
 
-.agcs-open:focus-visible {
+.agcs-open:focus-visible,
+.agcs-attachment:has(> .agcs-attachment__trigger:focus-visible) {
   --surface:    var(--agcs-carbon);
   --surface-2:  var(--agcs-obsidian);
   --ink:        var(--agcs-paper);
@@ -53,12 +60,17 @@
   --series-other: var(--agcs-series-other-dark);
   color: var(--ink);
   background-color: var(--surface);
+}
+
+.agcs-open:focus-visible {
   outline: 2px solid var(--ink);
   outline-offset: -4px;
 }
 
 .dark .agcs-open:focus-visible,
-[data-mode="dark"] .agcs-open:focus-visible {
+[data-mode="dark"] .agcs-open:focus-visible,
+.dark .agcs-attachment:has(> .agcs-attachment__trigger:focus-visible),
+[data-mode="dark"] .agcs-attachment:has(> .agcs-attachment__trigger:focus-visible) {
   --surface:    var(--agcs-paper);
   --surface-2:  var(--agcs-gray-50);
   --ink:        var(--agcs-carbon);
@@ -86,7 +98,8 @@
 }
 
 @media (hover: hover) and (pointer: fine) {
-  .agcs-open:hover {
+  .agcs-open:hover,
+  .agcs-attachment:has(> .agcs-attachment__trigger:hover) {
     --surface:    var(--agcs-carbon);
     --surface-2:  var(--agcs-obsidian);
     --ink:        var(--agcs-paper);
@@ -116,7 +129,9 @@
   }
 
   .dark .agcs-open:hover,
-  [data-mode="dark"] .agcs-open:hover {
+  [data-mode="dark"] .agcs-open:hover,
+  .dark .agcs-attachment:has(> .agcs-attachment__trigger:hover),
+  [data-mode="dark"] .agcs-attachment:has(> .agcs-attachment__trigger:hover) {
     --surface:    var(--agcs-paper);
     --surface-2:  var(--agcs-gray-50);
     --ink:        var(--agcs-carbon);

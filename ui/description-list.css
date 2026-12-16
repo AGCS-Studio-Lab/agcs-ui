@@ -1,0 +1,45 @@
+/* AGCS UI — DescriptionList v0.1 (16.12.2026). Importa después de
+   tokens/colors.css.
+
+   Una fila por par con hairline debajo. Horizontal: el término ocupa 192 px
+   (un tercio como mucho) y el valor el resto; bajo 480 px de contenedor, uno
+   debajo del otro. Término en --ink-2 y 14 px; valor en tinta y 16 px. */
+.agcs-description-list {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  color: var(--ink);
+  border-top: 1px solid var(--rule);
+}
+.agcs-description-list__item {
+  display: grid;
+  grid-template-columns: minmax(0, min(192px, 33%)) minmax(0, 1fr);
+  align-items: baseline;
+  gap: 4px 16px;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--rule);
+}
+.agcs-description-list[data-orientation="vertical"] .agcs-description-list__item {
+  grid-template-columns: minmax(0, 1fr);
+}
+.agcs-description-list__term,
+.agcs-description-list__details {
+  margin: 0;
+  min-width: 0;
+}
+.agcs-description-list__term {
+  font-size: 0.875rem;
+  line-height: 1.5;
+  color: var(--ink-2);
+}
+.agcs-description-list__details {
+  font-size: 1rem;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+@container (max-width: 479.98px) {
+  .agcs-description-list__item {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

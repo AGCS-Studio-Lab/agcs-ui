@@ -1,0 +1,1310 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry.json",
+  "name": "agcs",
+  "homepage": "https://github.com/AGCS-Studio-Lab/agcs-ui",
+  "items": [
+    {
+      "name": "tokens",
+      "type": "registry:item",
+      "title": "Tokens",
+      "description": "Colores por rol (claro y oscuro), escala de espaciado, puente para shadcn, Tailwind v3 y v4, fuentes y grid de construcción.",
+      "docs": "Copia también la carpeta fonts/ de agcs-ui en src/agcs-ui/fonts/: el registro no lleva archivos binarios.",
+      "files": [
+        {
+          "path": "tokens/colors.css",
+          "type": "registry:file"
+        },
+        {
+          "path": "tokens/shadcn.css",
+          "type": "registry:file"
+        },
+        {
+          "path": "tokens/fonts.css",
+          "type": "registry:file"
+        },
+        {
+          "path": "tokens/grid.css",
+          "type": "registry:file"
+        },
+        {
+          "path": "tokens/spacing.css",
+          "type": "registry:file"
+        },
+        {
+          "path": "tokens/tailwind-v4.css",
+          "type": "registry:file"
+        },
+        {
+          "path": "tokens/tailwind-v3.cjs",
+          "type": "registry:file"
+        }
+      ]
+    },
+    {
+      "name": "palette",
+      "type": "registry:lib",
+      "title": "Paleta en JavaScript",
+      "description": "La paleta para gráficos: series, asignación por entidad, revisión de lo que elige el usuario y geometría del gráfico alineado al grid.",
+      "files": [
+        {
+          "path": "src/palette.js",
+          "type": "registry:lib"
+        },
+        {
+          "path": "src/series.js",
+          "type": "registry:lib"
+        },
+        {
+          "path": "src/color-math.js",
+          "type": "registry:lib"
+        },
+        {
+          "path": "src/grid-chart.js",
+          "type": "registry:lib"
+        }
+      ]
+    },
+    {
+      "name": "utils",
+      "type": "registry:lib",
+      "title": "Utilidades",
+      "description": "cx y withClass: unen las clases de AGCS con las de la app.",
+      "files": [
+        {
+          "path": "ui/utils.js",
+          "type": "registry:lib"
+        }
+      ]
+    },
+    {
+      "name": "checks",
+      "type": "registry:item",
+      "title": "Checkers de CI",
+      "description": "check-toggles, check-motion y check-spacing: marcan toggles, selects, popups, movimiento y espacio hechos fuera de agcs-ui.",
+      "docs": "Agrega a CI: node tools/check-toggles.mjs && node tools/check-motion.mjs && node tools/check-spacing.mjs",
+      "files": [
+        {
+          "path": "tools/check-toggles.mjs",
+          "type": "registry:file",
+          "target": "~/tools/check-toggles.mjs"
+        },
+        {
+          "path": "tools/check-motion.mjs",
+          "type": "registry:file",
+          "target": "~/tools/check-motion.mjs"
+        },
+        {
+          "path": "tools/check-spacing.mjs",
+          "type": "registry:file",
+          "target": "~/tools/check-spacing.mjs"
+        }
+      ]
+    },
+    {
+      "name": "button",
+      "type": "registry:ui",
+      "title": "Button",
+      "description": "Botón principal en tinta, secundario con borde y de ícono de 44 × 44 con tooltip. Un solo alto: 44 px.",
+      "files": [
+        {
+          "path": "ui/button.css",
+          "type": "registry:file"
+        },
+        {
+          "path": "ui/button.jsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "link",
+      "type": "registry:ui",
+      "title": "Link",
+      "description": "Enlace en tinta y subrayado; en hover y foco, banda lime en claro y texto lime en oscuro.",
+      "files": [
+        {
+          "path": "ui/link.css",
+          "type": "registry:file"
+        }
+      ]
+    },
+    {
+      "name": "open",
+      "type": "registry:ui",
+      "title": "Open",
+      "description": "Fila o tarjeta que abre algo: se invierte entera en hover y foco.",
+      "files": [
+        {
+          "path": "ui/open.css",
+          "type": "registry:file"
+        }
+      ]
+    },
+    {
+      "name": "segmented",
+      "type": "registry:ui",
+      "title": "Segmented",
+      "description": "Selector de vista: la opción elegida en tinta, las otras con gris 100 en hover.",
+      "files": [
+        {
+          "path": "ui/segmented.css",
+          "type": "registry:file"
+        }
+      ]
+    },
+    {
+      "name": "switch",
+      "type": "registry:ui",
+      "title": "Switch",
+      "description": "Interruptor en tinta con su estado escrito, «Activado» o «Desactivado».",
+      "files": [
+        {
+          "path": "ui/switch.jsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "ui/switch.css",
+          "type": "registry:file"
+        }
+      ]
+    },
+    {
+      "name": "disclosure",
+      "type": "registry:ui",
+      "title": "Disclosure y Menu",
+      "description": "Disclosure en el flujo de la página y Menu anclado para enlaces y acciones de cuenta. Cubre Dropdown Menu de shadcn; Collapsible y Trace se arman sobre Disclosure.",
+      "files": [
+        {
+          "path": "ui/disclosure.jsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "ui/disclosure.css",
+          "type": "registry:file"
+        }
+      ]
+    },
+    {
+      "name": "select",
+      "type": "registry:ui",
+      "title": "Select",
+      "description": "Campo de elección con búsqueda, creación, texto libre y selección múltiple. Cubre Select y Combobox de shadcn.",
+      "files": [
+        {
+          "path": "ui/select.jsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "ui/select.css",
+          "type": "registry:file"
+        }
+      ]
+    },
+    {
+      "name": "date-field",
+      "type": "registry:ui",
+      "title": "Date Field",
+      "description": "Un solo campo de fecha dd/mm/aaaa con calendario en español. Cubre Date Picker de shadcn.",
+      "files": [
+        {
+          "path": "ui/date-field.jsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "ui/date-field.css",
+          "type": "registry:file"
+        }
+      ]
+    },
+    {
+      "name": "chevron",
+      "type": "registry:ui",
+      "title": "Chevron",
+      "description": "El chevron >> de la marca, en mono.",
+      "files": [
+        {
+          "path": "ui/chevron.jsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "brand-footer",
+      "type": "registry:ui",
+      "title": "Brand Footer",
+      "description": "Pie de marca de las apps.",
+      "files": [
+        {
+          "path": "ui/brand-footer.jsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "brand-icon",
+      "type": "registry:ui",
+      "title": "Brand Icon",
+      "description": "Glifo de documento y flecha (ícono de tema, no el logo).",
+      "files": [
+        {
+          "path": "ui/brand-icon.jsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "lab-stamp",
+      "type": "registry:ui",
+      "title": "Lab Stamp",
+      "description": "Sello de versión de Lab.",
+      "files": [
+        {
+          "path": "ui/lab-stamp.jsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "bpmn",
+      "type": "registry:item",
+      "title": "Tema BPMN",
+      "description": "Tema de AGCS para bpmn-js 18.31.1: roles, esquinas rectas, trazo de 1,5 px y un solo lime por diagrama.",
+      "files": [
+        {
+          "path": "ui/bpmn/agcs-bpmn.css",
+          "type": "registry:file"
+        },
+        {
+          "path": "ui/bpmn/agcs-bpmn.js",
+          "type": "registry:file"
+        }
+      ]
+    },
+    {
+      "name": "checkbox",
+      "type": "registry:ui",
+      "title": "Checkbox",
+      "description": "Casilla de 20 px: vacía con borde de campo, marcada o mixta en tinta. Con su texto forma una fila de 44 px.",
+      "files": [
+        {
+          "path": "ui/checkbox.jsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "ui/checkbox.css",
+          "type": "registry:file"
+        }
+      ]
+    },
+    {
+      "name": "input",
+      "type": "registry:ui",
+      "title": "Input",
+      "description": "Campo de texto de 44 px con borde de campo; foco en tinta e inválido en rojo de error.",
+      "files": [
+        {
+          "path": "ui/input.jsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "ui/input.css",
+          "type": "registry:file"
+        }
+      ]
+    },
+    {
+      "name": "textarea",
+      "type": "registry:ui",
+      "title": "Textarea",
+      "description": "El campo de Input en varias líneas, de 88 px como mínimo y que crece hacia abajo.",
+      "files": [
+        {
+          "path": "ui/textarea.jsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "ui/textarea.css",
+          "type": "registry:file"
+        }
+      ]
+    },
+    {
+      "name": "label",
+      "type": "registry:ui",
+      "title": "Label",
+      "description": "Etiqueta de campo en tinta, 14 px, con asterisco de obligatorio oculto al lector.",
+      "files": [
+        {
+          "path": "ui/label.jsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "ui/label.css",
+          "type": "registry:file"
+        }
+      ]
+    },
+    {
+      "name": "field",
+      "type": "registry:ui",
+      "title": "Field",
+      "description": "Maquetación de formularios: etiqueta, control, descripción, error, grupos y fieldsets.",
+      "files": [
+        {
+          "path": "ui/field.jsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "ui/field.css",
+          "type": "registry:file"
+        }
+      ]
+    },
+    {
+      "name": "input-group",
+      "type": "registry:ui",
+      "title": "Input Group",
+      "description": "Campo con ícono, texto o botón a un lado; el grupo lleva el borde y mide 44 px.",
+      "files": [
+        {
+          "path": "ui/input-group.jsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "ui/input-group.css",
+          "type": "registry:file"
+        }
+      ]
+    },
+    {
+      "name": "button-group",
+      "type": "registry:ui",
+      "title": "Button Group",
+      "description": "Botones pegados que comparten el borde, en fila o en columna.",
+      "registryDependencies": [
+        "@agcs/button"
+      ],
+      "files": [
+        {
+          "path": "ui/button-group.jsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "ui/button-group.css",
+          "type": "registry:file"
+        }
+      ]
+    },
+    {
+      "name": "kbd",
+      "type": "registry:ui",
+      "title": "Kbd",
+      "description": "Tecla o combinación de teclas en mono 12 px.",
+      "files": [
+        {
+          "path": "ui/kbd.jsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "ui/kbd.css",
+          "type": "registry:file"
+        }
+      ]
+    },
+    {
+      "name": "separator",
+      "type": "registry:ui",
+      "title": "Separator",
+      "description": "Línea fina de 1 px, horizontal o vertical, decorativa o semántica.",
+      "files": [
+        {
+          "path": "ui/separator.jsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "ui/separator.css",
+          "type": "registry:file"
+        }
+      ]
+    },
+    {
+      "name": "badge",
+      "type": "registry:ui",
+      "title": "Badge",
+      "description": "Etiqueta corta en mono: contorno, sólida, gris, los tres estados con su texto y el lime del grupo.",
+      "files": [
+        {
+          "path": "ui/badge.jsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "ui/badge.css",
+          "type": "registry:file"
+        }
+      ]
+    },
+    {
+      "name": "card",
+      "type": "registry:ui",
+      "title": "Card",
+      "description": "Bloque con borde fino, sin sombra, con encabezado, acción, contenido y pie.",
+      "files": [
+        {
+          "path": "ui/card.jsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "ui/card.css",
+          "type": "registry:file"
+        }
+      ]
+    },
+    {
+      "name": "alert",
+      "type": "registry:ui",
+      "title": "Alert",
+      "description": "Aviso con título escrito: normal, mensaje del sistema, ámbar de fondo o rojo de fondo con texto blanco.",
+      "files": [
+        {
+          "path": "ui/alert.jsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "ui/alert.css",
+          "type": "registry:file"
+        }
+      ]
+    },
+    {
+      "name": "aspect-ratio",
+      "type": "registry:ui",
+      "title": "Aspect Ratio",
+      "description": "Caja con proporción fija para imágenes y videos.",
+      "files": [
+        {
+          "path": "ui/aspect-ratio.jsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "ui/aspect-ratio.css",
+          "type": "registry:file"
+        }
+      ]
+    },
+    {
+      "name": "skeleton",
+      "type": "registry:ui",
+      "title": "Skeleton",
+      "description": "Estado de carga por defecto: bloque gris sin animación.",
+      "files": [
+        {
+          "path": "ui/skeleton.jsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "ui/skeleton.css",
+          "type": "registry:file"
+        }
+      ]
+    },
+    {
+      "name": "spinner",
+      "type": "registry:ui",
+      "title": "Spinner",
+      "description": "Cuadrado que gira para una acción en curso; quieto con movimiento reducido.",
+      "files": [
+        {
+          "path": "ui/spinner.jsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "ui/spinner.css",
+          "type": "registry:file"
+        }
+      ]
+    },
+    {
+      "name": "typography",
+      "type": "registry:ui",
+      "title": "Typography",
+      "description": "Clases de texto de pantalla: display y títulos en N27, subtítulo en Crimson Pro, etiqueta mono y texto.",
+      "files": [
+        {
+          "path": "ui/typography.css",
+          "type": "registry:file"
+        }
+      ]
+    },
+    {
+      "name": "empty",
+      "type": "registry:ui",
+      "title": "Empty",
+      "description": "Estado vacío sobre el grid de construcción, con su porqué y una acción.",
+      "files": [
+        {
+          "path": "ui/empty.jsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "ui/empty.css",
+          "type": "registry:file"
+        }
+      ]
+    },
+    {
+      "name": "item",
+      "type": "registry:ui",
+      "title": "Item",
+      "description": "Fila de contenido con medio, título, descripción y acciones; con href se invierte entera al abrir.",
+      "registryDependencies": [
+        "@agcs/open"
+      ],
+      "files": [
+        {
+          "path": "ui/item.jsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "ui/item.css",
+          "type": "registry:file"
+        }
+      ]
+    },
+    {
+      "name": "table",
+      "type": "registry:ui",
+      "title": "Table",
+      "description": "Tabla plana con líneas finas, encabezado mono, filas de 44 px y números a la derecha.",
+      "files": [
+        {
+          "path": "ui/table.jsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "ui/table.css",
+          "type": "registry:file"
+        }
+      ]
+    },
+    {
+      "name": "breadcrumb",
+      "type": "registry:ui",
+      "title": "Breadcrumb",
+      "description": "Ruta de navegación con enlaces en tinta y el chevron >> de la marca.",
+      "registryDependencies": [
+        "@agcs/link"
+      ],
+      "files": [
+        {
+          "path": "ui/breadcrumb.jsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "ui/breadcrumb.css",
+          "type": "registry:file"
+        }
+      ]
+    },
+    {
+      "name": "pagination",
+      "type": "registry:ui",
+      "title": "Pagination",
+      "description": "Páginas de 44 × 44 con la actual en tinta, y Anterior y Siguiente como botones de ícono con tooltip.",
+      "registryDependencies": [
+        "@agcs/button"
+      ],
+      "files": [
+        {
+          "path": "ui/pagination.jsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "ui/pagination.css",
+          "type": "registry:file"
+        }
+      ]
+    },
+    {
+      "name": "radio-group",
+      "type": "registry:ui",
+      "title": "Radio Group",
+      "description": "Grupo de opciones donde solo se elige una, con etiqueta clicable y orientación vertical u horizontal.",
+      "files": [
+        {
+          "path": "ui/radio-group.jsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "ui/radio-group.css",
+          "type": "registry:file"
+        }
+      ]
+    },
+    {
+      "name": "slider",
+      "type": "registry:ui",
+      "title": "Slider",
+      "description": "Control deslizante de uno o dos pulgares, con etiqueta y valor visibles.",
+      "files": [
+        {
+          "path": "ui/slider.jsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "ui/slider.css",
+          "type": "registry:file"
+        }
+      ]
+    },
+    {
+      "name": "toggle",
+      "type": "registry:ui",
+      "title": "Toggle",
+      "description": "Botón que se queda presionado o suelto.",
+      "registryDependencies": [
+        "@agcs/button"
+      ],
+      "files": [
+        {
+          "path": "ui/toggle.jsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "ui/toggle.css",
+          "type": "registry:file"
+        }
+      ]
+    },
+    {
+      "name": "toggle-group",
+      "type": "registry:ui",
+      "title": "Toggle Group",
+      "description": "Fila de botones presionables, con una o varias opciones activas a la vez.",
+      "registryDependencies": [
+        "@agcs/segmented"
+      ],
+      "files": [
+        {
+          "path": "ui/toggle-group.jsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "ui/toggle-group.css",
+          "type": "registry:file"
+        }
+      ]
+    },
+    {
+      "name": "tabs",
+      "type": "registry:ui",
+      "title": "Tabs",
+      "description": "Pestañas que muestran un panel a la vez.",
+      "registryDependencies": [
+        "@agcs/segmented"
+      ],
+      "files": [
+        {
+          "path": "ui/tabs.jsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "ui/tabs.css",
+          "type": "registry:file"
+        }
+      ]
+    },
+    {
+      "name": "input-otp",
+      "type": "registry:ui",
+      "title": "Input OTP",
+      "description": "Campo de código de un solo uso, un carácter por casilla.",
+      "files": [
+        {
+          "path": "ui/input-otp.jsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "ui/input-otp.css",
+          "type": "registry:file"
+        }
+      ]
+    },
+    {
+      "name": "progress",
+      "type": "registry:ui",
+      "title": "Progress",
+      "description": "Barra de avance con etiqueta y porcentaje, o un estado indeterminado.",
+      "files": [
+        {
+          "path": "ui/progress.jsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "ui/progress.css",
+          "type": "registry:file"
+        }
+      ]
+    },
+    {
+      "name": "tooltip",
+      "type": "registry:ui",
+      "title": "Tooltip",
+      "description": "Texto de ayuda breve que aparece con el hover o el foco.",
+      "files": [
+        {
+          "path": "ui/tooltip.jsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "ui/tooltip.css",
+          "type": "registry:file"
+        }
+      ]
+    },
+    {
+      "name": "scroll-area",
+      "type": "registry:ui",
+      "title": "Scroll Area",
+      "description": "Zona con desplazamiento propio y barra fina siempre visible.",
+      "files": [
+        {
+          "path": "ui/scroll-area.jsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "ui/scroll-area.css",
+          "type": "registry:file"
+        }
+      ]
+    },
+    {
+      "name": "avatar",
+      "type": "registry:ui",
+      "title": "Avatar",
+      "description": "Foto cuadrada de una persona, con iniciales mientras carga o si falla.",
+      "files": [
+        {
+          "path": "ui/avatar.jsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "ui/avatar.css",
+          "type": "registry:file"
+        }
+      ]
+    },
+    {
+      "name": "accordion",
+      "type": "registry:ui",
+      "title": "Accordion",
+      "description": "Lista de secciones que se abren y cierran, una o varias a la vez, con encabezados de nivel configurable.",
+      "files": [
+        {
+          "path": "ui/accordion.jsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "ui/accordion.css",
+          "type": "registry:file"
+        }
+      ]
+    },
+    {
+      "name": "collapsible",
+      "type": "registry:ui",
+      "title": "Collapsible",
+      "description": "Bloque que muestra u oculta su contenido con un botón, sobre Disclosure.",
+      "files": [
+        {
+          "path": "ui/collapsible.jsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "calendar",
+      "type": "registry:ui",
+      "title": "Calendar",
+      "description": "Calendario mensual siempre visible para elegir una fecha, con vista de meses y navegación por teclado.",
+      "files": [
+        {
+          "path": "ui/calendar.jsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "ui/calendar.css",
+          "type": "registry:file"
+        }
+      ]
+    },
+    {
+      "name": "direction",
+      "type": "registry:ui",
+      "title": "Direction",
+      "description": "Proveedor de dirección de lectura (ltr o rtl) para los componentes de Base UI.",
+      "files": [
+        {
+          "path": "ui/direction.jsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "resizable",
+      "type": "registry:ui",
+      "title": "Resizable",
+      "description": "Paneles que se reparten el espacio y se redimensionan arrastrando o con el teclado.",
+      "files": [
+        {
+          "path": "ui/resizable.jsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "ui/resizable.css",
+          "type": "registry:file"
+        }
+      ]
+    },
+    {
+      "name": "carousel",
+      "type": "registry:ui",
+      "title": "Carousel",
+      "description": "Carrusel de diapositivas con scroll-snap, botones anterior y siguiente, y teclado.",
+      "registryDependencies": [
+        "@agcs/button"
+      ],
+      "files": [
+        {
+          "path": "ui/carousel.jsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "ui/carousel.css",
+          "type": "registry:file"
+        }
+      ]
+    },
+    {
+      "name": "chart",
+      "type": "registry:ui",
+      "title": "Chart",
+      "description": "Gráficos de Recharts en los roles de color de AGCS: todo en gris y un dato en lime, o las siete series; tooltip y leyenda que leen el config.",
+      "files": [
+        {
+          "path": "ui/chart.jsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "ui/chart.css",
+          "type": "registry:file"
+        }
+      ]
+    },
+    {
+      "name": "data-table",
+      "type": "registry:ui",
+      "title": "Data Table",
+      "description": "Tabla de datos que ordena por columna, elige filas y pagina.",
+      "files": [
+        {
+          "path": "ui/data-table.jsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "ui/data-table.css",
+          "type": "registry:file"
+        }
+      ]
+    },
+    {
+      "name": "sidebar",
+      "type": "registry:ui",
+      "title": "Sidebar",
+      "description": "Menú lateral de la app que se contrae a íconos, con grupos e ítem elegido en lime con su marca negra. En móvil se abre con el botón «Menú» de la barra.",
+      "registryDependencies": [
+        "@agcs/button",
+        "@agcs/typography"
+      ],
+      "files": [
+        {
+          "path": "ui/sidebar.jsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "ui/sidebar.css",
+          "type": "registry:file"
+        }
+      ]
+    },
+    {
+      "name": "alert-dialog",
+      "type": "registry:ui",
+      "title": "Alert Dialog",
+      "description": "Ventana de confirmación que pide una decisión antes de seguir y no se cierra al tocar fuera.",
+      "registryDependencies": [
+        "@agcs/button"
+      ],
+      "files": [
+        {
+          "path": "ui/alert-dialog.jsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "ui/alert-dialog.css",
+          "type": "registry:file"
+        }
+      ]
+    },
+    {
+      "name": "message",
+      "type": "registry:ui",
+      "title": "Message",
+      "description": "Fila de un mensaje con avatar, encabezado, contenido y pie, alineada al inicio o al final.",
+      "files": [
+        {
+          "path": "ui/message.jsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "ui/message.css",
+          "type": "registry:file"
+        }
+      ]
+    },
+    {
+      "name": "bubble",
+      "type": "registry:ui",
+      "title": "Bubble",
+      "description": "Burbuja de conversación en gris, en tinta o sin fondo, con reacciones y la opción de ser un botón o un enlace.",
+      "files": [
+        {
+          "path": "ui/bubble.jsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "ui/bubble.css",
+          "type": "registry:file"
+        }
+      ]
+    },
+    {
+      "name": "marker",
+      "type": "registry:ui",
+      "title": "Marker",
+      "description": "Marca de estado o de separación dentro de una conversación, en mono de 12 px.",
+      "files": [
+        {
+          "path": "ui/marker.jsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "ui/marker.css",
+          "type": "registry:file"
+        }
+      ]
+    },
+    {
+      "name": "message-scroller",
+      "type": "registry:ui",
+      "title": "Message Scroller",
+      "description": "Marco con scroll que sigue los mensajes nuevos solo si la persona está abajo, con un botón de ícono «Ir al final».",
+      "registryDependencies": [
+        "@agcs/button"
+      ],
+      "files": [
+        {
+          "path": "ui/message-scroller.jsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "ui/message-scroller.css",
+          "type": "registry:file"
+        }
+      ]
+    },
+    {
+      "name": "attachment",
+      "type": "registry:ui",
+      "title": "Attachment",
+      "description": "Tarjeta de archivo adjunto con su estado escrito, acciones de ícono y un disparador que la abre; con el disparador se invierte entera en hover y foco.",
+      "registryDependencies": [
+        "@agcs/button",
+        "@agcs/open"
+      ],
+      "files": [
+        {
+          "path": "ui/attachment.jsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "ui/attachment.css",
+          "type": "registry:file"
+        }
+      ]
+    },
+    {
+      "name": "code-block",
+      "type": "registry:ui",
+      "title": "Code Block",
+      "description": "Bloque de código con numeración, diff en ins/del/mark y el botón «Copiar».",
+      "registryDependencies": [
+        "@agcs/button"
+      ],
+      "files": [
+        {
+          "path": "ui/code-block.jsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "ui/code-block.css",
+          "type": "registry:file"
+        }
+      ]
+    },
+    {
+      "name": "trace",
+      "type": "registry:ui",
+      "title": "Trace",
+      "description": "Registro de los pasos de un agente con el estado escrito y líneas que se abren para ver el detalle.",
+      "files": [
+        {
+          "path": "ui/trace.jsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "ui/trace.css",
+          "type": "registry:file"
+        }
+      ]
+    },
+    {
+      "name": "questionnaire",
+      "type": "registry:ui",
+      "title": "Questionnaire",
+      "description": "Formulario de una pregunta a la vez, con elección única, varias o texto libre, preguntas que se pueden omitir y validación de las obligatorias.",
+      "registryDependencies": [
+        "@agcs/button"
+      ],
+      "files": [
+        {
+          "path": "ui/questionnaire.jsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "ui/questionnaire.css",
+          "type": "registry:file"
+        }
+      ]
+    },
+    {
+      "name": "page",
+      "type": "registry:ui",
+      "title": "Page",
+      "description": "El marco de una pantalla: barra superior, encabezado de patrón fijo, entrada de módulo sobre el grid, Volver, secciones, barra de filtros, columnas y la columna al centro.",
+      "registryDependencies": [
+        "@agcs/typography"
+      ],
+      "files": [
+        {
+          "path": "ui/page.jsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "ui/page.css",
+          "type": "registry:file"
+        }
+      ]
+    },
+    {
+      "name": "stat",
+      "type": "registry:ui",
+      "title": "Stat",
+      "description": "Indicadores de una vista, cuatro o cinco como mucho: cifra en formato de México, su comparación y su estado escrito.",
+      "registryDependencies": [
+        "@agcs/typography"
+      ],
+      "files": [
+        {
+          "path": "ui/stat.jsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "ui/stat.css",
+          "type": "registry:file"
+        }
+      ]
+    },
+    {
+      "name": "filter-chips",
+      "type": "registry:ui",
+      "title": "Filter Chips",
+      "description": "Los filtros activos de una lista como chips cuadrados que se quitan, con el foco al siguiente.",
+      "files": [
+        {
+          "path": "ui/filter-chips.jsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "ui/filter-chips.css",
+          "type": "registry:file"
+        }
+      ]
+    },
+    {
+      "name": "description-list",
+      "type": "registry:ui",
+      "title": "Description List",
+      "description": "Los datos de un registro como pares de término y valor, en filas o en columna.",
+      "files": [
+        {
+          "path": "ui/description-list.jsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "ui/description-list.css",
+          "type": "registry:file"
+        }
+      ]
+    },
+    {
+      "name": "app-shell",
+      "type": "registry:block",
+      "title": "Pantalla · Marco de la app",
+      "description": "El lateral con el ítem de navegación, la barra con el nombre de la sección y el menú de cuenta y workspace, y el contenido de cada pantalla.",
+      "docs": "Pantalla base: llega a src/agcs-ui/blocks/ como punto de partida. Cópiala a tus rutas, cambia los datos de ejemplo y los <a> por el Link de tu router. En tus rutas la revisan check-toggles, check-motion y check-spacing. Guía en docs/pantallas.md de agcs-ui.",
+      "categories": [
+        "pantallas"
+      ],
+      "files": [
+        {
+          "path": "blocks/app-shell.jsx",
+          "type": "registry:block"
+        }
+      ]
+    },
+    {
+      "name": "dashboard",
+      "type": "registry:block",
+      "title": "Pantalla · Dashboard",
+      "description": "La entrada de un módulo sobre el grid, cuatro indicadores con su comparación, un gráfico con un dato en lime y lo que requiere atención.",
+      "docs": "Pantalla base: llega a src/agcs-ui/blocks/ como punto de partida. Cópiala a tus rutas, cambia los datos de ejemplo y los <a> por el Link de tu router. En tus rutas la revisan check-toggles, check-motion y check-spacing. Guía en docs/pantallas.md de agcs-ui.",
+      "categories": [
+        "pantallas"
+      ],
+      "files": [
+        {
+          "path": "blocks/dashboard.jsx",
+          "type": "registry:block"
+        }
+      ]
+    },
+    {
+      "name": "list",
+      "type": "registry:block",
+      "title": "Pantalla · Lista",
+      "description": "El índice de un módulo: búsqueda, filtros con chips, tabla ordenable y los dos vacíos, sin resultados y sin registros.",
+      "docs": "Pantalla base: llega a src/agcs-ui/blocks/ como punto de partida. Cópiala a tus rutas, cambia los datos de ejemplo y los <a> por el Link de tu router. En tus rutas la revisan check-toggles, check-motion y check-spacing. Guía en docs/pantallas.md de agcs-ui.",
+      "categories": [
+        "pantallas"
+      ],
+      "files": [
+        {
+          "path": "blocks/list.jsx",
+          "type": "registry:block"
+        }
+      ]
+    },
+    {
+      "name": "detail",
+      "type": "registry:block",
+      "title": "Pantalla · Detalle",
+      "description": "Un registro con Volver, su estado escrito, el aviso de guardrail, métricas, check-ins, sus datos al lado y Archivar con confirmación.",
+      "docs": "Pantalla base: llega a src/agcs-ui/blocks/ como punto de partida. Cópiala a tus rutas, cambia los datos de ejemplo y los <a> por el Link de tu router. En tus rutas la revisan check-toggles, check-motion y check-spacing. Guía en docs/pantallas.md de agcs-ui.",
+      "categories": [
+        "pantallas"
+      ],
+      "files": [
+        {
+          "path": "blocks/detail.jsx",
+          "type": "registry:block"
+        }
+      ]
+    },
+    {
+      "name": "form",
+      "type": "registry:block",
+      "title": "Pantalla · Formulario",
+      "description": "Crear un registro: grupos con leyenda, ayuda bajo cada campo y, al enviar, un resumen de lo que falta que enlaza a cada campo.",
+      "docs": "Pantalla base: llega a src/agcs-ui/blocks/ como punto de partida. Cópiala a tus rutas, cambia los datos de ejemplo y los <a> por el Link de tu router. En tus rutas la revisan check-toggles, check-motion y check-spacing. Guía en docs/pantallas.md de agcs-ui.",
+      "categories": [
+        "pantallas"
+      ],
+      "files": [
+        {
+          "path": "blocks/form.jsx",
+          "type": "registry:block"
+        }
+      ]
+    },
+    {
+      "name": "settings",
+      "type": "registry:block",
+      "title": "Pantalla · Ajustes",
+      "description": "Perfil con su botón de guardar, avisos con interruptores, opciones excluyentes y salir del workspace con confirmación.",
+      "docs": "Pantalla base: llega a src/agcs-ui/blocks/ como punto de partida. Cópiala a tus rutas, cambia los datos de ejemplo y los <a> por el Link de tu router. En tus rutas la revisan check-toggles, check-motion y check-spacing. Guía en docs/pantallas.md de agcs-ui.",
+      "categories": [
+        "pantallas"
+      ],
+      "files": [
+        {
+          "path": "blocks/settings.jsx",
+          "type": "registry:block"
+        }
+      ]
+    },
+    {
+      "name": "sign-in",
+      "type": "registry:block",
+      "title": "Pantalla · Acceso",
+      "description": "Entrar a la app: correo y contraseña con autocompletado, errores en el campo, aviso sin pistas y envío que no se repite.",
+      "docs": "Pantalla base: llega a src/agcs-ui/blocks/ como punto de partida. Cópiala a tus rutas, cambia los datos de ejemplo y los <a> por el Link de tu router. En tus rutas la revisan check-toggles, check-motion y check-spacing. Guía en docs/pantallas.md de agcs-ui.",
+      "categories": [
+        "pantallas"
+      ],
+      "files": [
+        {
+          "path": "blocks/sign-in.jsx",
+          "type": "registry:block"
+        }
+      ]
+    },
+    {
+      "name": "states",
+      "type": "registry:block",
+      "title": "Pantalla · Estados",
+      "description": "Vista vacía sobre el grid, sección que carga, sección que falla con Reintentar y página que no existe.",
+      "docs": "Pantalla base: llega a src/agcs-ui/blocks/ como punto de partida. Cópiala a tus rutas, cambia los datos de ejemplo y los <a> por el Link de tu router. En tus rutas la revisan check-toggles, check-motion y check-spacing. Guía en docs/pantallas.md de agcs-ui.",
+      "categories": [
+        "pantallas"
+      ],
+      "files": [
+        {
+          "path": "blocks/states.jsx",
+          "type": "registry:block"
+        }
+      ]
+    },
+    {
+      "name": "all",
+      "type": "registry:item",
+      "title": "Toda la librería",
+      "description": "Todos los componentes y ui/index.css, que importa sus CSS.",
+      "files": [
+        {
+          "path": "ui/index.css",
+          "type": "registry:file"
+        }
+      ]
+    }
+  ]
+}

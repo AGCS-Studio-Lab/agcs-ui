@@ -1,0 +1,150 @@
+/* AGCS UI — Typography v0.2 (16.12.2026). Importa después de
+   tokens/colors.css y tokens/fonts.css.
+
+   Las clases de texto de pantalla: título N27, subtítulo Crimson Pro
+   SemiBold Italic y texto en IBM Plex Mono. Jerarquía por peso y color, no
+   solo por tamaño (ux-rules.md §2).
+
+   La escala: 12 · 14 · 16 · 18 · 20 · 24 · 32 · 40 px, una tercera mayor
+   (×1,25) sobre 16 px, redondeada a múltiplos de 4 desde 20 px.
+   - En rem: si la persona sube el tamaño de letra del navegador, todo crece.
+   - Display y h1 se achican en pantallas angostas con clamp(): 32 px y 28 px
+     en móvil, 40 px y 32 px desde unos 900 px. El resto no cambia.
+   - El texto corrido se corta a 70 caracteres por línea y los títulos
+     reparten sus líneas (text-wrap: balance).
+   - Ningún texto baja de 12 px.
+
+   .agcs-display   título de módulo, N27 700 · 32 → 40 px
+   .agcs-h1…h4     títulos: N27 700 28 → 32 / 24 / 20 px y mono 500 16 px
+   .agcs-subtitle  Crimson Pro SemiBold Italic (peso 400, como en la marca)
+   .agcs-label     etiqueta mono en mayúsculas (eyebrow: «>> SECCIÓN · contexto»)
+   .agcs-p, .agcs-lead, .agcs-muted, .agcs-blockquote, .agcs-list,
+   .agcs-code, .agcs-chevron */
+.agcs-display {
+  margin: 0;
+  font-family: var(--font-title);
+  font-size: clamp(2rem, 1.5rem + 1.6vw, 2.5rem);
+  font-weight: 700;
+  line-height: 1.1;
+  letter-spacing: -0.01em;
+  color: var(--ink);
+}
+.agcs-display,
+.agcs-h1,
+.agcs-h2,
+.agcs-h3,
+.agcs-h4,
+.agcs-subtitle {
+  text-wrap: balance;
+}
+.agcs-h1,
+.agcs-h2,
+.agcs-h3 {
+  margin: 0;
+  font-family: var(--font-title);
+  font-weight: 700;
+  color: var(--ink);
+}
+.agcs-h1 {
+  font-size: clamp(1.75rem, 1.5rem + 0.8vw, 2rem);
+  line-height: 1.15;
+}
+.agcs-h2 {
+  font-size: 1.5rem;
+  line-height: 1.2;
+}
+.agcs-h3 {
+  font-size: 1.25rem;
+  line-height: 1.25;
+}
+.agcs-h4 {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: 1rem;
+  font-weight: 500;
+  line-height: 1.4;
+  color: var(--ink);
+}
+.agcs-subtitle {
+  margin: 0;
+  font-family: var(--font-subtitle);
+  font-size: 1.25rem;
+  font-style: italic;
+  font-weight: 400;
+  line-height: 1.3;
+  color: var(--ink-2);
+}
+.agcs-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  font-weight: 500;
+  line-height: 1.4;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink-2);
+}
+.agcs-p {
+  max-inline-size: 70ch;
+  margin: 0;
+  font-size: 1rem;
+  line-height: 1.6;
+  color: var(--ink);
+  text-wrap: pretty;
+}
+.agcs-p + .agcs-p {
+  margin-top: 16px;
+}
+.agcs-lead {
+  max-inline-size: 70ch;
+  margin: 0;
+  font-size: 1.125rem;
+  line-height: 1.5;
+  color: var(--ink-2);
+  text-wrap: pretty;
+}
+.agcs-muted {
+  margin: 0;
+  font-size: 0.875rem;
+  line-height: 1.5;
+  color: var(--ink-3);
+}
+.agcs-blockquote {
+  max-inline-size: 70ch;
+  margin: 0;
+  padding: 0 0 0 16px;
+  font-family: var(--font-subtitle);
+  font-size: 1.25rem;
+  font-style: italic;
+  font-weight: 400;
+  line-height: 1.4;
+  color: var(--ink);
+  border-left: 2px solid var(--ink);
+}
+.agcs-list {
+  max-inline-size: 70ch;
+  margin: 0;
+  padding: 0 0 0 24px;
+  line-height: 1.6;
+  list-style: square;
+}
+.agcs-list > li + li {
+  margin-top: 8px;
+}
+.agcs-code {
+  padding: 0 4px;
+  font-family: var(--font-mono);
+  font-size: 0.9em;
+  color: var(--ink);
+  background: var(--surface-2);
+  border: 1px solid var(--rule);
+  border-radius: 0;
+}
+.agcs-chevron {
+  font-family: var(--font-mono);
+  font-weight: 500;
+  letter-spacing: 0;
+}

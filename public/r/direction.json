@@ -1,0 +1,18 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "direction",
+  "type": "registry:ui",
+  "title": "Direction",
+  "description": "Proveedor de dirección de lectura (ltr o rtl) para los componentes de Base UI.",
+  "dependencies": [
+    "@base-ui/react@1.9.0"
+  ],
+  "files": [
+    {
+      "path": "ui/direction.jsx",
+      "content": "// Copiado de AGCS-Studio-Lab/agcs-ui (ui/direction.jsx) por el registro @agcs, v0.15.0. No editar aquí: el cambio va en agcs-ui.\n\"use client\";\n// AGCS UI — Direction v0.1. Dirección del texto (ltr o rtl) para los\n// componentes de Base UI (@base-ui/react): teclado de Slider, Tabs, menús y\n// la posición de los popups. Las apps de AGCS van en ltr; este proveedor solo\n// hace falta en una vista en árabe o hebreo, junto con `dir=\"rtl\"` en su\n// contenedor. Sin CSS.\n//\n//   <div dir=\"rtl\">\n//     <DirectionProvider direction=\"rtl\">…</DirectionProvider>\n//   </div>\nexport { DirectionProvider, useDirection } from \"@base-ui/react/direction-provider\";\n",
+      "type": "registry:ui",
+      "target": "~/src/agcs-ui/ui/direction.jsx"
+    }
+  ]
+}

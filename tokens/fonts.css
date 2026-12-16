@@ -1,10 +1,10 @@
 /* ============================================================
-   AGCS UI -- fuentes de la marca para apps   v0.2 (2026-09-24)
+   AGCS UI -- fuentes de la marca para apps   v0.3 (2026-12-16)
    ============================================================
    Las mismas caras de agcs-design-system, cargadas desde fonts/.
    Sin CDN: las redes de bancos y gobierno bloquean los hosts de
-   fuentes. La escala tipografica de pantalla sigue pendiente;
-   este archivo solo carga las caras.
+   fuentes. Este archivo solo carga las caras: la escala de
+   pantalla esta en ui/typography.css.
 
    N27 700 / 500     titulos
    IBM Plex Mono     texto, datos, etiquetas (400 / 500)

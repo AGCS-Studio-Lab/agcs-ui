@@ -1,0 +1,112 @@
+/* AGCS UI — InputGroup v0.1. Importa después de tokens/colors.css y
+   ui/button.css. El grupo lleva el borde de campo y mide 44 px; los
+   agregados van a 12 px del borde. Un botón dentro llena el alto del grupo y
+   se monta sobre su borde, así sigue midiendo 44 px. */
+.agcs-input-group {
+  position: relative;
+  display: flex;
+  align-items: center;
+  width: 100%;
+  min-width: 0;
+  min-height: 44px;
+  box-sizing: border-box;
+  color: var(--ink);
+  background: var(--surface);
+  border: 1px solid var(--field-edge);
+  border-radius: 0;
+  box-shadow: none;
+}
+.agcs-input-group:focus-within {
+  border-color: var(--ink);
+}
+.agcs-input-group:has(.agcs-input-group__input:focus-visible) {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+}
+.agcs-input-group:has([aria-invalid="true"]) {
+  border-color: var(--text-error);
+}
+.agcs-input-group:has(.agcs-input-group__input:disabled),
+.agcs-input-group[data-disabled]:not([data-disabled="false"]) {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+.agcs-input-group:has(.agcs-input-group__textarea) {
+  align-items: stretch;
+}
+
+.agcs-input-group__input {
+  flex: 1 1 auto;
+  width: 0;
+  min-width: 0;
+  min-height: 42px;
+  padding: 0 16px;
+  margin: 0;
+  font: inherit;
+  color: inherit;
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  outline: none;
+}
+.agcs-input-group__input::placeholder {
+  color: var(--ink-3);
+  opacity: 1;
+}
+.agcs-input-group__input:focus-visible {
+  outline: none;
+}
+.agcs-input-group__input:disabled {
+  cursor: not-allowed;
+}
+.agcs-input-group__textarea {
+  min-height: 86px;
+  padding: 12px 16px;
+  line-height: 1.5;
+  resize: vertical;
+}
+
+.agcs-input-group__addon {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 8px;
+  align-self: stretch;
+  padding: 0 12px;
+  color: var(--ink-3);
+  cursor: text;
+}
+.agcs-input-group__addon[data-align="inline-start"] {
+  order: -1;
+  padding-right: 0;
+}
+.agcs-input-group__addon[data-align="inline-end"] {
+  order: 1;
+  padding-left: 0;
+}
+.agcs-input-group__addon svg {
+  flex: none;
+}
+/* Un botón llena el alto del grupo sobre su borde: 44 px. */
+.agcs-input-group__addon:has(> .agcs-button) {
+  gap: 0;
+  padding: 0;
+}
+.agcs-input-group__addon > .agcs-button {
+  margin-block: -1px;
+}
+.agcs-input-group__addon[data-align="inline-start"] > .agcs-button:first-child {
+  margin-inline-start: -1px;
+}
+.agcs-input-group__addon[data-align="inline-end"] > .agcs-button:last-child {
+  margin-inline-end: -1px;
+}
+
+.agcs-input-group__text {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--ink-3);
+  white-space: nowrap;
+}

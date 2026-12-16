@@ -23,21 +23,30 @@ y reglas de UX. Donde algo de aquí choque con la marca, se corrige aquí.
 | `tokens/tailwind-v3.cjs` | Preset para Tailwind v3 (DRIS). |
 | `tokens/fonts.css` | Carga las caras de la marca desde `fonts/` (N27, IBM Plex Mono, Crimson Pro SemiBold Italic). Sin CDN. |
 | `tokens/grid.css` | El grid de construcción para apps: 16px, 1px, clase `.agcs-grid`. |
+| `tokens/spacing.css` | La escala de espaciado (4 a 96 px, en rem) y los roles `--space-page`, `--space-section`, `--space-group` y `--space-related`. Ver `docs/espaciado.md`. |
 | `src/palette.js` | La misma paleta en JavaScript, para gráficos. |
 | `src/series.js` | Colores de series, asignación por entidad y revisión de lo que elige el usuario. |
 | `src/grid-chart.js` | Geometría de un gráfico de barras alineado con el grid. |
 | `src/color-math.js` | Distancia entre colores, simulación de daltonismo, contraste WCAG y APCA. |
 | `tools/check-palette.mjs` | Prueba toda la paleta. Ningún color cambia sin pasarla. |
 | `tools/check-motion.mjs` | Marca hover, transición y duración hechos a mano fuera de los componentes. Cada app lo copia para su CI. |
-| `tests/` | Pruebas del menú y el disclosure con React 18 y 19, de las reglas de `ui/disclosure.css` y `ui/link.css`, del interruptor y el selector de vista (`ui/switch.css`, `ui/segmented.css`), de la fila que abre algo (`ui/open.css`), de los botones (`ui/button.css`), y del tema BPMN (`ui/bpmn/`) (`npm test`). |
+| `tools/check-spacing.mjs` | Marca padding, margin y gap fuera de la escala y los valores arbitrarios. Va junto a `check-motion.mjs`. |
+| `tests/` | Pruebas de cada componente de `ui/` con React 18 y 19, de las reglas de su CSS (`ui-css-rules.test.mjs`), del registro y del catálogo, del tema BPMN (`ui/bpmn/`) y de los checkers (`npm test`). |
 | `.github/workflows/pruebas.yml` | Corre `npm test` y `npm run check` en cada PR a `main` y en cada push a `main`. |
+| `registry.json` | El registro `@agcs` para el CLI de shadcn: un ítem por componente, con sus archivos. |
+| `public/r/` | El registro armado: un JSON por ítem con los archivos adentro. Lo genera `npm run registry`; no se edita a mano. |
+| `tools/build-registry.mjs` | Arma `public/r/` y `ui/index.css` desde `registry.json`, con las dependencias que lee de los imports. |
+| `catalog/` | El catálogo: una muestra viva por componente, en claro y oscuro. `npm run catalog` lo arma en `catalog/dist/index.html`. |
+| `docs/libreria.md` | Cómo instalar la librería en una app, lo que no está y qué usar en su lugar, y cómo sumar un componente. |
+| `blocks/` | Las pantallas base: marco de la app, dashboard, lista, detalle, formulario, ajustes, acceso y estados, armadas solo con `ui/`. Se instalan una por una (`@agcs/list`) y se copian a las rutas. |
+| `docs/pantallas.md` | Qué resuelve cada pantalla base, cómo se instala y cambia, y las piezas de maquetación (`ui/page.jsx`, `ui/stat.jsx`, `ui/filter-chips.jsx`, `ui/description-list.jsx`). |
 | `docs/color.md` | Las reglas de color y las decisiones del 24 de septiembre de 2026. |
 | `docs/grid.md` | Dónde va el grid en una app y las condiciones para ponerlo detrás de un gráfico. |
 | `ux-rules.md` | Reglas de UX y accesibilidad para apps. |
 | `SKILL.md` | Instrucciones para agentes: reglas duras y archivos clave. |
 | `preview/` | Tarjetas del panel del design system en Claude Design. |
 | `fonts/` | Las cinco caras que usan las apps, copiadas de agcs-design-system. |
-| `ui/` | Primitivos de marca para copiar en cada app: chevron, footer, stamp de Lab, ícono, el menú y disclosure (`disclosure.jsx` con `disclosure.css`), Select (`select.jsx` con `select.css`), el campo de fecha (`date-field.jsx` con `date-field.css`), el interruptor (`switch.jsx` con `switch.css`), el selector de vista (`segmented.css`), la fila o tarjeta que abre algo (`open.css`), los botones (`button.css`), los enlaces (`link.css`) y el tema BPMN (`bpmn/`). |
+| `ui/` | La librería de componentes: el catálogo de shadcn/ui con la marca, sobre Base UI y CSS plano, más los primitivos de marca: chevron, footer, stamp de Lab, ícono, el menú y disclosure (`disclosure.jsx` con `disclosure.css`), Select (`select.jsx` con `select.css`), el campo de fecha (`date-field.jsx` con `date-field.css`), el interruptor (`switch.jsx` con `switch.css`), el selector de vista (`segmented.css`), la fila o tarjeta que abre algo (`open.css`), los botones (`button.css`), los enlaces (`link.css`) y el tema BPMN (`bpmn/`). |
 | `reference/paleta-dashboards.html` | La página con la que se decidió la paleta: dashboard de muestra, simulación de daltonismo y pruebas. Se abre en el navegador. |
 | `reference/grid-apps.html` | La página con la que se decidió el grid: los cuatro lugares, tres densidades y el gráfico alineado. |
 | `reference/menu-disclosure.html` | La página con la que se decidió el menú y el disclosure: cuándo es cada uno, sus estados y el móvil. |
@@ -67,8 +76,12 @@ presets: [require("./agcs-ui/tokens/tailwind-v3.cjs")],
 
 y `tokens/colors.css`, `tokens/shadcn.css` y `tokens/grid.css` en el CSS de entrada.
 
-Por ahora cada app copia los archivos que necesita, como ya hacían con `ui/`.
-Cuando haya una tercera app se revisa si conviene publicarlo como paquete.
+Los componentes se instalan con el CLI de shadcn desde el registro `@agcs`:
+`npx shadcn add @agcs/button`, o `@agcs/all` para todo. Cada app recibe los
+archivos en `src/agcs-ui/` y los importa desde ahí. Todo lo que trae se puede
+usar: lo que va contra las reglas no está. Cómo configurarlo, qué usar en
+lugar de lo que no está y cómo sumar un componente:
+[`docs/libreria.md`](docs/libreria.md).
 
 ## Menú y disclosure
 
@@ -319,6 +332,25 @@ comentarios, regex y texto JSX, con tres reglas:
   ser texto o un valor de CSS. Los estilos en línea (`style={{ transition }}`)
   y los archivos `.css` quedan fuera; se revisan en el PR.
 
+### Checker de espaciado
+
+El espacio sale de la escala de `tokens/spacing.css`: en Tailwind, los pasos
+0, 1, 2, 3, 4, 6, 8, 10, 12, 16, 20 y 24 y los roles `px-page`, `py-section`,
+`gap-group` y `gap-related` (detalle en `docs/espaciado.md`). Copia
+`tools/check-spacing.mjs` junto a `tools/check-motion.mjs`, cuyo lector de
+clases usa, y ejecútalo en CI con `node tools/check-spacing.mjs`. Revisa
+padding, margin, gap y space con dos reglas:
+
+| Regla | Marca |
+|---|---|
+| `spacing-step` | Un paso fuera de la escala: `p-5`, `gap-2.5`, `mt-7`. |
+| `spacing-arbitrary` | Un valor arbitrario: `p-[13px]`, `gap-(--otro)`. `p-[var(--space-4)]` sí vale. |
+
+La config va en `agcs-spacing.json`, con la misma forma que
+`agcs-motion.json` (`roots`, `ignore`, `components`, `allow` y
+`--write-baseline`). Una clase suelta en una cadena («p-4») solo cuenta en un
+contexto de clases: `className`, `class`, `cn`, `clsx`, `cva`.
+
 ## Fecha
 
 Usa `DateField` para todas las fechas. Se escribe dd/mm/aaaa o se elige en el
@@ -385,7 +417,7 @@ Una acción es un botón, no un enlace. Las clases están en `ui/button.css`:
 | Clase | Para qué |
 |---|---|
 | `.agcs-button` | Secundario: superficie, texto en tinta y borde de campo. Reintentar, Cancelar, Editar, Cambiar. |
-| `.agcs-button--primary` | Principal, en tinta con texto en superficie. Uno por grupo, nunca en lime. |
+| `.agcs-button--primary` | Principal, en tinta con texto en superficie. Uno por grupo. Solo en lime como acción de un estado vacío, dentro de `Empty` (`ui/empty.css`). |
 | `.agcs-button--icon` | Botón de ícono de 44 × 44. Anterior, Siguiente, y Editar o Quitar en una fila que se repite. |
 | `.agcs-button--ghost` | Sin borde, para un ícono dentro de una fila. |
 
@@ -508,5 +540,20 @@ Revisa también el grid. Si algo falla, el cambio no entra.
   el de ícono con tooltip (#957 de DRIs).
 - **v0.13 (9 dic 2026):** `tools/check-motion.mjs`, el checker que marca
   hover, transición y duración hechos a mano fuera de los componentes (#957 de DRIs).
-- **Pendiente:** tipografía de pantalla, espaciado, el resto de los componentes
-  y pantallas base.
+- **v0.14 (15 dic 2026):** la librería de componentes. Los componentes de
+  shadcn/ui que caben en las reglas de AGCS más los de conversación e IA,
+  sobre Base UI, en el registro `@agcs` para el CLI de shadcn. Catálogo en
+  `catalog/`. La escala de
+  pantalla queda en `ui/typography.css` (12 a 40 px, en rem); el Sidebar se
+  abre con «Menú» en móvil; la tarjeta de Attachment que abre se invierte
+  como `.agcs-open`. El espaciado queda en `tokens/spacing.css` (4 a 96 px y
+  cuatro roles), con `tools/check-spacing.mjs` para las apps.
+- **v0.15 (16 dic 2026):** pantallas base en `blocks/`, ocho ítems
+  `registry:block` fuera de `@agcs/all`, y las piezas de maquetación con las
+  que se arman sin CSS propio: Page, Stat, FilterChips y DescriptionList.
+  La librería queda sin excepciones (Max, 16 dic 2026): Dialog, Sheet,
+  Drawer, Popover, Hover Card, Context Menu, Menubar, Navigation Menu,
+  Command, Toast y Native Select salen; `docs/libreria.md` dice qué usar en
+  su lugar.
+  Guía en `docs/pantallas.md`.
+- **Pendiente:** el sitio de documentación.

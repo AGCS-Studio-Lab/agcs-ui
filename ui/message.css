@@ -1,0 +1,47 @@
+/* AGCS UI — Message v0.1. Importa después de tokens/colors.css.
+   La fila de un mensaje: avatar abajo, encabezado y pie en mono --ink-2.
+   align="end" la lleva a la derecha. Sin lime, radio 0, sin sombra. */
+.agcs-message {
+  display: flex;
+  align-items: flex-end;
+  gap: 12px;
+  width: 100%;
+  min-width: 0;
+  color: var(--ink);
+}
+.agcs-message[data-align="end"] {
+  flex-direction: row-reverse;
+}
+.agcs-message-group {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+.agcs-message__avatar {
+  display: flex;
+  flex: none;
+  align-self: flex-end;
+}
+.agcs-message__content {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  min-width: 0;
+}
+.agcs-message[data-align="end"] > .agcs-message__content {
+  align-items: flex-end;
+}
+.agcs-message__header,
+.agcs-message__footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  line-height: 1.4;
+  color: var(--ink-2);
+}

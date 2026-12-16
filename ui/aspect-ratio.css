@@ -1,0 +1,17 @@
+/* AGCS UI — AspectRatio v0.1. Importa después de tokens/colors.css.
+   La proporción va en el estilo del elemento; lo de adentro la llena. */
+.agcs-aspect-ratio {
+  position: relative;
+  width: 100%;
+  overflow: hidden;
+}
+.agcs-aspect-ratio > img,
+.agcs-aspect-ratio > video,
+.agcs-aspect-ratio > iframe {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border: 0;
+}

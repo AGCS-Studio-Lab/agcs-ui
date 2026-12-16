@@ -1,0 +1,55 @@
+/* AGCS UI — Input OTP v0.1. Importa después de tokens/colors.css.
+   Casillas de 44 × 44 en mono, con borde de campo (3:1); la que tiene el foco,
+   borde de tinta y el outline de 2 px. Error: borde rojo de texto. Separador:
+   un guion de hairline. Sin lime, radio 0, sin sombra. */
+.agcs-input-otp {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.agcs-input-otp__group {
+  display: inline-flex;
+  gap: 8px;
+}
+.agcs-input-otp__slot {
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  margin: 0;
+  box-sizing: border-box;
+  font-family: var(--font-mono);
+  font-size: 1.125rem;
+  line-height: 1;
+  color: var(--ink);
+  text-align: center;
+  background: var(--surface);
+  border: 1px solid var(--field-edge);
+  border-radius: 0;
+  box-shadow: none;
+  caret-color: var(--ink);
+}
+.agcs-input-otp__slot:focus {
+  border-color: var(--ink);
+  outline: none;
+}
+.agcs-input-otp__slot:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+}
+.agcs-input-otp__slot[data-invalid],
+.agcs-input-otp__slot[aria-invalid="true"] {
+  border-color: var(--text-error);
+}
+.agcs-input-otp[data-disabled] {
+  opacity: 0.4;
+}
+.agcs-input-otp__slot:disabled {
+  cursor: not-allowed;
+}
+.agcs-input-otp__separator {
+  display: block;
+  width: 12px;
+  height: 1px;
+  background: var(--ink-3);
+}

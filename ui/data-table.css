@@ -1,0 +1,76 @@
+/* AGCS UI — DataTable v0.1. Lo propio de la tabla de datos; la tabla, la
+   paginación y la casilla traen su CSS. Encabezado ordenable como botón
+   plano con la etiqueta mono heredada del <th>. */
+
+.agcs-data-table {
+  display: grid;
+  gap: 0;
+  min-width: 0;
+}
+
+.agcs-data-table__sort {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 44px;
+  margin: 0;
+  padding: 0;
+  color: inherit;
+  background: none;
+  border: 0;
+  border-radius: 0;
+  font: inherit;
+  letter-spacing: inherit;
+  text-transform: inherit;
+  cursor: pointer;
+  transition: opacity 160ms cubic-bezier(0.2, 0, 0, 1);
+}
+.agcs-data-table__sort:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+}
+.agcs-data-table__sort[data-direction] {
+  color: var(--ink);
+}
+.agcs-data-table__sort-icon {
+  flex: none;
+  color: var(--ink-3);
+}
+.agcs-data-table__sort[data-direction] .agcs-data-table__sort-icon {
+  color: var(--ink);
+}
+@media (hover: hover) and (pointer: fine) {
+  .agcs-data-table__sort:hover {
+    opacity: 0.7;
+  }
+}
+
+.agcs-data-table__empty {
+  padding: 24px 12px;
+  color: var(--ink-3);
+}
+
+.agcs-data-table__footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding-top: 12px;
+}
+.agcs-data-table__summary {
+  margin: 0;
+  color: var(--ink-3);
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+.agcs-data-table .agcs-data-table__pagination {
+  width: auto;
+  margin-left: auto;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .agcs-data-table__sort {
+    transition: none;
+  }
+}

@@ -5,7 +5,8 @@
    - `.agcs-button`: el secundario. Superficie, texto en tinta y borde de
      campo (--field-edge). Reintentar, Cancelar, Editar, Cambiar.
    - `.agcs-button--primary`: el principal, en tinta con texto en superficie.
-     Uno por grupo. Nunca en lime.
+     Uno por grupo. Nunca en lime, salvo la acción de un estado vacío, que
+     toma el lime en ui/empty.css.
    - `.agcs-button--icon`: botón de ícono de 44 × 44. Lleva `aria-label` y, si
      quieres tooltip, `data-tip` con el mismo texto: aparece en hover y con el
      foco. `data-tip-align="start"` o `"end"` lo alinea al borde cuando el
@@ -73,8 +74,8 @@
   bottom: calc(100% + 8px);
   left: 50%;
   z-index: 50;
-  padding: 6px 10px;
-  font-size: 11px;
+  padding: 4px 8px;
+  font-size: 12px;
   line-height: 1.3;
   color: var(--surface);
   white-space: nowrap;

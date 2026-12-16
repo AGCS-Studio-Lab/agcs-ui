@@ -1,0 +1,92 @@
+/* AGCS UI — Item v0.1. Importa después de tokens/colors.css y ui/open.css.
+   Fila de 44 px como mínimo, 16 px entre las partes. Sin sombra ni radio.
+   Si es un enlace, lleva .agcs-open y se invierte entera en hover y foco. */
+.agcs-item {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 16px;
+  min-width: 0;
+  min-height: 44px;
+  padding: 12px 16px;
+  box-sizing: border-box;
+  color: var(--ink);
+  text-decoration: none;
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 0;
+  box-shadow: none;
+}
+.agcs-item--outline {
+  border-color: var(--rule);
+}
+.agcs-item--muted {
+  background: var(--surface-2);
+}
+.agcs-item__media {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  align-self: flex-start;
+}
+.agcs-item__media[data-variant="icon"] {
+  width: 44px;
+  height: 44px;
+  box-sizing: border-box;
+  border: 1px solid var(--rule);
+}
+.agcs-item__media[data-variant="icon"] svg {
+  width: 20px;
+  height: 20px;
+}
+.agcs-item__media[data-variant="image"] {
+  width: 44px;
+  height: 44px;
+  overflow: hidden;
+}
+.agcs-item__media[data-variant="image"] img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.agcs-item__content {
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+.agcs-item__title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 500;
+  line-height: 1.4;
+}
+.agcs-item__description {
+  display: -webkit-box;
+  margin: 0;
+  overflow: hidden;
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--ink-2);
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+}
+.agcs-item__actions {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 8px;
+}
+.agcs-item-group {
+  display: flex;
+  flex-direction: column;
+}
+.agcs-item-separator {
+  height: 1px;
+  margin: 0;
+  background: var(--rule);
+}

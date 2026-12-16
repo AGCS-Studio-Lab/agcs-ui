@@ -45,6 +45,13 @@ const x = <details><select aria-expanded={true} /></details>;` });
     assert.equal(scan(`const props = { "aria-expanded": open }`, "a.jsx")[0].rule, "aria-expanded");
     assert.deepEqual(scan(`<script>// <select>\n/* aria-expanded=true */\nimport { Check } from 'lucide-react';</script>\n<!-- <details> -->`, "a.html"), []);
   });
+  it("never flags a component of agcs-ui: everything in the library may be used", () => {
+    for (const name of ["select", "disclosure", "alert-dialog", "tooltip", "checkbox", "sidebar", "page"]) {
+      assert.deepEqual(scan(`import { X } from "@/agcs-ui/ui/${name}";`, "src/a.jsx"), [], name);
+      assert.deepEqual(scan(`const m = import("../agcs-ui/ui/${name}.jsx");`, "src/pages/a.jsx"), [], name);
+    }
+    assert.deepEqual(scan(`import { Dialog } from "./dialog";`, "src/a.jsx"), []);
+  });
   it("resolves legacy controls through relative specifiers without flagging the AGCS primitive or unrelated modules", () => {
     const source = [
       'import { Select } from "../ui/select";',

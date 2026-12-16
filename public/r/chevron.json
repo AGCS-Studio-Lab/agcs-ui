@@ -1,0 +1,15 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "chevron",
+  "type": "registry:ui",
+  "title": "Chevron",
+  "description": "El chevron >> de la marca, en mono.",
+  "files": [
+    {
+      "path": "ui/chevron.jsx",
+      "content": "// Copiado de AGCS-Studio-Lab/agcs-ui (ui/chevron.jsx) por el registro @agcs, v0.15.0. No editar aquí: el cambio va en agcs-ui.\n/**\n * The chevron `>>` — the brand mark in text form. Typed in mono, never imaged,\n * never lime, never repeated for emphasis. The only repeating glyph in the system.\n *\n * Vendored file — canonical source: agcs-ui/ui/chevron.jsx.\n * Adapt the `cn` import to the host app (`@/lib/utils` in both apps).\n */\nimport { cn } from \"@/lib/utils\";\n\nexport function Chevron({ className }) {\n  return (\n    <span aria-hidden className={cn(\"agcs-chevron\", className)}>\n      {\">>\"}\n    </span>\n  );\n}\n",
+      "type": "registry:ui",
+      "target": "~/src/agcs-ui/ui/chevron.jsx"
+    }
+  ]
+}

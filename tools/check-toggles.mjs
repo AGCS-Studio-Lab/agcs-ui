@@ -10,6 +10,10 @@ const defaults = ["**/node_modules/**", "**/agcs-ui/**", "**/*.{test,spec}.{js,j
 const extensions = /\.(?:js|jsx|ts|tsx|mjs|cjs|html)$/;
 const ruleIds = ["aria-expanded", "details-element", "native-select", "radix-toggle-import",
   "shadcn-toggle-import", "cmdk-import", "lucide-chevron"];
+// Todo lo que trae agcs-ui se puede usar: la librería no tiene excepciones
+// (Max, 16.12.2026). Lo que va contra las reglas no está en ella.
+const ruleHints = {};
+const defaultHint = "usa Select, Disclosure o Menu de agcs-ui";
 const radixControls = /^@radix-ui\/react-(?:select|popover|dropdown-menu|accordion|collapsible|navigation-menu|menubar|context-menu|hover-card|toggle|toggle-group)(?:\/|$)/;
 const legacyControls = /(?:^|\/)components\/ui\/(?:select|popover|dropdown-menu|accordion|collapsible|command|combobox|toggle|toggle-group)(?:\.[cm]?[jt]sx?)?$/;
 const chevronExport = /Chevron/;
@@ -1254,7 +1258,7 @@ export function run(args = process.argv.slice(2), cwd = process.cwd()) {
     const matches = entries.filter((entry) => entry.rule === finding.rule && entry.pattern.test(finding.path));
     for (const entry of matches) entry.used = true;
     if (matches.length) continue;
-    console.error(`${finding.path}:${finding.line} ${finding.rule}: usa Select, Disclosure o Menu de agcs-ui`);
+    console.error(`${finding.path}:${finding.line} ${finding.rule}: ${ruleHints[finding.rule] ?? defaultHint}`);
     failed = true;
   }
   for (const entry of entries.filter((entry) => !entry.used)) {

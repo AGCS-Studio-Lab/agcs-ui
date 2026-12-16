@@ -1,0 +1,67 @@
+/* ============================================================
+   AGCS UI -- espaciado para apps   v0.1 (2026-12-16)
+   ============================================================
+   Una sola escala para el espacio entre y alrededor de las cosas
+   (padding, margin, gap). Detalle y ejemplos en docs/espaciado.md.
+
+   La escala: base de 4 px con ritmo de 8.
+     4 · 8 · 12 · 16 · 24 · 32 · 40 · 48 · 64 · 80 · 96 px
+   - 4 y 12 son medios pasos para el interior de controles chicos
+     y para el texto pegado a su ícono. De 16 en adelante, todo es
+     múltiplo de 8, como pide el grid de construcción (docs/grid.md).
+   - Sin 20, 28 ni 36: entre 16 y 32 solo hay 24.
+   - Los nombres siguen los de Tailwind: --space-4 es p-4 (16 px),
+     --space-6 es p-6 (24 px). Una sola forma de nombrar el espacio
+     en CSS y en clases.
+   - En rem, como Tailwind y la escala de texto: si la persona sube
+     el tamaño de letra del navegador, el espacio crece con el texto.
+
+   Roles: el espacio según lo que separa, no según cuánto mide.
+     --space-related   8 px    cosas que van juntas: ícono y texto,
+                                etiqueta y campo, botones de un grupo
+     --space-group    24 px    grupos dentro de una sección: bloques
+                                de un formulario, tarjetas de una grilla
+     --space-section  32 px    secciones de una página
+                      48 px    desde 768 px
+     --space-page     16 px    borde lateral de la página
+                      24 px    desde 768 px
+                      32 px    desde 1280 px
+   Más cerca es más relacionado: el espacio dentro de un grupo es
+   siempre menor que el espacio entre grupos.
+
+   Los componentes de ui/ fijan su espacio interno en px sobre esta
+   misma escala; tests/spacing-css.test.mjs lo revisa.
+   ============================================================ */
+
+:root {
+  --space-0:  0;
+  --space-1:  0.25rem;  /*  4 px */
+  --space-2:  0.5rem;   /*  8 px */
+  --space-3:  0.75rem;  /* 12 px */
+  --space-4:  1rem;     /* 16 px */
+  --space-6:  1.5rem;   /* 24 px */
+  --space-8:  2rem;     /* 32 px */
+  --space-10: 2.5rem;   /* 40 px */
+  --space-12: 3rem;     /* 48 px */
+  --space-16: 4rem;     /* 64 px */
+  --space-20: 5rem;     /* 80 px */
+  --space-24: 6rem;     /* 96 px */
+
+  --space-related: var(--space-2);
+  --space-group:   var(--space-6);
+  --space-section: var(--space-8);
+  --space-page:    var(--space-4);
+}
+
+@media (min-width: 768px) {
+  :root {
+    --space-section: var(--space-12);
+    --space-page:    var(--space-6);
+  }
+}
+
+@media (min-width: 1280px) {
+  :root {
+    --space-page: var(--space-8);
+  }
+}

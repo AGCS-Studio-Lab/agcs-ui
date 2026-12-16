@@ -21,6 +21,9 @@ for (const key of Object.getOwnPropertyNames(dom.window)) {
 globalThis.window = dom.window;
 globalThis.document = dom.window.document;
 globalThis.IS_REACT_ACT_ENVIRONMENT = true;
+// Base UI escucha con { signal }: jsdom solo acepta su propio AbortSignal.
+globalThis.AbortController = dom.window.AbortController;
+globalThis.AbortSignal = dom.window.AbortSignal;
 
 export const REACT_VERSIONS = [
   { name: "React 19", alias: {} },
@@ -29,16 +32,52 @@ export const REACT_VERSIONS = [
 
 const outDir = mkdtempSync(join(tmpdir(), "agcs-ui-disclosure-"));
 
-/** Compila el componente con la versión de React pedida y devuelve sus exports. */
-export async function loadWith(version) {
+// Lo que falta en jsdom y Base UI usa: medir, observar tamaño y animaciones.
+globalThis.ResizeObserver ??= class ResizeObserver {
+  observe() {}
+  unobserve() {}
+  disconnect() {}
+};
+window.ResizeObserver ??= globalThis.ResizeObserver;
+window.matchMedia ??= (query) => ({
+  matches: false, media: query, onchange: null,
+  addListener() {}, removeListener() {}, addEventListener() {}, removeEventListener() {}, dispatchEvent() { return false; },
+});
+globalThis.matchMedia ??= window.matchMedia;
+window.Element.prototype.getAnimations ??= function getAnimations() { return []; };
+window.Element.prototype.scrollIntoView ??= function scrollIntoView() {};
+window.HTMLElement.prototype.hasPointerCapture ??= function hasPointerCapture() { return false; };
+window.HTMLElement.prototype.setPointerCapture ??= function setPointerCapture() {};
+window.HTMLElement.prototype.releasePointerCapture ??= function releasePointerCapture() {};
+globalThis.PointerEvent ??= class PointerEvent extends window.MouseEvent {
+  constructor(type, init = {}) {
+    super(type, init);
+    this.pointerId = init.pointerId ?? 1;
+    this.pointerType = init.pointerType ?? "mouse";
+  }
+};
+window.PointerEvent ??= globalThis.PointerEvent;
+
+const DEFAULT_MODULES = ["ui/disclosure.jsx", "ui/select.jsx", "ui/date-field.jsx", "ui/switch.jsx"];
+const cache = new Map();
+
+/**
+ * Compila los componentes con la versión de React pedida y devuelve sus
+ * exports. `modules` son rutas desde la raíz del repo; por defecto, los
+ * primitivos sin dependencias.
+ */
+export async function loadWith(version, modules = DEFAULT_MODULES) {
+  const key = `${version.name}:${modules.join(",")}`;
+  if (!cache.has(key)) cache.set(key, compile(version, modules));
+  return cache.get(key);
+}
+
+async function compile(version, modules) {
   const result = await build({
     stdin: {
       contents: [
-        `export * from ${JSON.stringify(join(root, "ui/disclosure.jsx"))};`,
-        `export * from ${JSON.stringify(join(root, "ui/select.jsx"))};`,
-        `export * from ${JSON.stringify(join(root, "ui/date-field.jsx"))};`,
-        `export * from ${JSON.stringify(join(root, "ui/switch.jsx"))};`,
-        `export { createElement, act, useState } from "react";`,
+        ...modules.map((path) => `export * from ${JSON.stringify(join(root, path))};`),
+        `export { createElement, act, useState, useRef, Fragment } from "react";`,
         `export { createRoot } from "react-dom/client";`,
       ].join("\n"),
       resolveDir: root,
@@ -49,11 +88,13 @@ export async function loadWith(version) {
     format: "esm",
     platform: "browser",
     jsx: "automatic",
-    alias: version.alias,
+    // Chevron, BrandFooter, BrandIcon y LabStamp importan `cn` de la app.
+    alias: { "@/lib/utils": join(root, "catalog/shims/lib-utils.js"), ...version.alias },
     define: { "process.env.NODE_ENV": '"development"' },
     logLevel: "silent",
   });
-  const file = join(outDir, `${version.name.replace(/\W+/g, "-")}.mjs`);
+  const name = `${version.name}-${modules.map((path) => path.replace(/^ui\//, "")).join("-")}`;
+  const file = join(outDir, `${name.replace(/\W+/g, "-").slice(0, 180)}.mjs`);
   writeFileSync(file, result.outputFiles[0].text);
   return import(pathToFileURL(file).href);
 }
