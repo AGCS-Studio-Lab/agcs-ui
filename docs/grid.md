@@ -18,7 +18,8 @@ lugar que no está en la lista es un defecto.
 | `--grid-line-w` | 1px | 1px |
 | `--grid-line` | `rgba(0,0,0,.06)` | `rgba(255,255,255,.08)` |
 
-- **16px.** Las apps espacian en múltiplos de 8. Con 16 caen sobre líneas
+- **16px.** Las apps espacian en múltiplos de 8 (la escala está en
+  `docs/espaciado.md`). Con 16 caen sobre líneas
   los espacios de 16, 32, 48 y 64; con 24 solo 24 y 48; con 32, solo 32 y 64.
   Es el mismo formato que el grid de los decks: desde agcs-design-system
   v5.6 (25 de septiembre) los decks usan 48px a 4K, que en una pantalla de

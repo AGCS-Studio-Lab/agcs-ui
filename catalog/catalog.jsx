@@ -15,7 +15,7 @@ import { demos as e } from "./demos/e.jsx";
 /** @typedef {{ render: () => import("react").ReactNode, column?: boolean, note?: string }} Demo */
 
 /** @type {Record<string, Demo>} */
-const DEMOS = { ...base, ...a, ...b, ...c, ...d, ...e, tokens: { render: () => <Tokens />, column: true } };
+const DEMOS = { ...base, ...a, ...b, ...c, ...d, ...e, tokens: { render: () => <Tokens />, column: true, note: "Roles de color y de espacio. Los roles de espacio crecen con la pantalla: section a 48 px desde 768 px, page a 24 y 32 px." } };
 
 // Grupos de la navegación. Lo que no esté aquí cae en «Otros», para que un
 // ítem nuevo del registro aparezca aunque nadie actualice esta lista.
@@ -46,6 +46,10 @@ function Tokens() {
   const states = ["ok", "warn", "risk"];
   const series = [1, 2, 3, 4, 5, 6, 7];
   const swatch = { width: 56, height: 40, border: "1px solid var(--rule)" };
+  const steps = [1, 2, 3, 4, 6, 8, 10, 12, 16, 20, 24];
+  const spaceRoles = ["related", "group", "section", "page"];
+  const bar = (size) => ({ width: size, height: 16, background: "var(--ink)" });
+  const row = { display: "grid", gridTemplateColumns: "192px auto", alignItems: "center", gap: 16, margin: 0, whiteSpace: "nowrap" };
   return (
     <>
       <div className="catalog__swatches">
@@ -67,6 +71,22 @@ function Tokens() {
           <figure key={n}>
             <div style={{ ...swatch, background: `var(--series-${n})` }} />
             <figcaption>--series-{n}</figcaption>
+          </figure>
+        ))}
+      </div>
+      <div style={{ display: "grid", gap: 8 }} aria-label="Escala de espaciado">
+        {steps.map((n) => (
+          <figure key={n} style={row}>
+            <figcaption>--space-{n} · {n * 4} px</figcaption>
+            <div style={bar(`var(--space-${n})`)} />
+          </figure>
+        ))}
+      </div>
+      <div style={{ display: "grid", gap: 8 }} aria-label="Espacio por rol">
+        {spaceRoles.map((role) => (
+          <figure key={role} style={row}>
+            <figcaption>--space-{role}</figcaption>
+            <div style={bar(`var(--space-${role})`)} />
           </figure>
         ))}
       </div>

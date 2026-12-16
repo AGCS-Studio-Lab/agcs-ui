@@ -7,7 +7,7 @@
       "name": "tokens",
       "type": "registry:item",
       "title": "Tokens",
-      "description": "Colores por rol (claro y oscuro), puente para shadcn, Tailwind v3 y v4, fuentes y grid de construcción.",
+      "description": "Colores por rol (claro y oscuro), escala de espaciado, puente para shadcn, Tailwind v3 y v4, fuentes y grid de construcción.",
       "docs": "Copia también la carpeta fonts/ de agcs-ui en src/agcs-ui/fonts/: el registro no lleva archivos binarios.",
       "files": [
         {
@@ -24,6 +24,10 @@
         },
         {
           "path": "tokens/grid.css",
+          "type": "registry:file"
+        },
+        {
+          "path": "tokens/spacing.css",
           "type": "registry:file"
         },
         {
@@ -76,8 +80,8 @@
       "name": "checks",
       "type": "registry:item",
       "title": "Checkers de CI",
-      "description": "check-toggles y check-motion: marcan toggles, selects, popups y movimiento hechos fuera de agcs-ui.",
-      "docs": "Agrega a CI: node tools/check-toggles.mjs && node tools/check-motion.mjs",
+      "description": "check-toggles, check-motion y check-spacing: marcan toggles, selects, popups, movimiento y espacio hechos fuera de agcs-ui.",
+      "docs": "Agrega a CI: node tools/check-toggles.mjs && node tools/check-motion.mjs && node tools/check-spacing.mjs",
       "files": [
         {
           "path": "tools/check-toggles.mjs",
@@ -88,6 +92,11 @@
           "path": "tools/check-motion.mjs",
           "type": "registry:file",
           "target": "~/tools/check-motion.mjs"
+        },
+        {
+          "path": "tools/check-spacing.mjs",
+          "type": "registry:file",
+          "target": "~/tools/check-spacing.mjs"
         }
       ]
     },

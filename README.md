@@ -23,12 +23,14 @@ y reglas de UX. Donde algo de aquí choque con la marca, se corrige aquí.
 | `tokens/tailwind-v3.cjs` | Preset para Tailwind v3 (DRIS). |
 | `tokens/fonts.css` | Carga las caras de la marca desde `fonts/` (N27, IBM Plex Mono, Crimson Pro SemiBold Italic). Sin CDN. |
 | `tokens/grid.css` | El grid de construcción para apps: 16px, 1px, clase `.agcs-grid`. |
+| `tokens/spacing.css` | La escala de espaciado (4 a 96 px, en rem) y los roles `--space-page`, `--space-section`, `--space-group` y `--space-related`. Ver `docs/espaciado.md`. |
 | `src/palette.js` | La misma paleta en JavaScript, para gráficos. |
 | `src/series.js` | Colores de series, asignación por entidad y revisión de lo que elige el usuario. |
 | `src/grid-chart.js` | Geometría de un gráfico de barras alineado con el grid. |
 | `src/color-math.js` | Distancia entre colores, simulación de daltonismo, contraste WCAG y APCA. |
 | `tools/check-palette.mjs` | Prueba toda la paleta. Ningún color cambia sin pasarla. |
 | `tools/check-motion.mjs` | Marca hover, transición y duración hechos a mano fuera de los componentes. Cada app lo copia para su CI. |
+| `tools/check-spacing.mjs` | Marca padding, margin y gap fuera de la escala y los valores arbitrarios. Va junto a `check-motion.mjs`. |
 | `tests/` | Pruebas de cada componente de `ui/` con React 18 y 19, de las reglas de su CSS (`ui-css-rules.test.mjs`), del registro y del catálogo, del tema BPMN (`ui/bpmn/`) y de los checkers (`npm test`). |
 | `.github/workflows/pruebas.yml` | Corre `npm test` y `npm run check` en cada PR a `main` y en cada push a `main`. |
 | `registry.json` | El registro `@agcs` para el CLI de shadcn: un ítem por componente, con sus archivos y, en las excepciones, el motivo. |
@@ -326,6 +328,25 @@ comentarios, regex y texto JSX, con tres reglas:
   ser texto o un valor de CSS. Los estilos en línea (`style={{ transition }}`)
   y los archivos `.css` quedan fuera; se revisan en el PR.
 
+### Checker de espaciado
+
+El espacio sale de la escala de `tokens/spacing.css`: en Tailwind, los pasos
+0, 1, 2, 3, 4, 6, 8, 10, 12, 16, 20 y 24 y los roles `px-page`, `py-section`,
+`gap-group` y `gap-related` (detalle en `docs/espaciado.md`). Copia
+`tools/check-spacing.mjs` junto a `tools/check-motion.mjs`, cuyo lector de
+clases usa, y ejecútalo en CI con `node tools/check-spacing.mjs`. Revisa
+padding, margin, gap y space con dos reglas:
+
+| Regla | Marca |
+|---|---|
+| `spacing-step` | Un paso fuera de la escala: `p-5`, `gap-2.5`, `mt-7`. |
+| `spacing-arbitrary` | Un valor arbitrario: `p-[13px]`, `gap-(--otro)`. `p-[var(--space-4)]` sí vale. |
+
+La config va en `agcs-spacing.json`, con la misma forma que
+`agcs-motion.json` (`roots`, `ignore`, `components`, `allow` y
+`--write-baseline`). Una clase suelta en una cadena («p-4») solo cuenta en un
+contexto de clases: `className`, `class`, `cn`, `clsx`, `cva`.
+
 ## Fecha
 
 Usa `DateField` para todas las fechas. Se escribe dd/mm/aaaa o se elige en el
@@ -522,5 +543,6 @@ Revisa también el grid. Si algo falla, el cambio no entra.
   `tools/check-toggles.mjs` los marca. Catálogo en `catalog/`. La escala de
   pantalla queda en `ui/typography.css` (12 a 40 px, en rem); el Sidebar se
   abre con «Menú» en móvil; la tarjeta de Attachment que abre se invierte
-  como `.agcs-open`.
-- **Pendiente:** espaciado, el sitio de documentación y pantallas base.
+  como `.agcs-open`. El espaciado queda en `tokens/spacing.css` (4 a 96 px y
+  cuatro roles), con `tools/check-spacing.mjs` para las apps.
+- **Pendiente:** el sitio de documentación y pantallas base.

@@ -29,7 +29,7 @@
   display: flex;
   align-items: center;
   min-height: 44px;
-  padding: 0 10px;
+  padding: 0 10px; /* geometría: medio pulgar de 20 px a cada lado */
   box-sizing: border-box;
   touch-action: none;
   cursor: pointer;
@@ -76,7 +76,7 @@
   justify-content: center;
   min-width: 44px;
   min-height: 160px;
-  padding: 10px 0;
+  padding: 10px 0; /* geometría: medio pulgar de 20 px arriba y abajo */
 }
 .agcs-slider[data-orientation="vertical"] .agcs-slider__track {
   width: 2px;

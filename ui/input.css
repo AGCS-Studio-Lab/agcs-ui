@@ -43,7 +43,7 @@
   background: var(--surface-2);
 }
 .agcs-input[type="file"] {
-  padding: 10px 16px;
+  padding: 10px 16px; /* geometría: 44 px de alto con el texto del archivo al centro */
 }
 .agcs-input::file-selector-button {
   margin: 0 12px 0 0;

@@ -126,7 +126,7 @@
   outline-offset: 2px;
 }
 .agcs-navigation-menu__content .agcs-navigation-menu__link[aria-current="page"] {
-  padding-left: 14px;
+  padding-left: 14px; /* geometría: 16 px menos el borde de 2 px */
   border-left: 2px solid currentColor;
 }
 .agcs-navigation-menu__trigger.agcs-navigation-menu__link {

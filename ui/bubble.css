@@ -88,7 +88,7 @@ a.agcs-bubble__content {
   justify-content: flex-end;
 }
 .agcs-bubble__reactions > * {
-  padding: 2px 6px;
+  padding: 4px 8px;
   color: var(--ink);
   background: var(--surface);
   border: 1px solid var(--rule);

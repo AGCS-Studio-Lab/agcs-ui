@@ -1,7 +1,7 @@
 "use client";
 // AGCS UI — Tooltip v0.1. Texto de ayuda breve sobre Base UI (@base-ui/react).
 // El mismo aspecto que el `data-tip` de ui/button.css: fondo de tinta, texto
-// en superficie, 11 px, sin flecha, radio 0 y sin sombra. Aparece con el
+// en superficie, 12 px, sin flecha, radio 0 y sin sombra. Aparece con el
 // hover y con el foco de teclado; entra en 160 ms. Lo esencial nunca va solo
 // en un tooltip: en pantallas táctiles no se ve. Para un botón de ícono basta
 // `data-tip`; este componente es para lo demás.

@@ -59,8 +59,8 @@ npx shadcn@latest view @agcs/dialog               # ver un ítem antes de instal
 - Para actualizar un componente: `npx shadcn@latest add @agcs/<nombre> --overwrite`.
   No se edita en la app: el cambio va en agcs-ui.
 - Los checkers de CI también se instalan desde el registro:
-  `npx shadcn@latest add @agcs/checks` deja `tools/check-toggles.mjs` y
-  `tools/check-motion.mjs`.
+  `npx shadcn@latest add @agcs/checks` deja `tools/check-toggles.mjs`,
+  `tools/check-motion.mjs` y `tools/check-spacing.mjs`.
 
 ## Excepciones
 

@@ -3,6 +3,8 @@
 // Hover, transición y duración viven en los componentes únicos (Button, NavItem,
 // Switch, selector segmentado, .agcs-open, .agcs-link). Este checker marca las
 // clases de Tailwind que los reimplementan a mano fuera de esos archivos.
+// Su lector de clases (scan y run con otro juego de reglas) también lo usa
+// check-spacing.mjs, que va junto a este archivo.
 import { existsSync, readFileSync, readdirSync, statSync, writeFileSync } from "node:fs";
 import { posix, resolve, relative, sep } from "node:path";
 import { pathToFileURL } from "node:url";
@@ -73,6 +75,20 @@ export function classRules(token) {
 // clases o si la cadena está en un contexto de clases (className, cn, cva…).
 const proseLike = /^(?:transition|ease-(?:in|out|in-out))$/;
 const classAttribute = /(?<![\w$.-])(?:class|className)\s*=\s*\{?\s*$/;
+
+/**
+ * Lo que distingue a un checker: sus reglas, qué palabra suelta pide un
+ * contexto de clases, su config y sus mensajes. check-spacing.mjs pasa el suyo.
+ */
+const motion = {
+  name: "check-motion",
+  config: "agcs-motion.json",
+  ruleIds,
+  advice,
+  classRules: (token) => classRules(token),
+  lone: (token) => proseLike.test(token),
+  done: "Movimiento: sin hallazgos pendientes ni excepciones desactualizadas",
+};
 const classHelper = /(?<![\w$.])(?:cn|clsx|cx|cva|classnames|classNames|twMerge|twJoin)\s*$/;
 
 /** ¿La cadena que empieza al final de `before` es una lista de clases? */
@@ -92,11 +108,11 @@ function inClassContext(before) {
   return false;
 }
 
-function checkText(text, offset, add, before = null) {
+function checkText(text, offset, add, checker, before = null) {
   const tokens = [...text.matchAll(/\S+/g)];
   for (const { 0: token, index } of tokens) {
-    if (before !== null && tokens.length === 1 && proseLike.test(token) && !inClassContext(before)) continue;
-    for (const rule of classRules(token)) add(rule, offset + index);
+    if (before !== null && tokens.length === 1 && checker.lone(token) && !inClassContext(before)) continue;
+    for (const rule of checker.classRules(token)) add(rule, offset + index);
   }
 }
 
@@ -111,7 +127,7 @@ const regexAfter = /(?:^|[=(,:[!&|?{;+\-*%~^]|\b(?:return|typeof|case|do|else|in
  * salto de línea sin cerrarse se descarta (suele ser un apóstrofo en texto JSX),
  * salvo el valor de un atributo JSX (`className="…"`), que puede seguir.
  */
-function scanScript(source, offset, add) {
+function scanScript(source, offset, add, checker) {
   let i = 0;
   const n = source.length;
   const templates = [];
@@ -141,7 +157,7 @@ function scanScript(source, offset, add) {
         if (source[j] === "\\") { text += " "; j++; continue; }
         text += source[j];
       }
-      if (source[j] === ch) { checkText(text, offset + i + 1, add, before); i = j + 1; last = i; }
+      if (source[j] === ch) { checkText(text, offset + i + 1, add, checker, before); i = j + 1; last = i; }
       else i++;
       continue;
     }
@@ -155,7 +171,7 @@ function scanScript(source, offset, add) {
         if (source[j] === "$" && source[j + 1] === "{") break;
       }
       // Cada tramo de la plantilla se revisa por separado; ${…} parte una clase.
-      checkText(source.slice(start, j).replace(/\\./g, " "), offset + start, add);
+      checkText(source.slice(start, j).replace(/\\./g, " "), offset + start, add, checker);
       if (source[j] === "$") { templates.push(braces); i = j + 2; }
       else i = j + 1;
       last = i;
@@ -178,7 +194,7 @@ function tagEnd(source, from) {
  * terminan en el primer --> (o --!>), un script en el primer </script
  * seguido de espacio, / o >, como en el tokenizador de HTML.
  */
-function scanHtml(source, add) {
+function scanHtml(source, add, checker) {
   const lower = source.toLowerCase();
   const blank = (text, from, to) => text.slice(0, from) + " ".repeat(to - from) + text.slice(to);
   let markup = source;
@@ -203,7 +219,7 @@ function scanHtml(source, add) {
       close += 8;
     }
     const stop = close < 0 ? source.length : close;
-    scanScript(source.slice(body, stop), body, add);
+    scanScript(source.slice(body, stop), body, add, checker);
     const end = close < 0 ? source.length : tagEnd(lower, close);
     markup = blank(markup, script, end);
     i = end;
@@ -211,23 +227,24 @@ function scanHtml(source, add) {
   const attribute = /\sclass\s*=\s*(?:"([^"]*)"|'([^']*)')/gi;
   for (const match of markup.matchAll(attribute)) {
     const value = match[1] ?? match[2];
-    checkText(value, match.index + match[0].length - value.length - 1, add);
+    checkText(value, match.index + match[0].length - value.length - 1, add, checker);
   }
 }
 
-export function scan(source, path) {
+export function scan(source, path, checker = motion) {
   const findings = [];
   const add = (rule, at) => {
     const line = source.slice(0, at).split("\n").length;
     findings.push({ path, line, rule, at });
   };
-  if (path.endsWith(".html")) scanHtml(source, add);
-  else scanScript(source, 0, add);
+  if (path.endsWith(".html")) scanHtml(source, add, checker);
+  else scanScript(source, 0, add, checker);
   return findings.sort((a, b) => a.at - b.at).map(({ at, ...finding }) => finding);
 }
 
-export function run(args = process.argv.slice(2), cwd = process.cwd()) {
-  let configPath = "agcs-motion.json";
+export function run(args = process.argv.slice(2), cwd = process.cwd(), checker = motion) {
+  const { ruleIds, advice } = checker;
+  let configPath = checker.config;
   let explicit = false;
   let baseline = false;
   for (let i = 0; i < args.length; i++) {
@@ -261,7 +278,7 @@ export function run(args = process.argv.slice(2), cwd = process.cwd()) {
     else if (entry.isFile() && extensions.test(path) && !seen.has(path)) {
       seen.add(path);
       if (owners.some((pattern) => pattern.test(path))) return;
-      findings.push(...scan(readFileSync(file, "utf8"), path));
+      findings.push(...scan(readFileSync(file, "utf8"), path, checker));
     }
   }
   function walk(dir) {
@@ -316,7 +333,7 @@ export function run(args = process.argv.slice(2), cwd = process.cwd()) {
     console.error(`${finding.path}:${finding.line} ${finding.rule}: ${advice[finding.rule]}`);
     failed = true;
   }
-  if (!failed) console.log("Movimiento: sin hallazgos pendientes ni excepciones desactualizadas");
+  if (!failed) console.log(checker.done);
   return failed ? 1 : 0;
 }
 
