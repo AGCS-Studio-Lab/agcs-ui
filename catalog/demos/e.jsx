@@ -117,15 +117,15 @@ function ConversationDemo() {
                           </TraceLine>
                         </TraceCollapsibleTrigger>
                         <TraceCollapsibleContent>
-                          F-0312 · Logística Norte · vence 05.03 · 1.840 €<br />
-                          F-0318 · Imprenta Sol · vence 12.03 · 620 €<br />
-                          F-0327 · Estudio Vela · vence 20.03 · 2.300 €
+                          F-0312 · Logística Norte · vence 05.03 · $1,840<br />
+                          F-0318 · Imprenta Sol · vence 12.03 · $620<br />
+                          F-0327 · Estudio Vela · vence 20.03 · $2,300
                         </TraceCollapsibleContent>
                       </TraceCollapsible>
                     </Trace>
                     <Bubble>
                       <BubbleContent>
-                        Hay 3 facturas vencidas por 4.760 € en total. La más antigua es F-0312, de Logística Norte,
+                        Hay 3 facturas vencidas por $4,760 en total. La más antigua es F-0312, de Logística Norte,
                         vencida hace 41 días.
                       </BubbleContent>
                       <BubbleReactions role="img" aria-label="Una reacción: útil"><span>Útil</span></BubbleReactions>
@@ -262,7 +262,7 @@ function MarkerDemo() {
 
 const FILES = [
   { id: "f1", name: "factura-0312.pdf", size: 245_760, state: "done", icon: <FileIcon /> },
-  { id: "f2", name: "contrato-marco.docx", size: 1_258_291, state: "uploading", icon: <FileIcon />, note: "Subiendo · 64 %" },
+  { id: "f2", name: "contrato-marco.docx", size: 1_258_291, state: "uploading", icon: <FileIcon />, note: "Subiendo · 64%" },
   { id: "f3", name: "pagos-marzo.csv", size: 48_300, state: "processing", icon: <SheetIcon />, note: "Procesando" },
   { id: "f4", name: "presupuesto-2027.xlsx", size: 31_457_280, state: "error", icon: <SheetIcon />, note: "Error: más de 25 MB" },
 ];

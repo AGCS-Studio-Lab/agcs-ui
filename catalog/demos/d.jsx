@@ -20,10 +20,11 @@ import {
 } from "../../ui/sidebar.jsx";
 import { Slider } from "../../ui/slider.jsx";
 
-const NUMBER = new Intl.NumberFormat("es", { useGrouping: "always" });
-const MONEY = new Intl.NumberFormat("es", { style: "currency", currency: "USD", maximumFractionDigits: 0, useGrouping: "always" });
-const LONG_DATE = new Intl.DateTimeFormat("es", { weekday: "long", day: "numeric", month: "long", year: "numeric" });
-const SHORT_DATE = new Intl.DateTimeFormat("es", { day: "numeric", month: "short", year: "numeric" });
+// Números en formato de México: 1,240.5 (Max, 16.12.2026).
+const NUMBER = new Intl.NumberFormat("es-MX");
+const MONEY = new Intl.NumberFormat("es-MX", { style: "currency", currency: "MXN", maximumFractionDigits: 0 });
+const LONG_DATE = new Intl.DateTimeFormat("es-MX", { weekday: "long", day: "numeric", month: "long", year: "numeric" });
+const SHORT_DATE = new Intl.DateTimeFormat("es-MX", { day: "numeric", month: "short", year: "numeric" });
 
 /** "aaaa-mm-dd" de una fecha local. */
 const iso = (date) => [date.getFullYear(), String(date.getMonth() + 1).padStart(2, "0"), String(date.getDate()).padStart(2, "0")].join("-");
@@ -226,7 +227,7 @@ function CarouselDemo() {
               <Card>
                 <CardHeader>
                   <CardTitle>{project.name}</CardTitle>
-                  <CardDescription>{project.area} · {project.progress} % de avance</CardDescription>
+                  <CardDescription>{project.area} · {project.progress}% de avance</CardDescription>
                 </CardHeader>
                 <CardContent>
                   <Badge variant={project.state[0]}>{project.state[1]}</Badge>

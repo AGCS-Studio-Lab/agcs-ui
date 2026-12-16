@@ -48,6 +48,7 @@ La marca prohíbe sombra y radio: la jerarquía se construye **solo con espacio,
 
 - **Lo esencial primero**; ≤ **4-5 KPIs** por vista, el detalle a drill-down.
 - **Ningún número solo**: agrega comparación (meta / período previo / delta) + estado label-driven.
+- **Números en formato de México** (`es-MX`): coma para los miles y punto para los decimales, sin espacio antes del %: 1,240.5 · $48,200 · 12%. Formatea con `Intl.NumberFormat("es-MX")`, nunca a mano (Max, 16.12.2026). Los componentes de `ui/` ya lo usan.
 - **El gráfico correcto**: barras para comparar (**eje SIEMPRE desde cero**), líneas para tendencia, tabla cuando importa el valor exacto. **Sin pie/donut** — barras horizontales ordenadas.
 - **Barras sobre el grid**: solo si el grid es la escala (`alignedBars()` en `src/grid-chart.js`). **El dato nunca se redondea** para caer en una línea.
 - **Maximiza data-ink** (Tufte): sin 3D, gridlines hairline si acaso, sin relleno decorativo. Redondea y abrevia ($3.8M).

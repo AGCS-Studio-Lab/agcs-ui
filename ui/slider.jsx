@@ -10,7 +10,8 @@ import { withClass } from "./utils.js";
 
 /**
  * `label` muestra una etiqueta visible; sin ella, el nombre va en
- * `aria-label`. `showValue` escribe el valor a la derecha de la etiqueta.
+ * `aria-label`. `showValue` escribe el valor a la derecha de la etiqueta, en
+ * formato de México salvo otro `locale`.
  * En un rango, `thumbLabels` nombra cada pulgar (por defecto «Mínimo» y
  * «Máximo»).
  * @typedef {import("@base-ui/react/slider").Slider.Root.Props & {
@@ -24,13 +25,13 @@ import { withClass } from "./utils.js";
 
 export const Slider = forwardRef(
   /** @param {SliderProps} props @param {import("react").ForwardedRef<HTMLDivElement>} ref */
-  function Slider({ className, label, showValue = false, thumbLabels, value, defaultValue,
+  function Slider({ className, label, showValue = false, thumbLabels, value, defaultValue, locale = "es-MX",
     "aria-label": ariaLabel, "aria-labelledby": ariaLabelledBy, ...props }, ref) {
     const current = value ?? defaultValue;
     const count = Array.isArray(current) ? Math.max(current.length, 1) : 1;
     const names = thumbLabels ?? (count === 2 ? ["Mínimo", "Máximo"] : []);
     return (
-      <Base.Root {...props} ref={ref} value={value} defaultValue={defaultValue}
+      <Base.Root {...props} ref={ref} value={value} defaultValue={defaultValue} locale={locale}
         className={withClass("agcs-slider", className)}>
         {label != null || showValue ? (
           <div className="agcs-slider__header">

@@ -16,7 +16,7 @@ for (const version of REACT_VERSIONS) {
         h(lib.AttachmentMedia, null, h("svg")),
         h(lib.AttachmentContent, null,
           h(lib.AttachmentTitle, null, "informe.pdf"),
-          h(lib.AttachmentDescription, null, "2,4 MB")));
+          h(lib.AttachmentDescription, null, "2.4 MB")));
       const view = mount(lib, h(lib.AttachmentGroup, null, ["idle", "uploading", "processing", "error", "done"].map(card)));
       try {
         const cards = [...view.container.querySelectorAll(".agcs-attachment-group > .agcs-attachment")];
@@ -67,9 +67,9 @@ for (const version of REACT_VERSIONS) {
 
     it("formatFileSize escribe el tamaño en español", () => {
       assert.equal(lib.formatFileSize(512), "512 B");
-      assert.equal(lib.formatFileSize(1536), "1,5 KB");
+      assert.equal(lib.formatFileSize(1536), "1.5 KB");
       assert.equal(lib.formatFileSize(820 * 1024), "820 KB");
-      assert.equal(lib.formatFileSize(2.4 * 1024 * 1024), "2,4 MB");
+      assert.equal(lib.formatFileSize(2.4 * 1024 * 1024), "2.4 MB");
       assert.equal(lib.formatFileSize(-1), "");
     });
   });

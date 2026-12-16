@@ -258,7 +258,7 @@ function ContextMenuDemo() {
             minHeight: 160, padding: 24, border: "1px solid var(--rule)", color: "var(--ink-2)", textAlign: "center",
           }}
         >
-          Factura F-2025-118 · Proveedor Norte · 4.250,00 €
+          Factura F-2025-118 · Proveedor Norte · $4,250.00
         </ContextMenuTrigger>
         <ContextMenuContent>
           <ContextMenuItem onClick={act("abrir")}>Abrir</ContextMenuItem>

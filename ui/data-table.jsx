@@ -40,8 +40,9 @@ import { cx } from "./utils.js";
 
 /** @typedef {{ key: string, direction: "asc" | "desc" } | null} DataTableSorting */
 
-const NUMBER = new Intl.NumberFormat("es", { useGrouping: "always" });
-const COLLATOR = new Intl.Collator("es", { numeric: true, sensitivity: "base" });
+// Números en formato de México: 1,240.5 (Max, 16.12.2026).
+const NUMBER = new Intl.NumberFormat("es-MX");
+const COLLATOR = new Intl.Collator("es-MX", { numeric: true, sensitivity: "base" });
 
 function useControllable(value, defaultValue, onChange) {
   const [inner, setInner] = useState(defaultValue);

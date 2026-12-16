@@ -108,7 +108,8 @@ export const ChartTooltip = Tooltip;
 /** La Legend de Recharts; su contenido va con content={<ChartLegendContent />}. */
 export const ChartLegend = Legend;
 
-const NUMBER = new Intl.NumberFormat("es", { useGrouping: "always" });
+// Números en formato de México: 1,240.5 (Max, 16.12.2026).
+const NUMBER = new Intl.NumberFormat("es-MX");
 
 function formatValue(value) {
   return typeof value === "number" ? NUMBER.format(value) : value;

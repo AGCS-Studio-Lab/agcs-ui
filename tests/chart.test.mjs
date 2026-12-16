@@ -59,7 +59,7 @@ for (const version of REACT_VERSIONS) {
         const names = [...view.container.querySelectorAll(".agcs-chart__tooltip-name")].map((el) => el.textContent);
         assert.deepEqual(names, ["Monto", "Meta", "Costo total"]);
         const values = [...view.container.querySelectorAll(".agcs-chart__tooltip-value")].map((el) => el.textContent);
-        const es = new Intl.NumberFormat("es", { useGrouping: "always" });
+        const es = new Intl.NumberFormat("es-MX");
         assert.deepEqual(values, [es.format(1234567.5), es.format(900000), "12"]);
         const swatches = view.container.querySelectorAll(".agcs-chart__indicator");
         assert.equal(swatches[0].style.getPropertyValue("--indicator"), "var(--color-monto)");

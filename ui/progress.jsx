@@ -11,7 +11,8 @@ import { withClass } from "./utils.js";
 
 /**
  * `value` de `min` a `max` (0 a 100 por defecto), o `null`. `label` la nombra
- * en pantalla; sin ella, usa `aria-label`. `showValue` escribe el porcentaje.
+ * en pantalla; sin ella, usa `aria-label`. `showValue` escribe el porcentaje,
+ * en formato de México salvo otro `locale`.
  * @typedef {Omit<import("@base-ui/react/progress").Progress.Root.Props, "value"> & {
  *   value?: number | null,
  *   label?: import("react").ReactNode,
@@ -20,9 +21,9 @@ import { withClass } from "./utils.js";
  */
 export const Progress = forwardRef(
   /** @param {ProgressProps} props @param {import("react").ForwardedRef<HTMLDivElement>} ref */
-  function Progress({ className, value = null, label, showValue = false, ...props }, ref) {
+  function Progress({ className, value = null, label, showValue = false, locale = "es-MX", ...props }, ref) {
     return (
-      <Base.Root {...props} ref={ref} value={value} className={withClass("agcs-progress", className)}>
+      <Base.Root {...props} ref={ref} value={value} locale={locale} className={withClass("agcs-progress", className)}>
         {label != null || showValue ? (
           <div className="agcs-progress__header">
             {label != null ? <Base.Label className="agcs-progress__label">{label}</Base.Label> : <span />}

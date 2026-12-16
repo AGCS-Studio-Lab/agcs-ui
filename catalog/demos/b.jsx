@@ -326,7 +326,7 @@ function CardDemo() {
           <CardAction><Badge variant="warn">En riesgo</Badge></CardAction>
         </CardHeader>
         <CardContent>
-          <span style={{ color: "var(--ink-2)" }}>+12 % frente a noviembre. Meta: $3.2M.</span>
+          <span style={{ color: "var(--ink-2)" }}>+12% frente a noviembre. Meta: $3.2M.</span>
         </CardContent>
       </Card>
     </>

@@ -99,7 +99,7 @@ export function AttachmentGroup({ className, ...props }) {
 }
 
 /**
- * El tamaño de un archivo en español: «820 KB», «2,4 MB».
+ * El tamaño de un archivo en formato de México: «820 KB», «2.4 MB».
  * @param {number} bytes
  */
 export function formatFileSize(bytes) {
@@ -112,7 +112,7 @@ export function formatFileSize(bytes) {
     unit += 1;
   }
   const digits = unit === 0 || value >= 10 ? 0 : 1;
-  return `${value.toLocaleString("es", { maximumFractionDigits: digits, minimumFractionDigits: digits, useGrouping: "always" })} ${units[unit]}`;
+  return `${value.toLocaleString("es-MX", { maximumFractionDigits: digits, minimumFractionDigits: digits })} ${units[unit]}`;
 }
 
 function RemoveIcon() {

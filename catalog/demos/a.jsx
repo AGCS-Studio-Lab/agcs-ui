@@ -71,9 +71,9 @@ function SliderDemo() {
   const percent = { style: "unit", unit: "percent" };
   return (
     <div style={{ ...stack, width: "min(100%, 420px)" }}>
-      <Slider label="Capacidad asignada al proyecto" showValue format={percent} locale="es"
+      <Slider label="Capacidad asignada al proyecto" showValue format={percent}
         value={capacity} onValueChange={setCapacity} />
-      <Slider label="Horas por semana" showValue min={0} max={60} locale="es"
+      <Slider label="Horas por semana" showValue min={0} max={60}
         value={hours} onValueChange={setHours} thumbLabels={["Mínimo de horas", "Máximo de horas"]} />
       <Slider label="Presupuesto (cerrado por finanzas)" showValue defaultValue={35} disabled />
     </div>
@@ -201,9 +201,9 @@ function ProgressDemo() {
   const done = loaded >= 100;
   return (
     <div style={{ ...stack, width: "min(100%, 420px)" }}>
-      <Progress label={done ? "Facturas cargadas" : "Cargando facturas de diciembre"} showValue value={loaded} locale="es" />
+      <Progress label={done ? "Facturas cargadas" : "Cargando facturas de diciembre"} showValue value={loaded} />
       <div style={row}>
-        <Button onClick={() => setLoaded((value) => Math.min(100, value + 20))} disabled={done}>Avanzar 20 %</Button>
+        <Button onClick={() => setLoaded((value) => Math.min(100, value + 20))} disabled={done}>Avanzar 20%</Button>
         <Button onClick={() => setLoaded(0)} disabled={loaded === 0}>Reiniciar</Button>
       </div>
       <Progress label="Sincronizando el workspace (sin estimación)" value={null} />
