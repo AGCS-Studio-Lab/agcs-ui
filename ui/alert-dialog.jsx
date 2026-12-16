@@ -1,11 +1,11 @@
 "use client";
 // AGCS UI — AlertDialog v0.1. Confirmación de una acción irreversible sobre
-// Base UI (@base-ui/react). No es excepción: ux-rules.md §5 pide confirmar
+// Base UI (@base-ui/react). ux-rules.md §5 pide confirmar
 // explícitamente y enunciar la consecuencia antes de ejecutar. El título
 // nombra la acción («¿Quitar a Ana del proyecto?») y la descripción dice qué
 // pasa después («Ana deja de ver el proyecto y sus tareas»).
 //
-// Mismo aspecto que Dialog: superficie con borde de tinta sobre la página
+// Superficie con borde de tinta sobre la página
 // atenuada con la superficie a 0.8, radio 0, sin sombra, 160 ms. No se cierra
 // con clic afuera: hay que elegir. AlertDialogAction es el botón principal en
 // tinta; con `variant="destructive"`, fondo rojo y texto blanco. Botones de

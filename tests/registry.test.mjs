@@ -78,9 +78,10 @@ describe("registro @agcs", () => {
     }
   });
 
-  it("las excepciones a las reglas llevan su motivo", () => {
-    for (const item of registry.items.filter((entry) => entry.meta?.exception)) {
-      assert.match(item.meta.exception, /\S.{10,}/, item.name);
-    }
+  it("no hay excepciones: ningún ítem va contra las reglas (Max, 16.12.2026)", () => {
+    assert.deepEqual(registry.items.filter((entry) => entry.meta?.exception).map((entry) => entry.name), []);
+    const left = ["dialog", "sheet", "drawer", "popover", "hover-card", "context-menu", "menubar", "navigation-menu",
+      "command", "toast", "native-select"];
+    assert.deepEqual(registry.items.filter((entry) => left.includes(entry.name)).map((entry) => entry.name), []);
   });
 });

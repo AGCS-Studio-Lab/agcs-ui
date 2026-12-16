@@ -23,12 +23,12 @@ const DEMOS = { ...base, ...a, ...b, ...c, ...d, ...e, ...f, tokens: { render: (
 const GROUPS = [
   ["Base y marca", ["tokens", "palette", "utils", "checks", "typography", "chevron", "brand-footer", "brand-icon", "lab-stamp", "bpmn", "direction"]],
   ["Acciones", ["button", "button-group", "toggle", "toggle-group", "segmented", "link", "open"]],
-  ["Formularios", ["field", "label", "input", "textarea", "input-group", "input-otp", "checkbox", "radio-group", "switch", "slider", "select", "native-select", "date-field", "calendar"]],
+  ["Formularios", ["field", "label", "input", "textarea", "input-group", "input-otp", "checkbox", "radio-group", "switch", "slider", "select", "date-field", "calendar"]],
   ["Contenido", ["card", "item", "alert", "badge", "kbd", "separator", "avatar", "empty", "skeleton", "spinner", "progress", "aspect-ratio", "scroll-area", "resizable", "carousel"]],
   ["Abrir y cerrar", ["disclosure", "accordion", "collapsible", "tabs"]],
   ["Datos", ["table", "data-table", "chart"]],
-  ["Navegación", ["breadcrumb", "pagination", "sidebar", "navigation-menu", "menubar", "context-menu", "popup-menu", "command"]],
-  ["Ventanas y avisos", ["dialog", "alert-dialog", "sheet", "drawer", "popover", "hover-card", "tooltip", "toast"]],
+  ["Navegación", ["breadcrumb", "pagination", "sidebar"]],
+  ["Confirmar y avisar", ["alert-dialog", "tooltip"]],
   ["Conversación e IA", ["message", "bubble", "marker", "message-scroller", "attachment", "code-block", "trace", "questionnaire"]],
   ["Maquetación de pantalla", ["page", "stat", "filter-chips", "description-list"]],
   ["Pantallas base", ["app-shell", "dashboard", "list", "detail", "form", "settings", "sign-in", "states"]],
@@ -108,16 +108,13 @@ class DemoBoundary extends Component {
 
 function Item({ item }) {
   const demo = DEMOS[item.name];
-  const exception = item.meta?.exception;
   const shown = demo?.render?.();
   return (
     <section className="catalog__item" id={item.name} aria-labelledby={`${item.name}-title`}>
       <div className="catalog__head">
         <h2 id={`${item.name}-title`}>{item.title || item.name}</h2>
-        {exception && <span className="catalog__tag catalog__tag--exception">Excepción</span>}
       </div>
       <p className="catalog__desc">{item.description}</p>
-      {exception && <p className="catalog__desc">Excepción a las reglas: {exception}</p>}
       <p className="catalog__install"><code>npx shadcn add @agcs/{item.name}</code></p>
       {shown != null && shown !== false && (
         <div className={`catalog__demo${demo.column ? " catalog__demo--column" : ""}`}>
@@ -173,7 +170,6 @@ function Catalog() {
                   <li key={item.name}>
                     <a href={`#${item.name}`}>
                       <span>{item.title || item.name}</span>
-                      {item.meta?.exception && <small>Exc.</small>}
                     </a>
                   </li>
                 ))}
@@ -191,7 +187,7 @@ function Catalog() {
               color. Se instalan con el CLI de shadcn desde el registro <code>@agcs</code>: <code>npx shadcn add @agcs/all</code> trae
               todo. Cómo configurarlo, en <a className="agcs-link" href={DOCS}>docs/libreria.md</a>.
             </p>
-            <p>Lo marcado como Excepción rompe una regla de las apps: se usa solo con una entrada en «allow» de agcs-toggles.json y su motivo.</p>
+            <p>Todo lo que está aquí se puede usar en las apps. Lo que shadcn trae y va contra las reglas de AGCS no está: docs/libreria.md dice qué usar en su lugar.</p>
           </div>
           <ThemeToggle />
         </div>

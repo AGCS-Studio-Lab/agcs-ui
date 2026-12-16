@@ -1,6 +1,6 @@
 // Muestras del catálogo: los componentes que la librería tenía antes del
-// registro (Switch, Disclosure, Menu, Select, DateField, marca) y Checkbox y
-// Dialog, los primeros sobre Base UI.
+// registro (Switch, Disclosure, Menu, Select, DateField, marca) y Checkbox, el
+// primero sobre Base UI.
 import { useState } from "react";
 import { Switch } from "../../ui/switch.jsx";
 import { Disclosure, DisclosurePanel, DisclosureTrigger, Menu, MenuItem, MenuLabel, MenuPanel, MenuSeparator, MenuTrigger } from "../../ui/disclosure.jsx";
@@ -10,7 +10,6 @@ import { Chevron } from "../../ui/chevron.jsx";
 import { BrandFooter } from "../../ui/brand-footer.jsx";
 import { LabStamp } from "../../ui/lab-stamp.jsx";
 import { Checkbox } from "../../ui/checkbox.jsx";
-import { Dialog, DialogClose, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from "../../ui/dialog.jsx";
 
 const field = { display: "grid", gap: 8, width: 280 };
 const label = { fontSize: 12, color: "var(--ink-2)" };
@@ -164,28 +163,6 @@ function CheckboxDemo() {
   );
 }
 
-function DialogDemo() {
-  return (
-    <Dialog>
-      <DialogTrigger>Editar workspace</DialogTrigger>
-      <DialogContent>
-        <DialogHeader>
-          <DialogTitle>Editar workspace</DialogTitle>
-          <DialogDescription>El nombre se ve en el menú de cuenta de todas las personas del equipo.</DialogDescription>
-        </DialogHeader>
-        <label style={{ display: "grid", gap: 8 }}>
-          <span style={label}>Nombre</span>
-          <input className="agcs-input" defaultValue="Estudio" />
-        </label>
-        <DialogFooter>
-          <DialogClose>Cancelar</DialogClose>
-          <DialogClose className="agcs-button--primary">Guardar</DialogClose>
-        </DialogFooter>
-      </DialogContent>
-    </Dialog>
-  );
-}
-
 /** @type {Record<string, { render: () => import("react").ReactNode, column?: boolean, note?: string }>} */
 export const demos = {
   link: { render: () => <LinkDemo /> },
@@ -201,5 +178,4 @@ export const demos = {
   "brand-icon": { render: () => null, note: "Las imágenes viven en agcs-design-system/assets; el catálogo no las trae." },
   bpmn: { render: () => null, note: "Tema para bpmn-js: se ve en los diagramas de procesos de las apps." },
   checkbox: { render: () => <CheckboxDemo /> },
-  dialog: { render: () => <DialogDemo /> },
 };

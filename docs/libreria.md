@@ -65,38 +65,26 @@ npx shadcn@latest view @agcs/dialog               # ver un ítem antes de instal
   `npx shadcn@latest add @agcs/checks` deja `tools/check-toggles.mjs`,
   `tools/check-motion.mjs` y `tools/check-spacing.mjs`.
 
-## Excepciones
+## Lo que no está
 
-Max decidió el 15 de diciembre de 2026 que la librería cubra todo el catálogo
-de shadcn, aunque algunos componentes vayan contra las reglas. Estos existen
-pero no se usan sin una excepción aprobada:
+La librería no tiene excepciones: todo lo que trae se puede usar en las apps
+(Max, 16 de diciembre de 2026). Lo que shadcn ofrece y va contra las reglas
+de AGCS no está. En su lugar:
 
-| Componente | Por qué es excepción |
-|---|---|
-| Dialog | Las apps no abren modales para contenido (ux-rules.md §6). |
-| Sheet, Drawer | El contenido vive en la página, no en un panel superpuesto. El arrastre del Drawer no tiene equivalente visible. |
-| Popover | El único panel anclado de las apps es `Menu`, para enlaces y acciones de cuenta. |
-| Hover Card | Lo que solo aparece con el puntero no llega a pantallas táctiles. |
-| Context Menu | Un menú de clic derecho esconde acciones que nadie sabe que existen. |
-| Menubar | Las acciones de una pantalla van como botones visibles. |
-| Navigation Menu | Un panel que se abre al pasar el mouse esconde destinos. |
-| Command | Una paleta que solo abre con un atajo esconde lo que se puede hacer: toda acción existe también como botón. |
-| Toast | El resultado de una acción se muestra donde ocurrió; un aviso que se va solo se pierde. |
-| Native Select | Las apps usan `Select`, con búsqueda; el nativo solo donde Max lo apruebe, como formularios largos en móvil. Lleva el chevron del toggle, que gira al abrir; en Chromium la lista abierta es la de Select y en Safari y Firefox la dibuja el sistema. |
+| En shadcn | En AGCS | Por qué |
+|---|---|---|
+| Dialog | La página, una ruta propia o un `Disclosure` en el flujo. Para confirmar una decisión, `AlertDialog`. | Las apps no abren modales para contenido (ux-rules.md §6). |
+| Sheet, Drawer | El contenido en la página; los filtros en `PageToolbar`. | Un panel superpuesto tapa la página y el arrastre del Drawer no se ve. |
+| Popover | `Disclosure` en el flujo. Para un nombre corto, `Tooltip`. | El único panel anclado es `Menu`, para enlaces y acciones de cuenta. |
+| Hover Card | El dato a la vista, o un enlace a su página. | Lo que solo aparece con el puntero no llega a pantallas táctiles. |
+| Context Menu, Menubar | Botones visibles; en una fila que se repite, botones de ícono con `aria-label`. | Un menú escondido guarda acciones que nadie sabe que existen. |
+| Navigation Menu | `Sidebar` y enlaces. | Un panel que abre al pasar el mouse esconde destinos. |
+| Toast | `Alert` o un texto con `role="status"` donde ocurrió la acción. | Un aviso que se va solo se pierde. |
+| Command | `Select`, con búsqueda; cada acción, como botón. | Una paleta que solo abre con un atajo esconde lo que se puede hacer. |
+| Native Select | `Select`. | Su lista abierta la dibuja el sistema, no el design system. |
 
-El motivo de cada una va también en `meta.exception` del registro, y el CLI lo
-muestra al instalarla.
-
-`tools/check-toggles.mjs` marca cada import de estos componentes con la regla
-`agcs-exception`. Para usarlo, la app agrega una entrada en `allow` de
-`agcs-toggles.json` con el archivo y el motivo:
-
-```json
-{ "path": "src/pages/Ajustes.jsx", "rule": "agcs-exception", "reason": "Confirmar el cambio de workspace (Max, 20.12.2026)" }
-```
-
-Alert Dialog no es excepción: ux-rules.md §5 pide confirmar las acciones
-irreversibles enunciando la consecuencia.
+`npx shadcn add @agcs/dialog` falla porque el ítem no existe. Si una app
+necesita algo de esta tabla, la decisión va en agcs-ui, no en la app.
 
 ## Mantener la librería
 
@@ -109,7 +97,8 @@ npm run catalog        # arma catalog/dist/index.html, el catálogo con todos lo
 - Un componente nuevo son tres archivos: `ui/<nombre>.jsx`, `ui/<nombre>.css`
   y `tests/<nombre>.test.mjs`, más su ítem en `registry.json` (nombre, tipo,
   título, descripción y archivos) y su muestra en `catalog/demos/`. Las dependencias no se escriben: el builder
-  las saca de los imports. Una excepción lleva `meta.exception` con el motivo.
+  las saca de los imports. Un componente que va contra las reglas no entra:
+  se ajusta a ellas o se queda fuera.
 - `tests/ui-css-rules.test.mjs` revisa todos los CSS de `ui/`: colores por rol,
   radio 0, sin sombra, movimiento de 160 o 240 ms con la curva de marca y
   bloque de movimiento reducido, y el lime con su marca negra.

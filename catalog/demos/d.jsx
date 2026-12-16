@@ -1,5 +1,5 @@
 // Muestras del catálogo: lote D (Accordion, Collapsible, Calendar, Direction,
-// Native Select, Resizable, Carousel, Chart, Data Table, Sidebar).
+// Resizable, Carousel, Chart, Data Table, Sidebar).
 import { useState } from "react";
 import { Bar, BarChart, CartesianGrid, LabelList, Line, LineChart, XAxis, YAxis, Cell } from "recharts";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "../../ui/accordion.jsx";
@@ -12,7 +12,6 @@ import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "../../ui/co
 import { DataTable } from "../../ui/data-table.jsx";
 import { DirectionProvider } from "../../ui/direction.jsx";
 import { Field, FieldDescription, FieldLabel } from "../../ui/field.jsx";
-import { NativeSelect, NativeSelectOptGroup, NativeSelectOption } from "../../ui/native-select.jsx";
 import { ResizableHandle, ResizablePanel, ResizablePanelGroup } from "../../ui/resizable.jsx";
 import {
   Sidebar, SidebarContent, SidebarFooter, SidebarGroup, SidebarGroupContent, SidebarGroupLabel, SidebarInset,
@@ -130,36 +129,6 @@ function DirectionDemo() {
           <Slider label="Avance del proyecto" showValue defaultValue={60} />
         </div>
       </DirectionProvider>
-    </>
-  );
-}
-
-/* ---- Native Select ----------------------------------------------------- */
-
-function NativeSelectDemo() {
-  return (
-    <>
-      <Field style={{ width: 280 }}>
-        <FieldLabel htmlFor="demo-native-area">Área responsable</FieldLabel>
-        <NativeSelect id="demo-native-area" defaultValue="tesoreria" aria-describedby="demo-native-area-help">
-          <NativeSelectOptGroup label="Finanzas">
-            <NativeSelectOption value="contabilidad">Contabilidad</NativeSelectOption>
-            <NativeSelectOption value="tesoreria">Tesorería</NativeSelectOption>
-          </NativeSelectOptGroup>
-          <NativeSelectOptGroup label="Operaciones">
-            <NativeSelectOption value="compras">Compras</NativeSelectOption>
-            <NativeSelectOption value="logistica">Logística</NativeSelectOption>
-          </NativeSelectOptGroup>
-        </NativeSelect>
-        <FieldDescription id="demo-native-area-help">Recibe las facturas de este proveedor.</FieldDescription>
-      </Field>
-      <Field style={{ width: 280 }}>
-        <FieldLabel htmlFor="demo-native-currency">Moneda</FieldLabel>
-        <NativeSelect id="demo-native-currency" defaultValue="usd" disabled aria-describedby="demo-native-currency-help">
-          <NativeSelectOption value="usd">Dólar estadounidense (USD)</NativeSelectOption>
-        </NativeSelect>
-        <FieldDescription id="demo-native-currency-help">Fija para el workspace Operaciones.</FieldDescription>
-      </Field>
     </>
   );
 }
@@ -458,7 +427,6 @@ export const demos = {
     render: () => <DirectionDemo />,
     note: "Con el foco en el pulgar, la flecha derecha sube el valor en el primero y lo baja en el segundo.",
   },
-  "native-select": { render: () => <NativeSelectDemo /> },
   resizable: { render: () => <ResizableDemo />, note: "Arrastra un separador o enfócalo con Tab y usa las flechas." },
   carousel: { render: () => <CarouselDemo /> },
   chart: { render: () => <ChartDemo /> },

@@ -1,6 +1,6 @@
 /* AGCS UI — AlertDialog v0.1. Importa después de tokens/colors.css y ui/button.css.
-   Confirmación de una acción irreversible (ux-rules.md §5). Mismo aspecto que
-   Dialog: panel en superficie con borde de tinta, radio 0, sin sombra, sobre
+   Confirmación de una acción irreversible (ux-rules.md §5). Panel en
+   superficie con borde de tinta, radio 0, sin sombra, sobre
    la página cubierta con la superficie a 0.8. Entra y sale en 160 ms. La
    acción destructiva va en rojo de fondo con texto blanco (4.7:1). */
 .agcs-alert-dialog-overlay {

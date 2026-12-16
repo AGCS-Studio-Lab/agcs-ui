@@ -33,11 +33,11 @@ y reglas de UX. Donde algo de aquí choque con la marca, se corrige aquí.
 | `tools/check-spacing.mjs` | Marca padding, margin y gap fuera de la escala y los valores arbitrarios. Va junto a `check-motion.mjs`. |
 | `tests/` | Pruebas de cada componente de `ui/` con React 18 y 19, de las reglas de su CSS (`ui-css-rules.test.mjs`), del registro y del catálogo, del tema BPMN (`ui/bpmn/`) y de los checkers (`npm test`). |
 | `.github/workflows/pruebas.yml` | Corre `npm test` y `npm run check` en cada PR a `main` y en cada push a `main`. |
-| `registry.json` | El registro `@agcs` para el CLI de shadcn: un ítem por componente, con sus archivos y, en las excepciones, el motivo. |
+| `registry.json` | El registro `@agcs` para el CLI de shadcn: un ítem por componente, con sus archivos. |
 | `public/r/` | El registro armado: un JSON por ítem con los archivos adentro. Lo genera `npm run registry`; no se edita a mano. |
 | `tools/build-registry.mjs` | Arma `public/r/` y `ui/index.css` desde `registry.json`, con las dependencias que lee de los imports. |
 | `catalog/` | El catálogo: una muestra viva por componente, en claro y oscuro. `npm run catalog` lo arma en `catalog/dist/index.html`. |
-| `docs/libreria.md` | Cómo instalar la librería en una app, las excepciones y cómo sumar un componente. |
+| `docs/libreria.md` | Cómo instalar la librería en una app, lo que no está y qué usar en su lugar, y cómo sumar un componente. |
 | `blocks/` | Las pantallas base: marco de la app, dashboard, lista, detalle, formulario, ajustes, acceso y estados, armadas solo con `ui/`. Se instalan una por una (`@agcs/list`) y se copian a las rutas. |
 | `docs/pantallas.md` | Qué resuelve cada pantalla base, cómo se instala y cambia, y las piezas de maquetación (`ui/page.jsx`, `ui/stat.jsx`, `ui/filter-chips.jsx`, `ui/description-list.jsx`). |
 | `docs/color.md` | Las reglas de color y las decisiones del 24 de septiembre de 2026. |
@@ -78,8 +78,10 @@ y `tokens/colors.css`, `tokens/shadcn.css` y `tokens/grid.css` en el CSS de entr
 
 Los componentes se instalan con el CLI de shadcn desde el registro `@agcs`:
 `npx shadcn add @agcs/button`, o `@agcs/all` para todo. Cada app recibe los
-archivos en `src/agcs-ui/` y los importa desde ahí. Cómo configurarlo, las
-excepciones y cómo sumar un componente: [`docs/libreria.md`](docs/libreria.md).
+archivos en `src/agcs-ui/` y los importa desde ahí. Todo lo que trae se puede
+usar: lo que va contra las reglas no está. Cómo configurarlo, qué usar en
+lugar de lo que no está y cómo sumar un componente:
+[`docs/libreria.md`](docs/libreria.md).
 
 ## Menú y disclosure
 
@@ -538,11 +540,10 @@ Revisa también el grid. Si algo falla, el cambio no entra.
   el de ícono con tooltip (#957 de DRIs).
 - **v0.13 (9 dic 2026):** `tools/check-motion.mjs`, el checker que marca
   hover, transición y duración hechos a mano fuera de los componentes (#957 de DRIs).
-- **v0.14 (15 dic 2026):** la librería de componentes. Los 66 componentes de
-  shadcn/ui más los de conversación e IA, sobre Base UI y con las reglas de
-  AGCS, en el registro `@agcs` para el CLI de shadcn. Los popups que las apps
-  no usan quedan como excepciones: la regla `agcs-exception` de
-  `tools/check-toggles.mjs` los marca. Catálogo en `catalog/`. La escala de
+- **v0.14 (15 dic 2026):** la librería de componentes. Los componentes de
+  shadcn/ui que caben en las reglas de AGCS más los de conversación e IA,
+  sobre Base UI, en el registro `@agcs` para el CLI de shadcn. Catálogo en
+  `catalog/`. La escala de
   pantalla queda en `ui/typography.css` (12 a 40 px, en rem); el Sidebar se
   abre con «Menú» en móvil; la tarjeta de Attachment que abre se invierte
   como `.agcs-open`. El espaciado queda en `tokens/spacing.css` (4 a 96 px y
@@ -550,5 +551,9 @@ Revisa también el grid. Si algo falla, el cambio no entra.
 - **v0.15 (16 dic 2026):** pantallas base en `blocks/`, ocho ítems
   `registry:block` fuera de `@agcs/all`, y las piezas de maquetación con las
   que se arman sin CSS propio: Page, Stat, FilterChips y DescriptionList.
+  La librería queda sin excepciones (Max, 16 dic 2026): Dialog, Sheet,
+  Drawer, Popover, Hover Card, Context Menu, Menubar, Navigation Menu,
+  Command, Toast y Native Select salen; `docs/libreria.md` dice qué usar en
+  su lugar.
   Guía en `docs/pantallas.md`.
 - **Pendiente:** el sitio de documentación.

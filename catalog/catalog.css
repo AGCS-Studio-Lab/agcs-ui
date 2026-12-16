@@ -50,7 +50,6 @@ body {
 .catalog__head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 12px; }
 .catalog__head h2 { margin: 0; font-family: var(--font-title); font-size: 24px; font-weight: 700; line-height: 1.2; }
 .catalog__tag { font-size: 10px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-2); border: 1px solid var(--rule); padding: 2px 6px; }
-.catalog__tag--exception { color: var(--state-warn-ink); background: var(--state-warn-bg); border-color: var(--state-warn-bg); }
 .catalog__desc { margin: 8px 0 0; max-width: 72ch; color: var(--ink-2); }
 .catalog__install { margin: 8px 0 16px; font-size: 12px; color: var(--ink-3); }
 .catalog__demo {
