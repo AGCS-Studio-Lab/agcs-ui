@@ -77,12 +77,18 @@ export const PageHeader = forwardRef(
   },
 );
 
-/** El eyebrow: «>> SECCIÓN · contexto», en mono y mayúsculas. */
-export function PageEyebrow({ className, children, ...props }) {
+/**
+ * El eyebrow: «>> SECCIÓN · contexto», en mono y mayúsculas. Con `highlight`,
+ * el texto va sobre lime con su borde negro y el chevron queda en tinta. Solo
+ * en una pantalla que no tiene otro lime, como el acceso (Max, 16.12.2026).
+ * @param {import("react").HTMLAttributes<HTMLParagraphElement> & { highlight?: boolean }} props
+ */
+export function PageEyebrow({ className, children, highlight = false, ...props }) {
   return (
-    <p {...props} className={cx("agcs-label agcs-page-header__eyebrow", className)}>
+    <p {...props} className={cx("agcs-label agcs-page-header__eyebrow", className)}
+      data-highlight={highlight || undefined}>
       <Chevron />
-      <span>{children}</span>
+      <span className="agcs-page-header__eyebrow-text">{children}</span>
     </p>
   );
 }

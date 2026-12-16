@@ -57,7 +57,9 @@ piezas de `ui/`, que aplican los roles de `tokens/spacing.css`:
   `PageBody` (bordes con `--space-page`, bloques separados por
   `--space-section`; `width="narrow"` corta a 720 px para formularios y
   texto); `PageHeader` con el patrón fijo de `ux-rules.md` §2 (`PageEyebrow`,
-  `PageTitle`, `PageSubtitle`, `PageMeta`, `PageActions`); `ModuleEntry`
+  `PageTitle`, `PageSubtitle`, `PageMeta`, `PageActions`; `PageEyebrow
+  highlight` pone el texto sobre lime con borde negro, solo en una pantalla
+  sin otro lime, como el acceso); `ModuleEntry`
   (el mismo encabezado sobre el grid, `docs/grid.md` §2); `PageBack`;
   `PageSection` con su `h2`; `PageToolbar` (búsqueda y filtros);
   `PageColumns` y `PageAside`; `PageCentered` (acceso, 404).
@@ -90,6 +92,9 @@ agrega en agcs-ui, no en la app.
   pasa al siguiente; al quitar el último, vuelve a la búsqueda.
 - Archivar y salir del workspace piden confirmación con el nombre del objeto
   y la consecuencia.
+- Un lime al menos en cada pantalla: el destino del lateral, el dato del
+  gráfico, la acción de un vacío o, en el acceso, el eyebrow (Max,
+  16.12.2026).
 - Los cuatro estados: vacío con una sola acción, en lime (Max, 16.12.2026),
   cargando con esqueleto y `aria-busy`, error con Reintentar, y página no
   encontrada sin el «404». Sin registros, la lista quita su «Nuevo bet» de
@@ -97,10 +102,3 @@ agrega en agcs-ui, no en la app.
 - Controles y enlaces sueltos de 44 px.
 - Revisadas en Chromium a 390, 900 y 1440 px: sin desborde horizontal ni
   errores en la consola. Las tablas anchas se desplazan dentro de su marco.
-
----
-
-## 5 · Decisión abierta
-
-La pantalla de acceso no tiene lime: queda fuera del marco y no tiene menú,
-dato ni vacío que lo lleve. `ux-rules.md` §2 pide al menos uno por pantalla.

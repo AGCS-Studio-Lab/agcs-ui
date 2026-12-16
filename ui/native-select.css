@@ -1,7 +1,10 @@
-/* AGCS UI — NativeSelect v0.1. Importa después de tokens/colors.css.
+/* AGCS UI — NativeSelect v0.2 (16.12.2026). Importa después de
+   tokens/colors.css y ui/disclosure.css.
    EXCEPCIÓN: las apps usan Select (ver ui/native-select.jsx).
    Campo de 44 px con borde de campo (3:1), radio 0, sin sombra; el chevron
-   queda a 16 px del borde. Con el foco, borde y outline de tinta. */
+   es el del toggle, a 16 px del borde, y gira con la lista abierta. Con el
+   foco, borde y outline de tinta. Donde el navegador deja dar forma a la
+   lista (appearance: base-select), es la de Select. */
 .agcs-native-select {
   position: relative;
   display: block;
@@ -54,4 +57,100 @@
   height: 16px;
   pointer-events: none;
   transform: translateY(-50%);
+  transition: transform 160ms cubic-bezier(0.2, 0, 0, 1);
+}
+/* Regla aparte: un navegador sin :open descarta solo esta. */
+.agcs-native-select__field:open + .agcs-native-select__icon {
+  transform: translateY(-50%) rotate(180deg);
+}
+@media (prefers-reduced-motion: reduce) {
+  .agcs-native-select__icon {
+    transition: none;
+  }
+}
+
+/* La lista del design system donde el navegador lo permite (Chromium 135 o
+   más). En los demás queda la del sistema, con el mismo campo cerrado. */
+@supports (appearance: base-select) {
+  .agcs-native-select__field,
+  .agcs-native-select__field::picker(select) {
+    appearance: base-select;
+  }
+  /* Una línea, cortada con puntos suspensivos, como el campo cerrado. */
+  .agcs-native-select__field {
+    display: block;
+    align-content: center;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+  /* El chevron es el del toggle: el del navegador sobra. */
+  .agcs-native-select__field::picker-icon {
+    display: none;
+  }
+  .agcs-native-select__field::picker(select) {
+    max-height: 320px;
+    margin: 4px 0;
+    padding: 4px 0;
+    box-sizing: border-box;
+    color: var(--ink);
+    background: var(--surface);
+    border: 1px solid var(--ink);
+    border-radius: 0;
+    box-shadow: none;
+  }
+  .agcs-native-select__field option {
+    position: relative;
+    display: flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 0 16px;
+    box-sizing: border-box;
+    cursor: pointer;
+  }
+  /* El nombre del grupo como MenuLabel: mono de 12 px en mayúsculas. El
+     navegador no deja tomar solo el nombre, así que el grupo lleva la letra
+     y el margen, y sus opciones los devuelven. */
+  .agcs-native-select__field optgroup {
+    /* El navegador ya sangra el nombre unos 7 px: con 8 más queda a la par
+       del texto de las opciones, a 16 px. */
+    padding: 12px 8px 4px;
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--ink-3);
+  }
+  .agcs-native-select__field optgroup > option {
+    margin: 0 -8px;
+    font-family: var(--font-mono);
+    font-size: 1rem;
+    font-weight: 400;
+    letter-spacing: 0;
+    text-transform: none;
+    color: var(--ink);
+  }
+  .agcs-native-select__field option::checkmark {
+    display: none;
+  }
+  .agcs-native-select__field option:checked::before {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    width: 4px;
+    content: "";
+    background: var(--ink);
+  }
+  .agcs-native-select__field option:not(:disabled):hover,
+  .agcs-native-select__field option:focus-visible {
+    color: var(--surface);
+    background: var(--ink);
+    outline: none;
+  }
+  .agcs-native-select__field option:disabled {
+    cursor: not-allowed;
+    opacity: 0.4;
+  }
 }

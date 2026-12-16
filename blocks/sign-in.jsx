@@ -69,7 +69,7 @@ export function SignInScreen({ app = "Management", onSignIn }) {
     <PageCentered screen as="main">
       <PageHeader>
         <PageHeaderContent>
-          <PageEyebrow>AGCS · {app}</PageEyebrow>
+          <PageEyebrow highlight>AGCS · {app}</PageEyebrow>
           <PageTitle>Entrar</PageTitle>
         </PageHeaderContent>
       </PageHeader>

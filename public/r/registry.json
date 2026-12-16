@@ -1222,6 +1222,7 @@
       "title": "Native Select",
       "description": "Select nativo del navegador con la forma de los campos de AGCS.",
       "registryDependencies": [
+        "@agcs/disclosure",
         "@agcs/tokens",
         "@agcs/utils"
       ],

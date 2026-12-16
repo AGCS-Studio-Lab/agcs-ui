@@ -82,7 +82,7 @@ pero no se usan sin una excepción aprobada:
 | Navigation Menu | Un panel que se abre al pasar el mouse esconde destinos. |
 | Command | Una paleta que solo abre con un atajo esconde lo que se puede hacer: toda acción existe también como botón. |
 | Toast | El resultado de una acción se muestra donde ocurrió; un aviso que se va solo se pierde. |
-| Native Select | Las apps usan `Select`, con búsqueda; el nativo solo donde Max lo apruebe, como formularios largos en móvil. |
+| Native Select | Las apps usan `Select`, con búsqueda; el nativo solo donde Max lo apruebe, como formularios largos en móvil. Lleva el chevron del toggle, que gira al abrir; en Chromium la lista abierta es la de Select y en Safari y Firefox la dibuja el sistema. |
 
 El motivo de cada una va también en `meta.exception` del registro, y el CLI lo
 muestra al instalarla.

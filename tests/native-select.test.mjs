@@ -27,6 +27,7 @@ for (const version of REACT_VERSIONS) {
         assert.equal(select.value, "ops");
         assert.equal(select.querySelector("optgroup").label, "Equipos");
         assert.equal(root.querySelector("svg").getAttribute("aria-hidden"), "true");
+        assert.ok(root.querySelector("svg").classList.contains("agcs-toggle__icon"), "el chevron es el ToggleIcon del design system");
         view.act(() => {
           select.value = "lab";
           select.dispatchEvent(new window.Event("change", { bubbles: true }));
@@ -54,3 +55,17 @@ for (const version of REACT_VERSIONS) {
     });
   });
 }
+
+describe("NativeSelect · CSS", () => {
+  it("el chevron gira con la lista abierta y la lista es la de Select donde se puede", async () => {
+    const { readFileSync } = await import("node:fs");
+    const css = readFileSync(new URL("../ui/native-select.css", import.meta.url), "utf8");
+    assert.match(css, /\.agcs-native-select__field:open \+ \.agcs-native-select__icon \{\s*transform: translateY\(-50%\) rotate\(180deg\);/);
+    const supports = css.slice(css.indexOf("@supports (appearance: base-select)"));
+    assert.match(supports, /appearance: base-select;/);
+    assert.match(supports, /::picker-icon \{\s*display: none;/);
+    assert.match(supports, /::picker\(select\) \{[^}]*border: 1px solid var\(--ink\);[^}]*box-shadow: none;/);
+    assert.match(supports, /option \{[^}]*min-height: 44px;/);
+    assert.match(supports, /option:checked::before \{[^}]*width: 4px;/);
+  });
+});

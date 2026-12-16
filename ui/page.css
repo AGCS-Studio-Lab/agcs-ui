@@ -81,6 +81,15 @@
   line-height: 1.5;
   color: var(--ink-2);
 }
+/* El eyebrow en lime (`highlight`): el texto sobre lime con su borde negro,
+   como Badge highlight; el chevron queda en tinta, nunca en lime. Solo en
+   una pantalla que no tiene otro lime, como el acceso (Max, 16.12.2026). */
+.agcs-page-header__eyebrow[data-highlight] > .agcs-page-header__eyebrow-text {
+  padding: 4px 8px;
+  color: var(--highlight-ink);
+  background: var(--highlight);
+  border: 1px solid var(--highlight-edge);
+}
 .agcs-page-header__actions {
   display: flex;
   flex-wrap: wrap;
