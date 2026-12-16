@@ -90,8 +90,10 @@ agrega en agcs-ui, no en la app.
   pasa al siguiente; al quitar el último, vuelve a la búsqueda.
 - Archivar y salir del workspace piden confirmación con el nombre del objeto
   y la consecuencia.
-- Los cuatro estados: vacío con una acción, cargando con esqueleto y
-  `aria-busy`, error con Reintentar, y página no encontrada sin el «404».
+- Los cuatro estados: vacío con una sola acción, en lime (Max, 16.12.2026),
+  cargando con esqueleto y `aria-busy`, error con Reintentar, y página no
+  encontrada sin el «404». Sin registros, la lista quita su «Nuevo bet» de
+  arriba: la acción es la del vacío.
 - Controles y enlaces sueltos de 44 px.
 - Revisadas en Chromium a 390, 900 y 1440 px: sin desborde horizontal ni
   errores en la consola. Las tablas anchas se desplazan dentro de su marco.
@@ -100,8 +102,5 @@ agrega en agcs-ui, no en la app.
 
 ## 5 · Decisión abierta
 
-`ux-rules.md` §4 y `docs/grid.md` §2 piden que la acción de un estado vacío
-sea el lime de su vista, pero `Button` no tiene variante lime y el botón
-principal va en negro (`docs/color.md` §2). Las pantallas usan el negro,
-como la muestra de `Empty`. La pantalla de acceso no tiene lime: queda
-fuera del marco y no tiene menú ni dato que lo lleve.
+La pantalla de acceso no tiene lime: queda fuera del marco y no tiene menú,
+dato ni vacío que lo lleve. `ux-rules.md` §2 pide al menos uno por pantalla.

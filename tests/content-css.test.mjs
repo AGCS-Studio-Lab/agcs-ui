@@ -44,12 +44,17 @@ describe("CSS de formularios y contenido", () => {
     assert.match(block(css, ".agcs-badge--risk"), /color: var\(--state-risk-ink\);[\s\S]*background: var\(--state-risk-bg\);/);
     assert.match(block(css, ".agcs-badge--highlight"), /color: var\(--highlight-ink\);[\s\S]*background: var\(--highlight\);[\s\S]*border-color: var\(--highlight-edge\);/);
   });
-  it("el lime solo está en Badge", () => {
+  it("el lime solo está en Badge y en la acción de Empty", () => {
     for (const name of ["input.css", "textarea.css", "label.css", "field.css", "input-group.css", "button-group.css",
       "kbd.css", "separator.css", "card.css", "alert.css", "aspect-ratio.css", "skeleton.css", "spinner.css",
-      "typography.css", "empty.css", "item.css", "table.css", "breadcrumb.css", "pagination.css"]) {
+      "typography.css", "item.css", "table.css", "breadcrumb.css", "pagination.css", "button.css"]) {
       assert.doesNotMatch(read(name), /--highlight/, name);
     }
+    // La acción de un vacío es el lime de su vista, con su borde (Max, 16.12.2026).
+    const empty = read("empty.css");
+    assert.match(block(empty, ".agcs-empty .agcs-button--primary"),
+      /color: var\(--highlight-ink\);[\s\S]*background: var\(--highlight\);[\s\S]*border-color: var\(--highlight-edge\);/);
+    assert.equal(empty.match(/--highlight\)/g).length, 1, "un solo relleno lime en empty.css");
   });
   it("Alert: rojo y ámbar de fondo, nunca como texto", () => {
     const css = read("alert.css");

@@ -44,6 +44,8 @@ El borde de un campo de formulario necesita 3:1 contra el fondo. Mist da
   lime da 1.2:1: en gris, en impresión y con tritanopia casi desaparece, y la
   marca negra es lo que queda.
 - El botón principal va en negro. El lime queda para el dato de cada grupo.
+  La excepción es la acción de un estado vacío: es el lime de su vista, con
+  borde negro (Max, 16.12.2026; `ui/empty.css`).
 - El lime es el mismo `#C8FF29` en modo claro y en modo oscuro.
 
 Base: una pantalla tiene un foco principal y como mucho dos secundarios, y

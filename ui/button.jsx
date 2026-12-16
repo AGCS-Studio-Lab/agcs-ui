@@ -2,7 +2,8 @@
 // Una acción es un botón, no un enlace (ux-rules.md §6).
 //
 //   variant  "secondary" (por defecto): superficie, tinta y borde de campo.
-//            "primary": tinta con texto en superficie. Uno por grupo, nunca lime.
+//            "primary": tinta con texto en superficie. Uno por grupo. Dentro de
+//            Empty toma el lime (ui/empty.css): es la acción del vacío.
 //            "ghost": sin borde, para un ícono dentro de una fila que se repite.
 //   size     "default" o "icon" (44 × 44; lleva aria-label y, si quieres
 //            tooltip, data-tip con el mismo texto).

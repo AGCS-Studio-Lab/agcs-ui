@@ -89,11 +89,14 @@ export function ListScreen({ rows = BETS }) {
         <PageHeaderContent>
           <PageEyebrow>Portafolio · Q4 2026</PageEyebrow>
           <PageTitle>Bets</PageTitle>
-          <PageMeta>{rows.length} bets en cuatro etapas</PageMeta>
+          {rows.length > 0 ? <PageMeta>{rows.length} bets en cuatro etapas</PageMeta> : null}
         </PageHeaderContent>
-        <PageActions>
-          <Button variant="primary" href="/bets/nuevo">Nuevo bet</Button>
-        </PageActions>
+        {/* Sin registros, la única acción es la del vacío, en lime. */}
+        {rows.length > 0 ? (
+          <PageActions>
+            <Button variant="primary" href="/bets/nuevo">Nuevo bet</Button>
+          </PageActions>
+        ) : null}
       </PageHeader>
 
       {rows.length === 0 ? (
@@ -149,7 +152,7 @@ export function ListScreen({ rows = BETS }) {
                 <EmptyDescription>Quita un filtro o busca por otro nombre. Hay {rows.length} bets en el portafolio.</EmptyDescription>
               </EmptyHeader>
               <EmptyContent>
-                <Button onClick={() => { clear(); search.current?.focus(); }}>Quitar filtros</Button>
+                <Button variant="primary" onClick={() => { clear(); search.current?.focus(); }}>Quitar filtros</Button>
               </EmptyContent>
             </Empty>
           ) : (

@@ -415,7 +415,7 @@ Una acción es un botón, no un enlace. Las clases están en `ui/button.css`:
 | Clase | Para qué |
 |---|---|
 | `.agcs-button` | Secundario: superficie, texto en tinta y borde de campo. Reintentar, Cancelar, Editar, Cambiar. |
-| `.agcs-button--primary` | Principal, en tinta con texto en superficie. Uno por grupo, nunca en lime. |
+| `.agcs-button--primary` | Principal, en tinta con texto en superficie. Uno por grupo. Solo en lime como acción de un estado vacío, dentro de `Empty` (`ui/empty.css`). |
 | `.agcs-button--icon` | Botón de ícono de 44 × 44. Anterior, Siguiente, y Editar o Quitar en una fila que se repite. |
 | `.agcs-button--ghost` | Sin borde, para un ícono dentro de una fila. |
 

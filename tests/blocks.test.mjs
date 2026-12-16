@@ -181,6 +181,7 @@ for (const version of REACT_VERSIONS) {
         view.act(() => type(view.$("#bets-buscar"), "zzz"));
         assert.equal(view.$("table"), null);
         assert.match(view.$(".agcs-empty").textContent, /Ningún bet coincide con los filtros/);
+        assert.ok(button(view, "Quitar filtros").classList.contains("agcs-button--primary"), "la acción del vacío es la principal, en lime");
         view.act(() => button(view, "Quitar filtros").click());
         assert.ok(view.$("table"));
         assert.equal(view.$("#bets-buscar").value, "");
@@ -189,6 +190,8 @@ for (const version of REACT_VERSIONS) {
       try {
         assert.match(none.$(".agcs-empty").textContent, /Todavía no hay bets/);
         assert.equal(none.$('.agcs-empty a[href="/bets/nuevo"]').textContent, "Crear el primer bet");
+        assert.equal(none.$('.agcs-empty a[href="/bets/nuevo"]').classList.contains("agcs-button--primary"), true);
+        assert.equal(none.container.querySelectorAll('a[href="/bets/nuevo"]').length, 1, "sin registros, una sola acción: la del vacío");
         assert.equal(none.$("#bets-buscar"), null);
       } finally { none.unmount(); }
     });

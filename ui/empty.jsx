@@ -3,8 +3,10 @@
 // construcción (.agcs-grid de tokens/grid.css): es uno de los cuatro lugares
 // donde va (docs/grid.md).
 //
-// La acción la pone la app en EmptyContent: es el elemento lime de la vista,
-// con su borde negro. EmptyMedia variant="icon" encierra un ícono de 44 px.
+// La acción la pone la app en EmptyContent con Button variant="primary": es
+// el elemento lime de la vista y toma el lime con su borde negro desde
+// ui/empty.css, sin otra clase (Max, 16.12.2026). Una sola acción.
+// EmptyMedia variant="icon" encierra un ícono de 44 px.
 // Importa ui/empty.css y tokens/grid.css después de tokens/colors.css.
 import { forwardRef } from "react";
 import { cx } from "./utils.js";
